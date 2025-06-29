@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { BreadcrumbsProps } from '../../types';
+import type { BreadcrumbsProps } from '../../types';
 
 const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ activeSection }) => {
   return (

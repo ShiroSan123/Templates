@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { SidebarProps } from '../../types';
+import type { SidebarProps } from '../../types';
 
 const Sidebar: React.FC<SidebarProps> = ({ setActiveSection }) => {
   const menuItems = ['Home', 'Hero', 'Our Projects', 'Top 5'];

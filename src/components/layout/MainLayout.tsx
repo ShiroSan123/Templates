@@ -1,7 +1,7 @@
 import React from 'react';
-import Sidebar from './Sidebar';
+import Sidebar from './Siderbar';
 import Breadcrumbs from './Breadcrumbs';
-import { MainLayoutProps } from '../../types';
+import type { MainLayoutProps } from '../../types';
 
 const MainLayout: React.FC<MainLayoutProps> = ({ activeSection, setActiveSection, children }) => {
   return (
