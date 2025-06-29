@@ -5,11 +5,11 @@ import type { MainLayoutProps } from '../../types';
 
 const MainLayout: React.FC<MainLayoutProps> = ({ activeSection, setActiveSection, children }) => {
   return (
-    <div className="flex">
+    <div className="flex min-h-screen">
       <Sidebar setActiveSection={setActiveSection} />
-      <div className="ml-64 flex-1">
+      <div className="ml-64 flex-1 flex flex-col">
         <Breadcrumbs activeSection={activeSection} />
-        <div className="p-4">{children}</div>
+        <div className="p-4 flex-1">{children}</div>
       </div>
     </div>
   );

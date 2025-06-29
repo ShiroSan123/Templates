@@ -1,12 +1,12 @@
-export type SidebarProps = {
+export interface SidebarProps {
   setActiveSection: (section: string) => void;
 }
 
-export type BreadcrumbsProps = {
+export interface BreadcrumbsProps {
   activeSection: string;
 }
 
-export type MainLayoutProps = {
+export interface MainLayoutProps {
   activeSection: string;
   setActiveSection: (section: string) => void;
   children: React.ReactNode;
