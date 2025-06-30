@@ -55,6 +55,22 @@ export const pages: Page[] = [
         tags: ['teal-accent'],
         showInSidebar: true,
       },
+			{
+				name: 'Команда',
+				path: '/team',
+				components: [AboutUs],
+				tags: ['teal-accent'],
+				showInSidebar: true,
+				subPages: [
+					{
+						name: 'ShiruiSan',
+						path: '/team/ShiruiSan',
+						components: [RenatProfile],
+						tags: ['teal-accent'],
+						showInSidebar: true,
+					},
+				]
+			},
     ],
   },
   {
@@ -70,21 +86,5 @@ export const pages: Page[] = [
     components: [Login],
     tags: ['teal-accent'],
     showInSidebar: false,
-  },
-	{
-    name: 'Команда',
-    path: '/team',
-    components: [AboutUs],
-    tags: ['teal-accent'],
-    showInSidebar: true,
-		subPages: [
-			{
-				name: 'ShiruiSan',
-				path: '/team/ShiruiSan',
-				components: [RenatProfile],
-				tags: ['teal-accent'],
-				showInSidebar: true,
-			},
-		]
   },
 ];
