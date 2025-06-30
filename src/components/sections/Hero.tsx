@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 
 interface HeroProps {
   tags?: string[];
@@ -11,9 +12,12 @@ const Hero: React.FC<HeroProps> = ({ tags = [] }) => {
       <p className="text-lg max-w-2xl mx-auto mb-8">
         Откройте для себя инновационные решения, созданные с страстью и точностью.
       </p>
-      <button className="btn-neutral transition-all duration-300">
-        Исследовать
-      </button>
+			<Link
+				to="/about-us"
+				className="btn-neutral transition-all duration-300"
+			>
+				Исследовать
+			</Link>
     </section>
   );
 };
