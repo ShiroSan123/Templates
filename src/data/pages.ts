@@ -10,6 +10,8 @@ export interface Page {
   path: string;
   components: React.FC<{ tags?: string[] }>[];
   tags?: string[];
+  showInSidebar?: boolean;
+  subPages?: Page[];
 }
 
 export const pages: Page[] = [
@@ -18,23 +20,43 @@ export const pages: Page[] = [
     path: '/',
     components: [Hero, OurProjects, Top5],
     tags: ['gradient', 'teal-accent'],
+    showInSidebar: true,
   },
   {
     name: 'О нас',
     path: '/about-us',
     components: [AboutUs],
     tags: ['coral-accent'],
+    showInSidebar: true,
+    subPages: [
+      {
+        name: 'Наша команда',
+        path: '/about-us/team',
+        components: [AboutUs],
+        tags: ['coral-accent'],
+        showInSidebar: true,
+      },
+      {
+        name: 'Миссия',
+        path: '/about-us/mission',
+        components: [AboutUs],
+        tags: ['coral-accent'],
+        showInSidebar: true,
+      },
+    ],
   },
   {
     name: 'Регистрация',
     path: '/register',
     components: [Register],
     tags: ['teal-accent'],
+    showInSidebar: true,
   },
   {
     name: 'Вход',
     path: '/login',
     components: [Login],
     tags: ['teal-accent'],
+    showInSidebar: false,
   },
 ];

@@ -1,6 +1,6 @@
 export interface SidebarProps {
   setActiveSection: (section: string) => void;
-  toggleProfile: () => void; // Новое поле для управления профилем
+  toggleProfile: () => void;
 }
 
 export interface BreadcrumbsProps {
@@ -33,4 +33,6 @@ export interface Page {
   path: string;
   components: React.FC<{ tags?: string[] }>[];
   tags?: string[];
+  showInSidebar?: boolean; // Новое поле для отображения в боковой панели
+  subPages?: Page[]; // Новое поле для вложенных страниц
 }

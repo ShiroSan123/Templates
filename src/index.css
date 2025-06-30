@@ -73,3 +73,13 @@ body {
 .animate-slide-in {
   animation: slide-in 0.3s ease-out;
 }
+
+/* Анимация для выпадающего списка */
+@keyframes slide-down {
+  from { opacity: 0; max-height: 0; }
+  to { opacity: 1; max-height: 200px; }
+}
+
+.animate-slide-down {
+  animation: slide-down 0.3s ease-out;
+}
