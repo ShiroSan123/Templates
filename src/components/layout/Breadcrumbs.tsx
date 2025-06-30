@@ -4,20 +4,23 @@ import type { BreadcrumbsProps } from '../../types';
 
 const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ activeSection }) => {
   return (
-    <div className="bg-gray-100 p-4 border-b border-gray-300 sticky top-0 z-10">
+    <div className="bg-[rgba(229,231,235,0.7)] p-4 border-b border-[rgba(79,209,197,0.5)] sticky top-0 z-10 backdrop-blur-md">
       <nav className="flex" aria-label="Breadcrumb">
-        <ol className="inline-flex items-center space-x-1">
+        <ol className="inline-flex items-center space-x-2">
           <li className="inline-flex items-center">
-            <Link to="/" className="text-blue-600 hover:underline">
-              Home
+            <Link
+              to="/"
+              className="text-[--neutral-teal] hover:text-[--neutral-coral] transition-colors duration-300"
+            >
+              Главная
             </Link>
           </li>
-          {activeSection !== 'Home' && (
+          {activeSection !== 'Главная' && (
             <>
               <li>
-                <span className="text-gray-500 mx-1">/</span>
+                <span className="text-[--neutral-darkgray] mx-2">/</span>
               </li>
-              <li className="text-gray-700">{activeSection}</li>
+              <li className="text-[--neutral-darkgray] font-medium">{activeSection}</li>
             </>
           )}
         </ol>

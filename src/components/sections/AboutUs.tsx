@@ -1,19 +1,51 @@
 import React from 'react';
 
-const AboutUs: React.FC = () => {
+interface AboutUsProps {
+  tags?: string[];
+}
+
+const AboutUs: React.FC<AboutUsProps> = ({ tags = [] }) => {
   return (
-    <section className="py-16">
-      <h2 className="text-3xl font-bold text-center mb-8">About Us</h2>
-      <div className="max-w-4xl mx-auto text-gray-700">
-        <p className="mb-4">
-          Welcome to our company! We are a dedicated team passionate about delivering innovative solutions across various industries.
+    <section className="py-20">
+      <div className="max-w-4xl mx-auto text-[--neutral-darkgray] px-6">
+        <h2 className="text-4xl font-bold font-orbitron text-center text-[var(--accent-color)] mb-10 subtle-glow">
+          🤩 Добро пожаловать в сообщество Lory
+        </h2>
+        <p className="text-lg mb-8">
+          Мы — команда энтузиастов, которая создаёт современные веб- и мобильные приложения, сайты, сервисы и цифровые решения для бизнеса. Нас отличают внимание к деталям, глубокая экспертиза и любовь к технологиям.
         </p>
-        <p className="mb-4">
-          Our mission is to empower businesses and individuals through cutting-edge technology and creative strategies. With years of experience, we pride ourselves on our commitment to excellence and customer satisfaction.
+        <h3 className="text-2xl font-semibold font-orbitron text-[var(--accent-color)] mb-6 subtle-glow">
+          Здесь вы сможете узнать:
+        </h3>
+        <ul className="space-y-4 mb-8">
+          <li className="flex items-start">
+            <span className="text-[var(--accent-color)] mr-2">✅</span>
+            <span>о наших последних проектах,</span>
+          </li>
+          <li className="flex items-start">
+            <span className="text-[var(--accent-color)] mr-2">✅</span>
+            <span>технологиях, которые мы используем,</span>
+          </li>
+          <li className="flex items-start">
+            <span className="text-[var(--accent-color)] mr-2">✅</span>
+            <span>том, как развивается наша компания,</span>
+          </li>
+          <li className="flex items-start">
+            <span className="text-[var(--accent-color)] mr-2">✅</span>
+            <span>даже найти возможность присоединиться к нашей команде.</span>
+          </li>
+        </ul>
+        <p className="text-lg mb-8">
+          Мы только начинаем, но уже строим планы на будущее — расширяем направления, осваиваем новые технологии и создаём продукты, которыми будут пользоваться тысячи людей.
         </p>
-        <p>
-          Learn more about our journey, values, and the team that Drives our success.
+        <p className="text-lg">
+          Подписывайтесь, участвуйте в обсуждениях, задавайте вопросы и следите за нашим ростом! 👋
         </p>
+        <div className="text-center mt-10">
+          <button className="btn-neutral transition-all duration-300">
+            Присоединиться к сообществу
+          </button>
+        </div>
       </div>
     </section>
   );

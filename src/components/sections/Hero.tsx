@@ -1,14 +1,18 @@
 import React from 'react';
 
-const Hero: React.FC = () => {
+interface HeroProps {
+  tags?: string[];
+}
+
+const Hero: React.FC<HeroProps> = ({ tags = [] }) => {
   return (
-    <section className="py-16 bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-center">
-      <h2 className="text-4xl font-bold mb-4">Welcome to Our Company</h2>
-      <p className="text-lg max-w-2xl mx-auto">
-        Discover our innovative solutions and join us in shaping the future.
+    <section className="py-20 text-[--neutral-darkgray] text-center">
+      <h2 className="text-5xl font-bold font-orbitron mb-6 text-[var(--accent-color)]">Добро пожаловать в Lory</h2>
+      <p className="text-lg max-w-2xl mx-auto mb-8">
+        Откройте для себя инновационные решения, созданные с страстью и точностью.
       </p>
-      <button className="mt-6 bg-white text-blue-600 px-6 py-2 rounded-full hover:bg-gray-100">
-        Learn More
+      <button className="btn-neutral transition-all duration-300">
+        Исследовать
       </button>
     </section>
   );

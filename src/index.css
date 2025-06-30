@@ -1,1 +1,75 @@
-@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@400;600&display=swap');
+
+@import 'tailwindcss';
+
+/* Нейтральная цветовая палитра */
+:root {
+  --neutral-offwhite: #F8F9FA;
+  --neutral-lightgray: #E5E7EB;
+  --neutral-darkgray: #2D3748;
+  --neutral-teal: #4FD1C5;
+  --neutral-coral: #F687B3;
+}
+
+/* Основной фон */
+body {
+  @apply bg-[--neutral-offwhite] text-[--neutral-darkgray];
+  background-image: linear-gradient(to bottom right, rgba(248, 249, 250, 1), rgba(229, 231, 235, 0.8));
+  background-attachment: fixed;
+}
+
+/* Стили для тегов */
+.bg-glass {
+  @apply bg-[rgba(229,231,235,0.7)] backdrop-blur-md;
+}
+
+.bg-gradient {
+  @apply bg-gradient-to-b from-[--neutral-lightgray] to-[--neutral-offwhite];
+}
+
+.bg-solid {
+  @apply bg-[--neutral-offwhite];
+}
+
+.teal-accent {
+  --accent-color: var(--neutral-teal);
+  --accent-hover: var(--neutral-coral);
+}
+
+.coral-accent {
+  --accent-color: var(--neutral-coral);
+  --accent-hover: var(--neutral-teal);
+}
+
+/* Легкое свечение при наведении */
+.subtle-glow {
+  @apply transition-all duration-300;
+}
+
+.subtle-glow:hover {
+  box-shadow: 0 0 10px rgba(79, 209, 197, 0.5), 0 0 15px rgba(79, 209, 197, 0.3);
+}
+
+/* Плавное масштабирование для карточек */
+.card-hover {
+  @apply transition-transform duration-300 hover:scale-[1.02];
+}
+
+/* Стиль кнопок */
+.btn-neutral {
+  @apply bg-[var(--accent-color)] text-[--neutral-darkgray] px-6 py-2 rounded-full font-semibold;
+}
+
+.btn-neutral:hover {
+  @apply bg-[var(--accent-hover)] text-white;
+}
+
+/* Анимация для панели профиля */
+@keyframes slide-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.animate-slide-in {
+  animation: slide-in 0.3s ease-out;
+}

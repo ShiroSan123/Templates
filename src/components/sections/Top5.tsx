@@ -1,14 +1,18 @@
 import React from 'react';
 
-const Top5: React.FC = () => {
+interface Top5Props {
+  tags?: string[];
+}
+
+const Top5: React.FC<Top5Props> = ({ tags = [] }) => {
   return (
-    <section className="py-16 bg-gray-100">
-      <h2 className="text-3xl font-bold text-center mb-8">Top 5 Achievements</h2>
-      <ul className="max-w-2xl mx-auto space-y-4">
+    <section className="py-20 max-w-6xl mx-auto">
+      <h2 className="text-4xl font-bold font-orbitron text-center text-[var(--accent-color)] mb-10">Топ-5 достижений</h2>
+      <ul className="w-full mx-auto space-y-6 grid md:grid-cols-2 gap-x-5">
         {[1, 2, 3, 4, 5].map((item) => (
-          <li key={item} className="bg-white p-4 rounded-lg shadow-md">
-            <h3 className="text-lg font-semibold">Achievement {item}</h3>
-            <p className="text-gray-600">Description of our top achievement #{item}.</p>
+          <li key={item} className="bg-white p-6 rounded-lg shadow-md card-hover subtle-glow">
+            <h3 className="text-lg font-semibold text-[var(--accent-color)] font-orbitron">Достижение {item}</h3>
+            <p className="text-[--neutral-darkgray]">Веха на пути к совершенству.</p>
           </li>
         ))}
       </ul>
