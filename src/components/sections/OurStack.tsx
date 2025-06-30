@@ -10,7 +10,7 @@ const OurStack: React.FC<{ tags?: string[] }> = ({ tags = [] }) => {
   return (
     <section className={`py-20 ${className}`}>
       <div className="max-w-4xl mx-auto px-6">
-        <h2 className="text-4xl font-bold font-orbitron text-center text-[var(--accent-color)] mb-10 subtle-glow">
+        <h2 className="text-4xl font-bold font-orbitron text-center text-[var(--accent-color)] mb-10">
           Наш стэк
         </h2>
         <p className="text-center text-[--neutral-darkgray]">
