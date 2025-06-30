@@ -5,6 +5,7 @@ export interface SidebarProps {
 
 export interface BreadcrumbsProps {
   activeSection: string;
+  currentPath: string; // Новый проп для текущего пути
 }
 
 export interface MainLayoutProps {
@@ -33,6 +34,6 @@ export interface Page {
   path: string;
   components: React.FC<{ tags?: string[] }>[];
   tags?: string[];
-  showInSidebar?: boolean; // Новое поле для отображения в боковой панели
-  subPages?: Page[]; // Новое поле для вложенных страниц
+  showInSidebar?: boolean;
+  subPages?: Page[];
 }

@@ -27,7 +27,7 @@ const ProfilePanel: React.FC<ProfilePanelProps> = ({ isOpen, toggleProfile }) =>
         className="absolute inset-0 bg-[rgba(0,0,0,0.5)] backdrop-blur-sm"
         onClick={toggleProfile}
       ></div>
-      <div className="w-80 bg-glass text-[--neutral-darkgray] h-screen shadow-lg p-6 flex flex-col animate-slide-in">
+      <div className="w-80 bg-glass text-[--neutral-darkgray] h-screen p-6 flex flex-col animate-slide-in">
         {/* Кнопка закрытия */}
         <button
           className="self-end text-[var(--accent-color)] hover:text-[var(--accent-hover)] subtle-glow transition-colors duration-300"

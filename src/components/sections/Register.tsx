@@ -1,6 +1,7 @@
 import React, { useState, useContext } from 'react';
 import { AuthContext } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 interface RegisterProps {
   tags?: string[];
@@ -27,7 +28,7 @@ const Register: React.FC<RegisterProps> = ({ tags = [] }) => {
   return (
     <section className="py-20">
       <div className="max-w-md mx-auto text-[--neutral-darkgray] px-6">
-        <h2 className="text-4xl font-bold font-orbitron text-center text-[var(--accent-color)] mb-10 subtle-glow">
+        <h2 className="text-4xl font-bold font-orbitron text-center text-[var(--accent-color)] mb-10">
           Регистрация
         </h2>
         {error && <p className="text-[var(--accent-hover)] mb-4">{error}</p>}
@@ -59,6 +60,15 @@ const Register: React.FC<RegisterProps> = ({ tags = [] }) => {
           >
             Зарегистрироваться
           </button>
+					<p className="text-center mt-4 text-[--neutral-darkgray]">
+          Если есть аккаунт,{' '}
+          <Link
+							to="/login"
+							className="text-[var(--accent-color)] hover:text-[var(--accent-hover)] transition-colors duration-300"
+						>
+							Авторизуйтесь
+						</Link>
+					</p>
         </div>
       </div>
     </section>

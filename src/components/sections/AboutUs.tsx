@@ -8,13 +8,13 @@ const AboutUs: React.FC<AboutUsProps> = ({ tags = [] }) => {
   return (
     <section className="py-20">
       <div className="max-w-4xl mx-auto text-[--neutral-darkgray] px-6">
-        <h2 className="text-4xl font-bold font-orbitron text-center text-[var(--accent-color)] mb-10 subtle-glow">
+        <h2 className="text-4xl font-bold font-orbitron text-center text-[var(--accent-color)] mb-10">
           🤩 Добро пожаловать в сообщество Lory
         </h2>
         <p className="text-lg mb-8">
           Мы — команда энтузиастов, которая создаёт современные веб- и мобильные приложения, сайты, сервисы и цифровые решения для бизнеса. Нас отличают внимание к деталям, глубокая экспертиза и любовь к технологиям.
         </p>
-        <h3 className="text-2xl font-semibold font-orbitron text-[var(--accent-color)] mb-6 subtle-glow">
+        <h3 className="text-2xl font-semibold font-orbitron text-[var(--accent-color)] mb-6">
           Здесь вы сможете узнать:
         </h3>
         <ul className="space-y-4 mb-8">

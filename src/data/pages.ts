@@ -4,6 +4,8 @@ import Top5 from '../components/sections/Top5';
 import AboutUs from '../components/sections/AboutUs';
 import Register from '../components/sections/Register';
 import Login from '../components/sections/Login';
+import OurStack from '../components/sections/OurStack';
+import OurTeam from '../components/sections/OurTeam';
 
 export interface Page {
   name: string;
@@ -21,26 +23,35 @@ export const pages: Page[] = [
     components: [Hero, OurProjects, Top5],
     tags: ['gradient', 'teal-accent'],
     showInSidebar: true,
-  },
-  {
-    name: 'О нас',
-    path: '/about-us',
-    components: [AboutUs],
-    tags: ['coral-accent'],
-    showInSidebar: true,
     subPages: [
       {
-        name: 'Наша команда',
-        path: '/about-us/team',
+        name: 'О нас',
+        path: '/about-us',
         components: [AboutUs],
-        tags: ['coral-accent'],
+        tags: ['teal-accent'],
         showInSidebar: true,
+        subPages: [
+          {
+            name: 'Наша команда',
+            path: '/about-us/team',
+            components: [OurTeam],
+            tags: ['glass', 'teal-accent'],
+            showInSidebar: true,
+          },
+          {
+            name: 'Наш стэк',
+            path: '/about-us/stack',
+            components: [OurStack],
+            tags: ['glass', 'teal-accent'],
+            showInSidebar: true,
+          },
+        ],
       },
       {
-        name: 'Миссия',
-        path: '/about-us/mission',
-        components: [AboutUs],
-        tags: ['coral-accent'],
+        name: 'Наши проекты',
+        path: '/projects',
+        components: [OurProjects],
+        tags: ['teal-accent'],
         showInSidebar: true,
       },
     ],
@@ -50,7 +61,7 @@ export const pages: Page[] = [
     path: '/register',
     components: [Register],
     tags: ['teal-accent'],
-    showInSidebar: true,
+    showInSidebar: false,
   },
   {
     name: 'Вход',

@@ -26,7 +26,7 @@ const Login: React.FC<LoginProps> = ({ tags = [] }) => {
   return (
     <section className="py-20">
       <div className="max-w-md mx-auto text-[--neutral-darkgray] px-6">
-        <h2 className="text-4xl font-bold font-orbitron text-center text-[var(--accent-color)] mb-10 subtle-glow">
+        <h2 className="text-4xl font-bold font-orbitron text-center text-[var(--accent-color)] mb-10">
           Вход
         </h2>
         {error && <p className="text-[var(--accent-hover)] mb-4">{error}</p>}

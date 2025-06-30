@@ -14,13 +14,11 @@
 /* Основной фон */
 body {
   @apply bg-[--neutral-offwhite] text-[--neutral-darkgray];
-  background-image: linear-gradient(to bottom right, rgba(248, 249, 250, 1), rgba(229, 231, 235, 0.8));
-  background-attachment: fixed;
 }
 
 /* Стили для тегов */
 .bg-glass {
-  @apply bg-[rgba(229,231,235,0.7)] backdrop-blur-md;
+  @apply bg-[rgba(255,255,255,0.7)] backdrop-blur-md;
 }
 
 .bg-gradient {
@@ -82,4 +80,9 @@ body {
 
 .animate-slide-down {
   animation: slide-down 0.3s ease-out;
+}
+
+/* Адаптивность для хлебных крошек */
+nav[aria-label="Breadcrumb"] {
+  @apply max-w-full overflow-x-auto;
 }
