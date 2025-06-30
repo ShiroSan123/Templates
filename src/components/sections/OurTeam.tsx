@@ -32,7 +32,7 @@ const OurTeam: React.FC<{ tags?: string[] }> = ({ tags = [] }) => {
       position: 'Fullstack developer',
       description: 'Основатель компании с 10-летним опытом в веб-разработке',
       image: '/images/team/renat.jpg',
-      profilePath: '/team/RenatProfile',
+      profilePath: '/team/ShiruiSan',
       socialLinks: {
         telegram: 'https://t.me/ShiruiSan',
         email: 'mailto:renat@example.com',
@@ -117,7 +117,7 @@ const OurTeam: React.FC<{ tags?: string[] }> = ({ tags = [] }) => {
   return (
     <section className={`py-20 ${className}`}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-4xl font-bold font-orbitron text-center text-[var(--accent-color)] mb-10 subtle-glow">
+        <h2 className="text-4xl font-bold font-orbitron text-center text-[var(--accent-color)] mb-10">
           Наша команда
         </h2>
         <p className="text-center text-[--neutral-darkgray] mb-16 max-w-2xl mx-auto">
@@ -129,7 +129,7 @@ const OurTeam: React.FC<{ tags?: string[] }> = ({ tags = [] }) => {
             <Link 
               key={member.id}
               to={member.profilePath}
-              className="group relative rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 bg-white"
+              className="group relative rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-2 bg-white shadow-teal-300/50 hover:shadow-teal-500/40"
             >
               <div className="h-full flex flex-col">
                 <div className="h-64 overflow-hidden relative">
@@ -138,7 +138,7 @@ const OurTeam: React.FC<{ tags?: string[] }> = ({ tags = [] }) => {
                     alt={member.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  <div className="absolute inset-0 transition-opacity duration-300" />
                 </div>
                 <div className="p-6 flex-grow">
                   <h3 className="text-xl font-bold mb-2 group-hover:text-[--accent-color] transition-colors duration-300">

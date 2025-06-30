@@ -6,6 +6,7 @@ import Register from '../components/sections/Register';
 import Login from '../components/sections/Login';
 import OurStack from '../components/sections/OurStack';
 import OurTeam from '../components/sections/OurTeam';
+import RenatProfile from '../components/sections/RenatProfile';
 
 export interface Page {
   name: string;
@@ -69,5 +70,21 @@ export const pages: Page[] = [
     components: [Login],
     tags: ['teal-accent'],
     showInSidebar: false,
+  },
+	{
+    name: 'Команда',
+    path: '/team',
+    components: [AboutUs],
+    tags: ['teal-accent'],
+    showInSidebar: true,
+		subPages: [
+			{
+				name: 'ShiruiSan',
+				path: '/team/ShiruiSan',
+				components: [RenatProfile],
+				tags: ['teal-accent'],
+				showInSidebar: true,
+			},
+		]
   },
 ];

@@ -52,23 +52,13 @@ const RenatProfile: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gray-50 pt-2 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
-        <Link 
-          to="/" 
-          className="inline-flex items-center text-[--accent-color] hover:text-[--accent-dark] mb-8 transition-colors"
-        >
-          <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-          </svg>
-          Назад к команде
-        </Link>
-
-        <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+        <div className="bg-white rounded-xl shadow-lg overflow-hidden border border-neutral-400/20">
           {/* Верхняя часть профиля */}
-          <div className="md:flex">
+          <div className="lg:flex">
             {/* Левая колонка с фото и контактами */}
-            <div className="md:w-1/3 p-8 bg-gray-50">
+            <div className="lg:w-1/3 p-8 bg-gray-50">
               <div className="text-center">
                 <img 
                   src={profileData.image} 
