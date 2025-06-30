@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 
 interface AboutUsProps {
   tags?: string[];
@@ -42,9 +43,12 @@ const AboutUs: React.FC<AboutUsProps> = ({ tags = [] }) => {
           Подписывайтесь, участвуйте в обсуждениях, задавайте вопросы и следите за нашим ростом! 👋
         </p>
         <div className="text-center mt-10">
-          <button className="btn-neutral transition-all duration-300">
+          <Link
+            to="/about-us/team"
+            className="btn-neutral transition-all duration-300 inline-block px-6 py-3 rounded-lg font-medium"
+          >
             Присоединиться к сообществу
-          </button>
+          </Link>
         </div>
       </div>
     </section>

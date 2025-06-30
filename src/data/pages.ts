@@ -70,4 +70,11 @@ export const pages: Page[] = [
     tags: ['teal-accent'],
     showInSidebar: false,
   },
+  {
+    name: 'Вход',
+    path: '/RenatProfile',
+    components: [Login],
+    tags: ['teal-accent'],
+    showInSidebar: true,
+  },
 ];
