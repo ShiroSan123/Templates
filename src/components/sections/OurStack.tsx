@@ -42,12 +42,6 @@ const OurStack: React.FC<{ tags?: string[] }> = ({ tags = [] }) => {
           link: 'https://nextjs.org ',
         },
         {
-          name: 'Redux',
-          icon: '/icons/redux.svg',
-          description: 'Управление состоянием.',
-          link: 'https://redux.js.org ',
-        },
-        {
           name: 'Vite',
           icon: '/icons/vite.svg',
           description: 'Быстрая сборка.',
@@ -95,8 +89,8 @@ const OurStack: React.FC<{ tags?: string[] }> = ({ tags = [] }) => {
           link: 'https://www.postgresql.org ',
         },
         {
-          name: 'MongoDB',
-          icon: '/icons/mongodb.svg',
+          name: 'Porstgre',
+          icon: '/icons/postgreSQL.svg',
           description: 'NoSQL документы.',
           link: 'https://www.mongodb.com ',
         },
@@ -116,12 +110,6 @@ const OurStack: React.FC<{ tags?: string[] }> = ({ tags = [] }) => {
           icon: '/icons/github-actions.svg',
           description: 'Автоматизация CI/CD.',
           link: 'https://github.com/features/actions ',
-        },
-        {
-          name: 'AWS',
-          icon: '/icons/aws.svg',
-          description: 'Облачная платформа.',
-          link: 'https://aws.amazon.com ',
         },
         {
           name: 'NGINX',
