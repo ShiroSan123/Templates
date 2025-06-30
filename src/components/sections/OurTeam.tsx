@@ -32,7 +32,7 @@ const OurTeam: React.FC<{ tags?: string[] }> = ({ tags = [] }) => {
       position: 'Fullstack developer',
       description: 'Основатель компании с 10-летним опытом в веб-разработке',
       image: '/images/team/renat.jpg',
-      profilePath: '/RenatProfile',
+      profilePath: '/team/RenatProfile',
       socialLinks: {
         telegram: 'https://t.me/ShiruiSan',
         email: 'mailto:renat@example.com',
