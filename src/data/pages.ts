@@ -9,7 +9,7 @@ import OurTeam from '../components/sections/OurTeam';
 import RenatProfile from '../components/sections/RenatProfile';
 import companies from '../components/sections/companies';
 import ProjectsPage from '../components/sections/Projects';
-import ProjectDetailsPage from '../components/sections/101';
+import ProjectDetailsPage from '../components/sections/ProjectDetailsPage';
 
 export interface Page {
   name: string;
@@ -58,22 +58,28 @@ export const pages: Page[] = [
         tags: ['teal-accent'],
         showInSidebar: true,
       },
-			{
-				name: 'Команда',
-				path: '/team',
-				components: [AboutUs],
-				tags: ['teal-accent'],
-				showInSidebar: true,
-				subPages: [
-					{
-						name: 'ShiruiSan',
-						path: '/team/ShiruiSan',
-						components: [RenatProfile],
-						tags: ['teal-accent'],
-						showInSidebar: true,
-					},
-				]
-			},
+      {
+        name: 'Детали проекта',
+        path: '/projects/:id',            // динамический маршрут
+        components: [ProjectDetailsPage],
+        showInSidebar: false,
+      },
+      {
+        name: 'Команда',
+        path: '/team',
+        components: [AboutUs],
+        tags: ['teal-accent'],
+        showInSidebar: true,
+        subPages: [
+          {
+            name: 'ShiruiSan',
+            path: '/team/ShiruiSan',
+            components: [RenatProfile],
+            showInSidebar: true,
+            tags: [],
+          },
+        ],
+      },
     ],
   },
   {
@@ -96,23 +102,23 @@ export const pages: Page[] = [
     components: [companies],
     tags: ['gradient', 'teal-accent'],
     showInSidebar: true,
-		subPages: [
-			{
-				name: 'Проекты',
-				path: '/1/Projects',
-				components: [ProjectsPage],
-				tags: ['teal-accent'],
-				showInSidebar: true,
-  		  subPages: [
-          {  
-				  name: 'ID101',
-				  path: '/1/ProjectDetailsPage::id',
-				  components: [ProjectDetailsPage],
-				  tags: ['teal-accent'],
-				  showInSidebar: true,
-          }
-        ]
-			},
-    ] 
-  }
+    subPages: [
+      {
+        name: 'Проекты компании',
+        path: '/companies/:companyId/projects',   // список
+        components: [ProjectsPage],
+        tags: ['teal-accent'],
+        showInSidebar: true,
+        subPages: [
+          {
+            name: 'Project details',
+            path: '/companies/:companyId/projects/:id', // детали
+            components: [ProjectDetailsPage],
+            showInSidebar: false,
+            tags: [],
+          },
+        ],
+      },
+    ],
+  },
 ];

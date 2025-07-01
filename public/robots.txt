@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://lory-x5l3.vercel.app/sitemap.xml

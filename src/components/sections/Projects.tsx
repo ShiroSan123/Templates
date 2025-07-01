@@ -126,11 +126,11 @@ const ProjectsPage: React.FC = () => {
                     {/* Измененная кнопка "Подробнее" - ведет на фиксированную страницу */}
                     <div className="mt-6">
                       <Link
-                        to={`/1/ProjectDetailsPage:${project.id}`}
-                        className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
-                        >
-                        Подробнее о проекте
-                      </Link>
+												to={`/companies/${project.companyId}/projects/${project.id}`}
+												className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+											>
+												Подробнее о проекте
+											</Link>
                     </div>
                   </div>
                 </div>

@@ -9,6 +9,10 @@ interface TeamMember {
   profileLink: string;
 }
 
+interface HeroProps {
+  tags?: string[];
+}
+
 interface ProjectDetails {
   id: number;
   companyId: number;
@@ -24,7 +28,7 @@ interface ProjectDetails {
   team: TeamMember[];
 }
 
-const ProjectDetailsPage: React.FC = () => {
+const ProjectDetailsPage: React.FC<HeroProps> = ({ tags = [] }) => {
   const { id } = useParams<{ id: string }>();
   
   // Данные всех проектов
@@ -126,18 +130,20 @@ const ProjectDetailsPage: React.FC = () => {
    // Находим проект по ID
   const project = projects.find(project => project.id === Number(id));
 
-  if (!project) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-800">Проект не найден</h1>
-          <Link to="/projects" className="mt-4 inline-block text-blue-600 hover:underline">
-            Вернуться к списку проектов
-          </Link>
-        </div>
-      </div>
-    );
-  }
+	if (!project) {
+		return (
+			<div className="min-h-screen flex items-center justify-center">
+				<div className="text-center">
+					<h1 className="text-2xl font-bold text-gray-800">Проект не найден</h1>
+					<Link to="/projects" className="mt-4 inline-block text-blue-600 hover:underline">
+						Вернуться к списку проектов
+					</Link>
+				</div>
+			</div>
+		);
+	}
+
+	if (!id) return <div>Некорректный ID проекта</div>;
 
   const formatDate = (dateString: string) => {
     const options: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'long', day: 'numeric' };
