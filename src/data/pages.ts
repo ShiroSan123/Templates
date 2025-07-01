@@ -7,6 +7,9 @@ import Login from '../components/sections/Login';
 import OurStack from '../components/sections/OurStack';
 import OurTeam from '../components/sections/OurTeam';
 import RenatProfile from '../components/sections/RenatProfile';
+import companies from '../components/sections/companies';
+import ProjectsPage from '../components/sections/Projects';
+import ProjectDetailsPage from '../components/sections/101';
 
 export interface Page {
   name: string;
@@ -87,4 +90,29 @@ export const pages: Page[] = [
     tags: ['teal-accent'],
     showInSidebar: false,
   },
+  {
+    name: 'Компании',
+    path: '/companies',
+    components: [companies],
+    tags: ['gradient', 'teal-accent'],
+    showInSidebar: true,
+		subPages: [
+			{
+				name: 'Проекты',
+				path: '/1/Projects',
+				components: [ProjectsPage],
+				tags: ['teal-accent'],
+				showInSidebar: true,
+  		  subPages: [
+          {  
+				  name: 'ID101',
+				  path: '/1/ProjectDetailsPage::id',
+				  components: [ProjectDetailsPage],
+				  tags: ['teal-accent'],
+				  showInSidebar: true,
+          }
+        ]
+			},
+    ] 
+  }
 ];

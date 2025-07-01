@@ -34,7 +34,7 @@ const Login: React.FC<LoginProps> = ({ tags = [] }) => {
           <input
             type="email"
             placeholder="Email"
-            value={email}
+            value={email} 
             onChange={(e) => setEmail(e.target.value)}
             className="w-full p-3 rounded-lg border border-[--neutral-lightgray] focus:border-[var(--accent-color)] focus:outline-none"
           />
