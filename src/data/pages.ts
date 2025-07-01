@@ -10,6 +10,7 @@ import RenatProfile from '../components/sections/RenatProfile';
 import companies from '../components/sections/companies';
 import ProjectsPage from '../components/sections/Projects';
 import ProjectDetailsPage from '../components/sections/ProjectDetailsPage';
+import { Profiler } from 'react';
 
 export interface Page {
   name: string;
