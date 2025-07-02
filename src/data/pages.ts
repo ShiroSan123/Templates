@@ -7,11 +7,14 @@ import Login from '../components/sections/Login';
 import OurStack from '../components/sections/OurStack';
 import OurTeam from '../components/sections/OurTeam';
 import RenatProfile from '../components/sections/RenatProfile';
-import companies from '../components/sections/companies';
-import ProjectsPage from '../components/sections/Projects';
+import ProjectsPage from '../components/sections/ProjectsPage';
 import ProjectDetailsPage from '../components/sections/ProjectDetailsPage';
 import cmpsite from '../components/sections/cmpsite'
 import { Profiler } from 'react';
+import Companies from '../components/sections/companies';
+import { employers } from './companies';
+import CompaniesPage from '../components/pages/CompaniesPage';
+import Tasks from '../components/pages/Tasks';
 
 export interface Page {
   name: string;
@@ -22,7 +25,23 @@ export interface Page {
   subPages?: Page[];
 }
 
+import { Params } from 'react-router-dom';
+
+export interface PageRoute {
+  path: string;
+  name?: string;
+  breadcrumb?: (params: Params<string>) => string;
+  subPages?: PageRoute[];
+}
+
 export const pages: Page[] = [
+	{
+    name: 'Задачи',
+    path: '/Tasks',
+    components: [Tasks],
+    tags: ['teal-accent'],
+    showInSidebar: true,
+  },
   {
     name: 'Главная',
     path: '/',
@@ -110,26 +129,22 @@ export const pages: Page[] = [
   {
     name: 'Компании',
     path: '/companies',
-    components: [companies],
-    tags: ['gradient', 'teal-accent'],
+    components: [Companies],
     showInSidebar: true,
-    subPages: [
-      {
-        name: 'Проекты компании',
-        path: '/companies/:companyId/projects',   // список
-        components: [ProjectsPage],
-        tags: ['teal-accent'],
-        showInSidebar: true,
-        subPages: [
-          {
-            name: 'Project details',
-            path: '/companies/:companyId/projects/:id', // детали
-            components: [ProjectDetailsPage],
-            showInSidebar: false,
-            tags: [],
-          },
-        ],
-      },
-    ],
+    subPages: employers.map((employer) => (
+		{
+      name: employer.name,
+      path: `/companies/${employer.name}`,
+      components: [CompaniesPage], // или EmployerPage, если создашь отдельный компонент
+      showInSidebar: true,
+      subPages: [
+        {
+          name: 'Проекты',
+          path: `/companies/${employer.name}/projects`,
+          components: [ProjectsPage],
+          showInSidebar: true,
+        },
+      ],
+    })),
   },
 ];
