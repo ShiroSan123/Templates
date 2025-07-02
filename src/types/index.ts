@@ -21,12 +21,26 @@ export interface AuthContextType {
   logout: () => void;
 }
 
+export interface TeamMember {
+  name: string;
+  role: string;
+  avatar?: string; // URL аватара. Необязательное поле.
+}
+
+export type ProjectStatus = 'in_progress' | 'completed';
+
 export interface Project {
   id: number;
   user_id: number;
   title: string;
+  short_description: string;
   description: string;
+  status: ProjectStatus;
   created_at: string;
+  team_name: string;
+  team_members: TeamMember[];
+  technologies: string[];
+  icon: string;
 }
 
 export interface Page {

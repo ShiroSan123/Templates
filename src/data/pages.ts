@@ -10,6 +10,7 @@ import RenatProfile from '../components/sections/RenatProfile';
 import companies from '../components/sections/companies';
 import ProjectsPage from '../components/sections/Projects';
 import ProjectDetailsPage from '../components/sections/ProjectDetailsPage';
+import cmpsite from '../components/sections/cmpsite'
 import { Profiler } from 'react';
 
 export interface Page {
@@ -58,6 +59,15 @@ export const pages: Page[] = [
         components: [OurProjects],
         tags: ['teal-accent'],
         showInSidebar: true,
+        subPages: [
+          {
+            name: 'Сайт компании',
+            path: '/projects/cmpsite',
+            components: [cmpsite],
+            showInSidebar: true,
+            tags: [],
+          },
+        ],
       },
       {
         name: 'Детали проекта',
