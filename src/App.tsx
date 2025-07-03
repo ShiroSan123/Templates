@@ -8,6 +8,7 @@ import CompaniesListPage from './components/sections/CompaniesListPage';
 import CompanyProfilePage from './components/sections/CompanyProfilePage';
 import ProjectsPage from './components/sections/ProjectsPage';
 import ProjectsDetailedPage from './components/sections/ProjectDetailsPage';
+import ScrollToTop from './utils/scrollToTop';
 
 const App: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>('Главная');
@@ -29,6 +30,7 @@ const App: React.FC = () => {
   return (
     <AuthProvider>
       <BrowserRouter>
+				<ScrollToTop />
         <MainLayout activeSection={activeSection} setActiveSection={setActiveSection}>
           <Routes>
             {/* Список всех компаний */}
