@@ -3,11 +3,10 @@ import { Link } from 'react-router-dom';
 import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline';
 import { AuthContext } from '../../context/AuthContext';
 import type { SidebarProps } from '../../types';
-import { pages } from '../../data/pages';
+import { sidebarPages } from '../../data/pages';
 
-// Рекурсивный компонент для рендеринга страниц и подстраниц
 const PageItem: React.FC<{
-  page: typeof pages[0];
+  page: typeof sidebarPages[0];
   setActiveSection: (section: string) => void;
   depth?: number;
 }> = ({ page, setActiveSection, depth = 0 }) => {
@@ -24,7 +23,7 @@ const PageItem: React.FC<{
     <div key={page.name}>
       <div className="flex items-center justify-between">
         <Link
-          to={page.path}
+          to={page.pathSidebar || page.path}
           className={`block py-2 px-3 text-[--neutral-darkgray] hover:text-[--neutral-teal] hover:bg-white rounded-2xl subtle-glow transition-colors duration-300 flex-1 ${depth > 0 ? 'text-sm ml-4' : ''}`}
           onClick={() => setActiveSection(page.name)}
         >
@@ -45,16 +44,14 @@ const PageItem: React.FC<{
       </div>
       {page.subPages && openSubMenus[page.name] && (
         <div className={`ml-4 mt-1 flex flex-col gap-2 animate-slide-down`}>
-          {page.subPages
-            .filter((subPage) => subPage.showInSidebar !== false)
-            .map((subPage) => (
-              <PageItem
-                key={subPage.name}
-                page={subPage}
-                setActiveSection={setActiveSection}
-                depth={depth + 1}
-              />
-            ))}
+          {page.subPages.map((subPage) => (
+            <PageItem
+              key={subPage.name}
+              page={subPage}
+              setActiveSection={setActiveSection}
+              depth={depth + 1}
+            />
+          ))}
         </div>
       )}
     </div>
@@ -71,11 +68,9 @@ const Sidebar: React.FC<SidebarProps> = ({ setActiveSection, toggleProfile }) =>
       <div className="p-6">
         <h1 className="text-2xl font-bold font-orbitron text-[--neutral-teal] ">Lory.co</h1>
         <nav className="mt-10 flex flex-col gap-2">
-          {pages
-            .filter((page) => page.showInSidebar !== false)
-            .map((page) => (
-              <PageItem key={page.name} page={page} setActiveSection={setActiveSection} />
-            ))}
+          {sidebarPages.map((page) => (
+            <PageItem key={page.name} page={page} setActiveSection={setActiveSection} />
+          ))}
         </nav>
       </div>
       <div className="mt-auto p-6">

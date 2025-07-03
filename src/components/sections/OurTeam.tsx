@@ -30,7 +30,7 @@ const OurTeam: React.FC<{ tags?: string[] }> = ({ tags = [] }) => {
 		<section className={`py-20 ${className}`}>
 			<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 				<h2 className="text-4xl font-bold font-orbitron text-center text-[var(--accent-color)] mb-10">
-					Наша командаprofilePath
+					Наша команда
 				</h2>
 				<p className="text-center text-[--neutral-darkgray] mb-16 max-w-2xl mx-auto">
 					Профессионалы, которые превращают ваши идеи в работающие digital-продукты
