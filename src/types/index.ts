@@ -43,11 +43,28 @@ export interface Project {
   icon: string;
 }
 
-export interface Page {
+// Тип задачи
+export interface Task {
+  id: string;
+  title: string;
+  description: string;
+  dueDate: string; // Новое поле — дата сдачи (например: "2025-04-10")
+  dateReceived: string; // Формат: "25.03.2025"
+  author: string;
+}
+
+// Статусы задач
+export type TaskStatus = 'active' | 'completed' | 'rejected' | 'incoming';
+
+// Полный тип задачи с её статусом
+export type FullTask = Omit<Task, 'dueDate'> & {
+  dueDate?: string; // Опционально для некоторых статусов
+  status: TaskStatus;
+};
+
+// Пользователь
+export interface User {
+  id: string;
   name: string;
-  path: string;
-  components: React.FC<{ tags?: string[] }>[];
-  tags?: string[];
-  showInSidebar?: boolean;
-  subPages?: Page[];
+  role: string;
 }
