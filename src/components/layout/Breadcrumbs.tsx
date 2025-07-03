@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useLocation, matchPath } from 'react-router-dom';
 import { pages } from '../../data/pages';
+import { employers } from '../../data/companies';
 
 interface Breadcrumb {
   name: string;
@@ -9,7 +10,28 @@ interface Breadcrumb {
 
 const findPageByPath = (path: string, pageList: typeof pages): Breadcrumb | undefined => {
   for (const page of pageList) {
-    if (matchPath(page.path, path)) {
+    const match = matchPath(page.path, path);
+    if (match) {
+      // Если путь содержит :companySlug
+      if (page.path.includes(':companySlug')) {
+        const slug = match.params.companySlug;
+        const company = employers.find((e) => e.slug === slug);
+        if (company) {
+          // Проверка на проекты компании
+          if (page.path.includes('/projects/:projectId')) {
+            const projectId = match.params.projectId;
+            const project = company.projects.find((p) => p.id.toString() === projectId);
+            if (project) {
+              return { name: project.name, path };
+            }
+          }
+          // Проверка на страницу проектов
+          if (page.path.endsWith('/projects')) {
+            return { name: 'Проекты', path };
+          }
+          return { name: company.name, path };
+        }
+      }
       return { name: page.name, path };
     }
     if (page.subPages) {
@@ -19,6 +41,8 @@ const findPageByPath = (path: string, pageList: typeof pages): Breadcrumb | unde
   }
   return undefined;
 };
+
+
 
 const buildBreadcrumbTrail = (path: string, pageList: typeof pages): Breadcrumb[] => {
   const trail: Breadcrumb[] = [];

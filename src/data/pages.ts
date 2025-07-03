@@ -7,31 +7,22 @@ import Login from '../components/sections/Login';
 import OurStack from '../components/sections/OurStack';
 import OurTeam from '../components/sections/OurTeam';
 import Profile from '../components/sections/Profile';
-import ProjectsPage from '../components/sections/ProjectsPage';
-import ProjectDetailsPage from '../components/sections/ProjectDetailsPage';
 import cmpsite from '../components/sections/cmpsite';
-import Companies from '../components/sections/companies';
-import { employers } from './companies';
-import CompaniesPage from '../components/pages/CompaniesPage';
 import Tasks from '../components/pages/Tasks';
-import { teamMembers } from './teamData';
+import CompaniesListPage from '../components/sections/CompaniesListPage';
 import { Params } from 'react-router-dom';
+import CompanyProfilePage from '../components/sections/CompanyProfilePage';
+import ProjectsPage from '../components/sections/ProjectsPage';
+import ProjectsDetailedPage from '../components/sections/ProjectDetailsPage';
 
 export interface Page {
   name: string;
   path: string;
-  pathSidebar?: string; // NEW
+  pathSidebar?: string; // ✅ Добавь эту строку
   components: React.FC<{ tags?: string[] }>[];
   tags?: string[];
   showInSidebar?: boolean;
   subPages?: Page[];
-}
-
-export interface PageRoute {
-  path: string;
-  name?: string;
-  breadcrumb?: (params: Params<string>) => string;
-  subPages?: PageRoute[];
 }
 
 export const pages: Page[] = [
@@ -60,14 +51,20 @@ export const pages: Page[] = [
             name: 'Наша команда',
             path: '/about-us/team',
             components: [OurTeam],
-            tags: ['glass', 'teal-accent'],
             showInSidebar: true,
+            subPages: [
+              {
+                name: 'Профиль',
+                path: '/about-us/team/:id',
+                components: [Profile],
+                showInSidebar: false,
+              },
+            ],
           },
           {
             name: 'Наш стэк',
             path: '/about-us/stack',
             components: [OurStack],
-            tags: ['glass', 'teal-accent'],
             showInSidebar: true,
           },
         ],
@@ -84,28 +81,7 @@ export const pages: Page[] = [
             path: '/projects/cmpsite',
             components: [cmpsite],
             showInSidebar: true,
-            tags: [],
           },
-        ],
-      },
-      {
-        name: 'Детали проекта',
-        path: '/projects/:id',
-        components: [ProjectDetailsPage],
-        showInSidebar: false,
-      },
-      {
-        name: 'Команда',
-        path: '/team',
-        components: [OurTeam],
-        showInSidebar: true,
-        subPages: [
-					{
-						name: 'Профиль',
-						path: '/team/:id', // оставить для роутинга
-						components: [Profile],
-						showInSidebar: false, // скрыт в Sidebar, но нужен в Routes
-					},
         ],
       },
     ],
@@ -127,26 +103,28 @@ export const pages: Page[] = [
   {
     name: 'Компании',
     path: '/companies',
-    components: [Companies],
+    components: [CompaniesListPage],
     showInSidebar: true,
-    subPages: employers.map((employer) => ({
-      name: employer.name,
-      path: `/companies/${employer.name}`,
-      components: [CompaniesPage],
-      showInSidebar: true,
-      subPages: [
-        {
-          name: 'Проекты',
-          path: `/companies/${employer.name}/projects`,
-          components: [ProjectsPage],
-          showInSidebar: true,
-        },
-      ],
-    })),
-  },
+	},
+	{
+		name: 'Профиль компании',
+		path: '/companies/:companySlug',
+		components: [CompanyProfilePage],
+		showInSidebar: false, // скрыт в сайдбаре, но видим в breadcrumbs
+	},
+	{
+		name: 'Проекты компании',
+		path: '/companies/:companySlug/projects',
+		components: [ProjectsPage],
+		showInSidebar: false,
+	},
+	{
+		name: 'Детали проекта',
+		path: '/companies/:companySlug/projects/:projectId',
+		components: [ProjectsDetailedPage],
+		showInSidebar: false,
+	},
 ];
-
-// ✅ функция для sidebarPages
 
 function filterSidebarPages(pages: Page[]): Page[] {
   return pages
@@ -157,5 +135,4 @@ function filterSidebarPages(pages: Page[]): Page[] {
     }));
 }
 
-export const allRoutes: Page[] = pages; // все для роутинга
-export const sidebarPages: Page[] = filterSidebarPages(pages); // только для сайдбара
+export const sidebarPages: Page[] = filterSidebarPages(pages);

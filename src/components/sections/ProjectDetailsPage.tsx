@@ -13,7 +13,7 @@ interface Project {
   startDate: string;
 }
 
-const ProjectsPage: React.FC = () => {
+const ProjectsDetailedPage: React.FC = () => {
   // Данные проектов (удален третий проект)
   const projects: Project[] = [
     {
@@ -125,4 +125,4 @@ const ProjectsPage: React.FC = () => {
   );
 };
 
-export default ProjectsPage;
+export default ProjectsDetailedPage;

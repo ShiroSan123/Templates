@@ -3,46 +3,39 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import MainLayout from './components/layout/MainLayout';
 import DynamicPage from './components/pages/DynamicPage';
-import ProjectDetailsPage from './components/sections/ProjectDetailsPage';
 import { pages } from './data/pages';
-import Profile from './components/sections/Profile';
+import CompanyProfilePage from './components/sections/CompanyProfilePage';
+import ProjectsPage from './components/sections/ProjectsPage';
+import ProjectDetailPage from './components/sections/ProjectDetailsPage';
 
 const App: React.FC = () => {
-	const [activeSection, setActiveSection] = useState<string>('Главная');
+  const [activeSection, setActiveSection] = useState<string>('Главная');
 
-	// рекурсивная генерация всех маршрутов
-	const renderRoutes = (pageList: typeof pages) =>
-	pageList.map((page) => (
-		<React.Fragment key={page.path}>
-			<Route
-				path={page.path}
-				element={
-					page.components.includes(Profile)
-						? <Profile />
-						: page.path.includes(':id')
-							? <ProjectDetailsPage tags={page.tags} />
-							: <DynamicPage components={page.components} tags={page.tags} />
-				}
-			/>
-			{page.subPages && renderRoutes(page.subPages)}
-		</React.Fragment>
-	));
+  const renderRoutes = (pageList: typeof pages) =>
+    pageList.map((page) => (
+      <Route
+        key={page.path}
+        path={page.path}
+        element={<DynamicPage components={page.components} tags={page.tags} />}
+      >
+        {page.subPages && renderRoutes(page.subPages)}
+      </Route>
+    ));
 
-	return (
-		<AuthProvider>
-			<BrowserRouter>
-				<MainLayout
-					activeSection={activeSection}
-					setActiveSection={setActiveSection}
-				>
-					<Routes>
-						<Route path="/team/:id" element={<Profile />} />
-						{renderRoutes(pages)}
-					</Routes>
-				</MainLayout>
-			</BrowserRouter>
-		</AuthProvider>
-	);
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <MainLayout activeSection={activeSection} setActiveSection={setActiveSection}>
+          <Routes>
+            {renderRoutes(pages)}
+            <Route path="/companies/:companySlug" element={<CompanyProfilePage />} />
+            <Route path="/companies/:companySlug/projects" element={<ProjectsPage />} />
+            <Route path="/companies/:companySlug/projects/:projectId" element={<ProjectDetailPage />} />
+          </Routes>
+        </MainLayout>
+      </BrowserRouter>
+    </AuthProvider>
+  );
 };
 
 export default App;

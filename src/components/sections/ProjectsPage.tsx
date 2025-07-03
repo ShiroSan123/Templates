@@ -1,37 +1,35 @@
 import React from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { employers } from '../../data/companies';
-import { getStatusColor } from '../../utils/getStatusColor';
 
 const ProjectsPage: React.FC = () => {
-  const { companyId } = useParams<{ companyId: string }>();
-  const employer = employers.find(e => e.id === Number(companyId));
+  const { companySlug } = useParams<{ companySlug: string }>();
 
-  if (!employer) return <div className="p-6">Компания не найдена</div>;
+  const company = employers.find(emp => emp.slug === companySlug);
+
+  if (!company) {
+    return <p className="text-center mt-20 text-gray-600">Компания не найдена</p>;
+  }
 
   return (
-    <div className="max-w-4xl mx-auto py-10">
-      <h1 className="text-2xl font-bold mb-6">Проекты компании {employer.name}</h1>
-      {employer.projects.map(project => (
-        <div key={project.id} className="bg-white shadow rounded p-4 mb-4">
-          <h2 className="text-xl font-semibold">{project.name}</h2>
-          <p className="text-gray-600">{project.description}</p>
-          <div className="mt-2">
-            {project.technologies.map((tech, i) => (
-              <span key={i} className="inline-block bg-gray-100 text-gray-800 px-2 py-1 rounded mr-2 text-xs">{tech}</span>
-            ))}
+    <div className="max-w-7xl mx-auto p-6">
+      <h1 className="text-3xl font-bold mb-6">Проекты {company.name}</h1>
+      {company.projects.length === 0 ? (
+        <p>Нет проектов для этой компании.</p>
+      ) : (
+        company.projects.map((project) => (
+          <div key={project.id} className="bg-white shadow rounded-lg p-4 mb-4">
+            <h2 className="text-xl font-bold">{project.name}</h2>
+            <p className="text-gray-600">{project.description}</p>
+            <Link
+              to={`/companies/${company.slug}/projects/${project.id}`}
+              className="inline-block mt-2 text-blue-600 hover:underline"
+            >
+              Подробнее
+            </Link>
           </div>
-          <Link
-            to={`/companies/${employer.id}/projects/${project.id}`}
-            className="text-blue-600 hover:underline mt-2 inline-block"
-          >
-            Подробнее
-          </Link>
-          <div className={`mt-2 inline-block px-2 py-1 rounded text-xs ${getStatusColor(project.status)}`}>
-            {project.status}
-          </div>
-        </div>
-      ))}
+        ))
+      )}
     </div>
   );
 };

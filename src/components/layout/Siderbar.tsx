@@ -3,10 +3,11 @@ import { Link } from 'react-router-dom';
 import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline';
 import { AuthContext } from '../../context/AuthContext';
 import type { SidebarProps } from '../../types';
+import type { Page } from '../../data/pages';
 import { sidebarPages } from '../../data/pages';
 
 const PageItem: React.FC<{
-  page: typeof sidebarPages[0];
+  page: Page;
   setActiveSection: (section: string) => void;
   depth?: number;
 }> = ({ page, setActiveSection, depth = 0 }) => {
