@@ -6,7 +6,6 @@ const Profile: React.FC = () => {
 	const navigate = useNavigate();
 	const { id } = useParams<{ id: string }>();
 	const [profileData, setProfileData] = useState<TeamMember | null>(null);
-	const [isLoading, setIsLoading] = useState(true);
 
 	const socialIcons = {
 		telegram: '/images/social/telegram.svg',
@@ -17,49 +16,26 @@ const Profile: React.FC = () => {
 	};
 
 	const member = useMemo(() => {
-		if (!id || isNaN(Number(id)) || !teamMembers.length) return null;
-		return teamMembers.find((m) => m.id === Number(id)) || null;
+		if (!id || !teamMembers.length) return null;
+		console.log('Params id:', id);
+		return teamMembers.find((m) => m.profilePath === id) || null;
 	}, [id]);
 
 	useEffect(() => {
-		setIsLoading(true);
 		setProfileData(member);
-		setIsLoading(false);
 	}, [member]);
 
-	const renderSocialLink = (key: keyof typeof socialIcons, url: string, label: string) => {
-		if (!url || !socialIcons[key]) return null;
-		return (
-			<a
-				href={url}
-				className="flex items-center text-gray-600 hover:text-[var(--accent-color)] transition-colors"
-				target="_blank"
-				rel="noopener noreferrer"
-				aria-label={`${label} ${profileData?.name}`}
-			>
-				<img src={socialIcons[key]} alt={label} className="w-5 h-5 mr-3" />
-				<span>{url.split('/').pop()}</span>
-			</a>
-		);
-	};
-
-	if (isLoading || !profileData) {
+	if (!profileData) {
 		return (
 			<div className="min-h-screen bg-gray-50 pt-2 px-4 sm:px-6 lg:px-8 flex flex-col items-center">
-				{isLoading ? (
-					<p className="text-lg text-gray-600">Загрузка...</p>
-				) : (
-					<>
-						<p className="text-lg text-gray-600">Профиль не найден</p>
-						<button
-							onClick={() => navigate('/team')}
-							className="mt-4 text-[var(--accent-color)] hover:underline text-lg"
-							aria-label="Вернуться к списку команды"
-						>
-							Вернуться к команде
-						</button>
-					</>
-				)}
+				<p className="text-lg text-gray-600">Профиль не найден</p>
+				<button
+					onClick={() => navigate('/team')}
+					className="mt-4 text-[var(--accent-color)] hover:underline text-lg"
+					aria-label="Вернуться к списку команды"
+				>
+					Вернуться к команде
+				</button>
 			</div>
 		);
 	}
@@ -92,9 +68,22 @@ const Profile: React.FC = () => {
 								<div className="mt-8">
 									<h3 className="text-lg font-semibold text-gray-700 mb-4">Контакты</h3>
 									<div className="space-y-3">
-										{Object.entries(profileData.socialLinks || {}).map(([key, url]) =>
-											renderSocialLink(key as keyof typeof socialIcons, url, key.charAt(0).toUpperCase() + key.slice(1))
-										)}
+										{Object.entries(profileData.socialLinks || {}).map(([key, url]) => {
+											if (!url || !socialIcons[key as keyof typeof socialIcons]) return null;
+											return (
+												<a
+													key={key}
+													href={url}
+													className="flex items-center text-gray-600 hover:text-[var(--accent-color)] transition-colors"
+													target="_blank"
+													rel="noopener noreferrer"
+													aria-label={`${key} ${profileData?.name}`}
+												>
+													<img src={socialIcons[key as keyof typeof socialIcons]} alt={key} className="w-5 h-5 mr-3" />
+													<span>{url.split('/').pop()}</span>
+												</a>
+											);
+										})}
 									</div>
 								</div>
 							)}

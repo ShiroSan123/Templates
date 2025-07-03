@@ -10,7 +10,7 @@ import Profile from '../components/sections/Profile';
 import ProjectsPage from '../components/sections/ProjectsPage';
 import ProjectDetailsPage from '../components/sections/ProjectDetailsPage';
 import cmpsite from '../components/sections/cmpsite';
-import Companies from '../components/sections/companies';
+import Companies from '../components/sections/Companies';
 import { employers } from './companies';
 import CompaniesPage from '../components/pages/CompaniesPage';
 import Tasks from '../components/pages/Tasks';
@@ -97,16 +97,16 @@ export const pages: Page[] = [
 				name: 'Команда',
 				path: '/team',
 				components: [OurTeam],
-				tags: ['teal-accent'],
 				showInSidebar: true,
-				subPages: teamMembers.map((member) => ({
-					name: member.name,
-					path: `/team/${member.id}`, // Изменено на id
+				subPages: [
+				{
+					name: 'Профиль',
+					path: '/team/:id',
 					components: [Profile],
 					showInSidebar: false,
-					tags: [],
-				})),
-			},
+				},
+				],		
+			}
 		],
 	},
 	{

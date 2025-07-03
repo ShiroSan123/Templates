@@ -9,7 +9,7 @@ interface Breadcrumb {
 
 const findPageByPath = (path: string, pageList: typeof pages): Breadcrumb | undefined => {
   for (const page of pageList) {
-    if (matchPath({ path: page.path, end: true }, path)) {
+    if (matchPath(page.path, path)) {
       return { name: page.name, path };
     }
     if (page.subPages) {

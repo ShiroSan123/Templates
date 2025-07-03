@@ -22,15 +22,15 @@ const OurTeam: React.FC<{ tags?: string[] }> = ({ tags = [] }) => {
 		e.stopPropagation();
 	};
 
-	const handleCardClick = (id: number) => {
-		navigate(`/team/${id}`);
+	const handleCardClick = (profilePath: string) => {
+		navigate(`/team/${profilePath}`);
 	};
 
 	return (
 		<section className={`py-20 ${className}`}>
 			<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 				<h2 className="text-4xl font-bold font-orbitron text-center text-[var(--accent-color)] mb-10">
-					Наша команда
+					Наша командаprofilePath
 				</h2>
 				<p className="text-center text-[--neutral-darkgray] mb-16 max-w-2xl mx-auto">
 					Профессионалы, которые превращают ваши идеи в работающие digital-продукты
@@ -41,7 +41,7 @@ const OurTeam: React.FC<{ tags?: string[] }> = ({ tags = [] }) => {
 						<div
 							key={member.id}
 							className="group relative rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-2 bg-white shadow-teal-300/50 hover:shadow-teal-500/40 cursor-pointer"
-							onClick={() => handleCardClick(member.id)}
+							onClick={() => handleCardClick(member.profilePath)}
 						>
 							<div className="h-full flex flex-col">
 								<div className="h-64 overflow-hidden relative">

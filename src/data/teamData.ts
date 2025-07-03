@@ -91,7 +91,7 @@ export const teamMembers: TeamMember[] = [
 		position: "UI/UX Designer",
 		description: "Специалист по созданию интуитивно понятных интерфейсов. Фокусируюсь на создании удобных и эстетичных пользовательских интерфейсов.",
 		image: "/images/team/nikita.jpg",
-		profilePath: "/team/nikita",
+		profilePath: "nikita",
 		socialLinks: {
 			instagram: "https://instagram.com/nikita_designer",
 			phone: "tel:+79991234567",
@@ -124,7 +124,7 @@ export const teamMembers: TeamMember[] = [
 		position: "Backend Developer",
 		description: "Эксперт по серверной части и архитектуре приложений. Специализируюсь на оптимизации серверных систем.",
 		image: "/images/team/mikhail.jpg",
-		profilePath: "/team/mikhail",
+		profilePath: "mikhail",
 		socialLinks: {
 			github: "https://github.com/mikhail-code",
 			email: "mailto:mikhail@example.com",
@@ -157,7 +157,7 @@ export const teamMembers: TeamMember[] = [
 		position: "Project Manager",
 		description: "Организует рабочие процессы и коммуникацию в команде. Обеспечиваю выполнение проектов в срок.",
 		image: "/images/team/david.jpg",
-		profilePath: "/team/david",
+		profilePath: "david",
 		socialLinks: {
 			phone: "tel:+79997654321",
 			telegram: "https://t.me/david_manager",
@@ -189,7 +189,7 @@ export const teamMembers: TeamMember[] = [
 		position: "Project Manager",
 		description: "Организует рабочие процессы и коммуникацию в команде. Стремлюсь к оптимизации рабочих процессов.",
 		image: "/images/team/radislav.jpg",
-		profilePath: "/team/radislav",
+		profilePath: "radislav",
 		socialLinks: {
 			phone: "tel:+79997654321",
 			telegram: "https://t.me/radislav_manager",
@@ -221,7 +221,7 @@ export const teamMembers: TeamMember[] = [
 		position: "Project Manager",
 		description: "Организует рабочие процессы и коммуникацию в команде. Фокусируюсь на эффективной коммуникации.",
 		image: "/images/team/aysen.jpg",
-		profilePath: "/team/aysen",
+		profilePath: "aysen",
 		socialLinks: {
 			phone: "tel:+79997654321",
 			telegram: "https://t.me/aysen_manager",
