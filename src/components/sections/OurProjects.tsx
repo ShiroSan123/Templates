@@ -34,7 +34,7 @@ const OurProjects: React.FC = () => {
             <Link
               to={`/projects/${project.id}`}
               key={project.id}
-              className="block bg-white p-6 rounded-lg shadow-md cursor-pointer transition-all hover:shadow-xl flex flex-col"
+              className="bg-white p-6 rounded-lg shadow-md cursor-pointer transition-all hover:shadow-xl flex flex-col"
             >
               <div className="flex items-center justify-between mb-2">
                 <h3 className="text-xl font-semibold text-[var(--accent-color)] font-orbitron flex items-center">
