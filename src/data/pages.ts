@@ -15,6 +15,7 @@ import Companies from '../components/sections/companies';
 import { employers } from './companies';
 import CompaniesPage from '../components/pages/CompaniesPage';
 import Tasks from '../components/pages/Tasks';
+import OurProjectsMainPage from '../components/sections/OurProjectsMainPage';
 
 export interface Page {
   name: string;
@@ -45,7 +46,7 @@ export const pages: Page[] = [
   {
     name: 'Главная',
     path: '/',
-    components: [Hero, OurProjects, Top5],
+    components: [Hero, OurProjectsMainPage, Top5],
     tags: ['gradient', 'teal-accent'],
     showInSidebar: true,
     subPages: [
