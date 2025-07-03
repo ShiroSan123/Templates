@@ -23,7 +23,7 @@ const OurTeam: React.FC<{ tags?: string[] }> = ({ tags = [] }) => {
 	};
 
 	const handleCardClick = (profilePath: string) => {
-		navigate(`/team/${profilePath}`);
+		navigate(`${profilePath}`);
 	};
 
 	return (

@@ -4,22 +4,26 @@ import { AuthProvider } from './context/AuthContext';
 import MainLayout from './components/layout/MainLayout';
 import DynamicPage from './components/pages/DynamicPage';
 import { pages } from './data/pages';
+import CompaniesListPage from './components/sections/CompaniesListPage';
 import CompanyProfilePage from './components/sections/CompanyProfilePage';
 import ProjectsPage from './components/sections/ProjectsPage';
-import ProjectDetailPage from './components/sections/ProjectDetailsPage';
+import ProjectsDetailedPage from './components/sections/ProjectDetailsPage';
 
 const App: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>('Главная');
 
+  /**
+   * Рекурсивная генерация маршрутов
+   */
   const renderRoutes = (pageList: typeof pages) =>
     pageList.map((page) => (
-      <Route
-        key={page.path}
-        path={page.path}
-        element={<DynamicPage components={page.components} tags={page.tags} />}
-      >
+      <React.Fragment key={page.path}>
+        <Route
+          path={page.path}
+          element={<DynamicPage components={page.components} tags={page.tags} />}
+        />
         {page.subPages && renderRoutes(page.subPages)}
-      </Route>
+      </React.Fragment>
     ));
 
   return (
@@ -27,10 +31,20 @@ const App: React.FC = () => {
       <BrowserRouter>
         <MainLayout activeSection={activeSection} setActiveSection={setActiveSection}>
           <Routes>
-            {renderRoutes(pages)}
+            {/* Список всех компаний */}
+            <Route path="/companies" element={<CompaniesListPage />} />
+            {/* Профиль компании */}
             <Route path="/companies/:companySlug" element={<CompanyProfilePage />} />
+            {/* Проекты компании */}
             <Route path="/companies/:companySlug/projects" element={<ProjectsPage />} />
-            <Route path="/companies/:companySlug/projects/:projectId" element={<ProjectDetailPage />} />
+            {/* Детали проекта */}
+            <Route
+              path="/companies/:companySlug/projects/:projectId"
+              element={<ProjectsDetailedPage />}
+            />
+
+            {/* Генерация остальных маршрутов из pages.ts */}
+            {renderRoutes(pages)}
           </Routes>
         </MainLayout>
       </BrowserRouter>

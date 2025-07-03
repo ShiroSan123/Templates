@@ -7,7 +7,7 @@ import Login from '../components/sections/Login';
 import OurStack from '../components/sections/OurStack';
 import OurTeam from '../components/sections/OurTeam';
 import Profile from '../components/sections/Profile';
-import cmpsite from '../components/sections/cmpsite';
+import ProjectDetailPage from '../components/sections/LoryDetailedProject';
 import Tasks from '../components/pages/Tasks';
 import CompaniesListPage from '../components/sections/CompaniesListPage';
 import { Params } from 'react-router-dom';
@@ -78,8 +78,8 @@ export const pages: Page[] = [
         subPages: [
           {
             name: 'Сайт компании',
-            path: '/projects/cmpsite',
-            components: [cmpsite],
+            path: '/projects/:id',
+            components: [ProjectDetailPage],
             showInSidebar: true,
           },
         ],
