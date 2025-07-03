@@ -105,7 +105,7 @@ export const pages: Page[] = [
     showInSidebar: true,
     subPages: [
       {
-        name: 'Проекты компании',
+        name: 'Проекты TechSolutions Inc.',
         path: '/companies/:companyId/projects',   // список
         components: [ProjectsPage],
         tags: ['teal-accent'],
@@ -115,10 +115,45 @@ export const pages: Page[] = [
             name: 'Project details',
             path: '/companies/:companyId/projects/:id', // детали
             components: [ProjectDetailsPage],
-            showInSidebar: false,
+            showInSidebar: true,
             tags: [],
           },
         ],
+        
+      },
+      {
+        name: 'Проекты WebInnovations.',
+        path: '/companies/:companyId/projects',   // список
+        components: [ProjectsPage],
+        tags: ['teal-accent'],
+        showInSidebar: true,
+        subPages: [
+          {
+            name: 'Project details',
+            path: '/companies/:companyId/projects/:id', // детали
+            components: [ProjectDetailsPage],
+            showInSidebar: true,
+            tags: [],
+          },
+        ],
+        
+      },
+      {
+        name: 'Проекты DigitalAgency.',
+        path: '/companies/:companyId/projects',   // список
+        components: [ProjectsPage],
+        tags: ['teal-accent'],
+        showInSidebar: true,
+        subPages: [
+          {
+            name: 'Project details',
+            path: '/companies/:companyId/projects/:id', // детал
+            components: [ProjectDetailsPage],
+            showInSidebar: true,
+            tags: [],
+          },
+        ],
+        
       },
     ],
   },

@@ -1,6 +1,18 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 
+interface Project {
+  id: number;
+  companyId: number;
+  companyName: string;
+  companyLogo: string;
+  name: string;
+  description: string;
+  technologies: string[];
+  status: 'active' | 'completed' | 'planned';
+  startDate: string;
+}
+
 interface Employer {
   id: number;
   name: string;
@@ -8,18 +20,9 @@ interface Employer {
   email: string;
   phone: string;
   description: string;
-  projects: Project[];
 }
 
-interface Project {
-  id: number;
-  name: string;
-  description: string;
-  technologies: string[];
-  status: 'active' | 'completed' | 'planned';
-}
-
-const companies: React.FC = () => {
+const CompaniesPage: React.FC = () => {
   // Данные работодателей
   const employers: Employer[] = [
     {
@@ -28,23 +31,7 @@ const companies: React.FC = () => {
       logo: '/images/employers/techsolutions.png',
       email: 'hr@techsolutions.com',
       phone: '+7 (123) 456-7890',
-      description: 'Крупная IT-компания, специализирующаяся на корпоративных решениях и облачных технологиях.',
-      projects: [
-        {
-          id: 101,
-          name: 'Облачная CRM система',
-          description: 'Разработка комплексной CRM системы для управления клиентской базой.',
-          technologies: ['React', 'Node.js', 'MongoDB', 'AWS'],
-          status: 'active'
-        },
-        {
-          id: 102,
-          name: 'Аналитическая платформа',
-          description: 'Система для анализа больших данных и бизнес-показателей.',
-          technologies: ['Python', 'Apache Spark', 'Kafka', 'React'],
-          status: 'completed'
-        }
-      ]
+      description: 'Крупная IT-компания, специализирующаяся на корпоративных решениях и облачных технологиях.'
     },
     {
       id: 2,
@@ -52,23 +39,7 @@ const companies: React.FC = () => {
       logo: '/images/employers/webinnovations.png',
       email: 'contact@webinnovations.ru',
       phone: '+7 (987) 654-3210',
-      description: 'Студия веб-разработки, создающая инновационные цифровые продукты.',
-      projects: [
-        {
-          id: 201,
-          name: 'Платформа для онлайн-образования',
-          description: 'Разработка образовательной платформы с видеоуроками и тестированием.',
-          technologies: ['Next.js', 'NestJS', 'PostgreSQL', 'WebRTC'],
-          status: 'active'
-        },
-        {
-          id: 202,
-          name: 'Маркетплейс для фрилансеров',
-          description: 'Создание площадки для поиска и найма специалистов.',
-          technologies: ['React', 'Express', 'MongoDB', 'Stripe API'],
-          status: 'active'
-        }
-      ]
+      description: 'Студия веб-разработки, создающая инновационные цифровые продукты.'
     },
     {
       id: 3,
@@ -76,32 +47,9 @@ const companies: React.FC = () => {
       logo: '/images/employers/digitalagency.png',
       email: 'info@digitalagency.org',
       phone: '+7 (555) 123-4567',
-      description: 'Агентство цифрового маркетинга и веб-разработки.',
-      projects: [
-        {
-          id: 301,
-          name: 'Корпоративный сайт для банка',
-          description: 'Разработка современного адаптивного сайта с личным кабинетом.',
-          technologies: ['Vue.js', 'Laravel', 'MySQL'],
-          status: 'completed'
-        }
-      ]
+      description: 'Агентство цифрового маркетинга и веб-разработки.'
     }
   ];
-
-  // Функция для получения цвета статуса проекта
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'active':
-        return 'bg-green-100 text-green-800';
-      case 'completed':
-        return 'bg-blue-100 text-blue-800';
-      case 'planned':
-        return 'bg-yellow-100 text-yellow-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
-    }
-  };
 
   return (
     <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
@@ -134,7 +82,7 @@ const companies: React.FC = () => {
                         href={`mailto:${employer.email}`} 
                         className="flex items-center text-gray-600 hover:text-blue-600 transition-colors"
                       >
-                        <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                         </svg>
                         {employer.email}
@@ -143,44 +91,21 @@ const companies: React.FC = () => {
                         href={`tel:${employer.phone.replace(/\D/g, '')}`} 
                         className="flex items-center text-gray-600 hover:text-blue-600 transition-colors"
                       >
-                        <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                         </svg>
                         {employer.phone}
                       </a>
                     </div>
-                  </div>
-                </div>
 
-                {/* Проекты компании */}
-                <div className="mt-8">
-                  <h3 className="text-xl font-bold text-gray-800 mb-4">Проекты компании</h3>
-                  <div className="space-y-4">
-                    {employer.projects.map((project) => (
-                      <div key={project.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
-                        <div className="flex justify-between items-start">
-                          <div>
-                            <h4 className="text-lg font-semibold text-gray-800">{project.name}</h4>
-                            <p className="text-gray-600 mt-1">{project.description}</p>
-                            <div className="mt-2 flex flex-wrap gap-2">
-                              {project.technologies.map((tech, index) => (
-                                <span 
-                                  key={index} 
-                                  className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800"
-                                >
-                                  {tech}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                          <span className={`inline-flex items-center px-3 py-0.5 rounded-full text-xs font-medium ${getStatusColor(project.status)}`}>
-                            {project.status === 'active' && 'Активный'}
-                            {project.status === 'completed' && 'Завершен'}
-                            {project.status === 'planned' && 'Запланирован'}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
+                    <div className="mt-6">
+                      <Link
+                        to={`/companies/${employer.id}/projects`}
+                        className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                      >
+                        Посмотреть подробнее о компании
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -192,4 +117,4 @@ const companies: React.FC = () => {
   );
 };
 
-export default companies;
+export default CompaniesPage;

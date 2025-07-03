@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { useParams } from 'react-router-dom';
 
 interface Project {
   id: number;
@@ -14,13 +13,18 @@ interface Project {
   startDate: string;
 }
 
-const ProjectsPage: React.FC = () => {
-// Извлекаем ID из URL (например, из "/ProjectDetailsPage101" извлечем "101")
-  const { id } = useParams<{ id?: string }>();
-  
-  // Преобразуем строку в число, извлекая цифры из конца URL
-  const projectId = id ? parseInt(id.replace(/\D/g, ''), 10) : null;
+interface CompanyInfo {
+  id: number;
+  name: string;
+  logo: string;
+  description: string;
+  website: string;
+  industry: string;
+  employees: string;
+  founded: string;
+}
 
+const ProjectsPage: React.FC = () => {
   // Данные проектов
   const projects: Project[] = [
     {
@@ -44,19 +48,20 @@ const ProjectsPage: React.FC = () => {
       technologies: ['Python', 'Apache Spark', 'Kafka', 'React', 'D3.js'],
       status: 'completed',
       startDate: '2021-06-10'
-    },
-    {
-      id: 201,
-      companyId: 2,
-      companyName: 'WebInnovations',
-      companyLogo: '/images/employers/webinnovations.png',
-      name: 'Платформа для онлайн-образования',
-      description: 'Образовательная платформа с видеоуроками и тестированием',
-      technologies: ['Next.js', 'NestJS', 'PostgreSQL', 'WebRTC', 'FFmpeg'],
-      status: 'active',
-      startDate: '2023-01-20'
     }
   ];
+
+  // Информация о компании
+  const companyInfo: CompanyInfo = {
+    id: 1,
+    name: 'TechSolutions Inc.',
+    logo: '/images/employers/techsolutions.png',
+    description: 'Ведущая IT-компания, специализирующаяся на разработке корпоративных решений и облачных технологий. Мы помогаем бизнесу трансформироваться с помощью инновационных технологических решений.',
+    website: 'https://techsolutions.com',
+    industry: 'Информационные технологии',
+    employees: '500+ сотрудников',
+    founded: '2010 год'
+  };
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -71,12 +76,62 @@ const ProjectsPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-12">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Наши проекты</h1>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Проекты TechSolutions Inc.</h1>
           <p className="text-lg text-gray-600 max-w-3xl mx-auto">
             Проекты, которые мы разрабатываем в сотрудничестве с компаниями-партнерами
           </p>
         </div>
 
+        {/* Секция "О компании" */}
+        <div className="bg-white rounded-xl shadow-md overflow-hidden border border-gray-200 mb-8">
+          <div className="p-6 sm:p-8">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-6">
+              <div className="flex-shrink-0">
+                <img
+                  src={companyInfo.logo}
+                  alt={`Логотип ${companyInfo.name}`}
+                  className="w-24 h-24 object-contain border border-gray-200 rounded-lg p-2"
+                />
+              </div>
+              <div className="flex-1">
+                <h2 className="text-2xl font-bold text-gray-800 mb-2">О компании {companyInfo.name}</h2>
+                <p className="text-gray-600 mb-4">{companyInfo.description}</p>
+                
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <h3 className="text-sm font-medium text-gray-500">Отрасль</h3>
+                    <p className="text-gray-800">{companyInfo.industry}</p>
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-medium text-gray-500">Сотрудники</h3>
+                    <p className="text-gray-800">{companyInfo.employees}</p>
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-medium text-gray-500">Основана</h3>
+                    <p className="text-gray-800">{companyInfo.founded}</p>
+                  </div>
+                </div>
+                
+                <div className="mt-4">
+                  <a 
+                    href={companyInfo.website} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center text-blue-600 hover:text-blue-800 transition-colors"
+                  >
+                    <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                    </svg>
+                    Официальный сайт
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Секция с проектами */}
+        <h2 className="text-2xl font-bold text-gray-800 mb-6">Наши проекты с {companyInfo.name}</h2>
         <div className="space-y-6">
           {projects.map((project) => (
             <div key={project.id} className="bg-white rounded-xl shadow-md overflow-hidden border border-gray-200">
@@ -123,14 +178,13 @@ const ProjectsPage: React.FC = () => {
                       )}
                     </div>
                     
-                    {/* Измененная кнопка "Подробнее" - ведет на фиксированную страницу */}
                     <div className="mt-6">
                       <Link
-												to={`/companies/${project.companyId}/projects/${project.id}`}
-												className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
-											>
-												Подробнее о проекте
-											</Link>
+                        to={`/companies/${project.companyId}/projects/${project.id}`}
+                        className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+                      >
+                        Подробнее о проекте
+                      </Link>
                     </div>
                   </div>
                 </div>
