@@ -29,6 +29,19 @@ export interface TeamMember {
 
 export type ProjectStatus = 'in_progress' | 'completed';
 
+export interface Technology {
+  name: string;
+  icon: string;
+  link: string;
+}
+
+export interface ProjectResults {
+  users?: string;
+  languages?: string;
+  uptime?: string;
+  feedback?: string;
+}
+
 export interface Project {
   id: number;
   user_id: number;
@@ -39,10 +52,12 @@ export interface Project {
   created_at: string;
   team_name: string;
   team_members: TeamMember[];
-  technologies: string[];
+  technologies: Technology[]; // ОБНОВЛЕНО: теперь это массив объектов
   icon: string;
+  previewImage?: string;
+  features?: string[];
+  results?: ProjectResults;
 }
-
 export interface Page {
   name: string;
   path: string;
