@@ -14,6 +14,7 @@ import { Params } from 'react-router-dom';
 import CompanyProfilePage from '../components/sections/CompanyProfilePage';
 import ProjectsPage from '../components/sections/ProjectsPage';
 import ProjectsDetailedPage from '../components/sections/ProjectDetailsPage';
+import OurProjectsMainPage from '../components/sections/OurProjectsMainPage';
 
 export interface Page {
   name: string;
@@ -36,7 +37,7 @@ export const pages: Page[] = [
   {
     name: 'Главная',
     path: '/',
-    components: [Hero, OurProjects, Top5],
+    components: [Hero, OurProjectsMainPage, Top5],
     tags: ['gradient', 'teal-accent'],
     showInSidebar: true,
     subPages: [
@@ -77,10 +78,10 @@ export const pages: Page[] = [
         showInSidebar: true,
         subPages: [
           {
-            name: 'Сайт компании',
+            name: 'Проект',
             path: '/projects/:id',
             components: [ProjectDetailPage],
-            showInSidebar: true,
+            showInSidebar: false,
           },
         ],
       },

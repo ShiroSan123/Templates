@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
+
 // Импортируем типы
 import type { Project } from '../../types';
 import type { TeamMember } from '../../types';
@@ -33,6 +34,60 @@ const OurProjects: React.FC = () => {
       },
       {
         id: 2,
+        user_id: 456,
+        title: 'Мобильное приложение',
+        short_description: 'Приложение для управления задачами.',
+        description:
+          'Приложение под Android и iOS с синхронизацией данных в реальном времени.',
+        status: 'in_progress',
+        created_at: '2025-02-01T14:20:00Z',
+        team_name: 'Mobile Devs',
+        team_members: [
+          { name: 'Иван Кузнецов', role: 'Android', avatar: undefined },
+          { name: 'Ольга Соколова', role: 'iOS', avatar: '    https://i.pravatar.cc/150?u=olga' },
+          { name: 'Егор Васильев', role: 'DevOps', avatar: undefined },
+        ],
+        technologies: ['React Native', 'Redux', 'Firebase'],
+        icon: '📱',
+      },
+      {
+        id: 3,
+        user_id: 456,
+        title: 'Мобильное приложение',
+        short_description: 'Приложение для управления задачами.',
+        description:
+          'Приложение под Android и iOS с синхронизацией данных в реальном времени.',
+        status: 'in_progress',
+        created_at: '2025-02-01T14:20:00Z',
+        team_name: 'Mobile Devs',
+        team_members: [
+          { name: 'Иван Кузнецов', role: 'Android', avatar: undefined },
+          { name: 'Ольга Соколова', role: 'iOS', avatar: '    https://i.pravatar.cc/150?u=olga' },
+          { name: 'Егор Васильев', role: 'DevOps', avatar: undefined },
+        ],
+        technologies: ['React Native', 'Redux', 'Firebase'],
+        icon: '📱',
+      },
+      {
+        id: 4,
+        user_id: 456,
+        title: 'Мобильное приложение',
+        short_description: 'Приложение для управления задачами.',
+        description:
+          'Приложение под Android и iOS с синхронизацией данных в реальном времени.',
+        status: 'in_progress',
+        created_at: '2025-02-01T14:20:00Z',
+        team_name: 'Mobile Devs',
+        team_members: [
+          { name: 'Иван Кузнецов', role: 'Android', avatar: undefined },
+          { name: 'Ольга Соколова', role: 'iOS', avatar: '    https://i.pravatar.cc/150?u=olga' },
+          { name: 'Егор Васильев', role: 'DevOps', avatar: undefined },
+        ],
+        technologies: ['React Native', 'Redux', 'Firebase'],
+        icon: '📱',
+      },
+            {
+        id: 5,
         user_id: 456,
         title: 'Мобильное приложение',
         short_description: 'Приложение для управления задачами.',
