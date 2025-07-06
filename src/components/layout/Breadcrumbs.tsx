@@ -59,9 +59,14 @@ const buildBreadcrumbTrail = (path: string, pageList: typeof pages): Breadcrumb[
   return trail;
 };
 
-const Breadcrumbs: React.FC = () => {
+interface BreadcrumbsProps {
+  activeSection: string;
+  currentPath: string;
+}
+
+const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ activeSection, currentPath }) => {
+  const breadcrumbTrail = buildBreadcrumbTrail(currentPath, pages);
   const location = useLocation();
-  const breadcrumbTrail = buildBreadcrumbTrail(location.pathname, pages);
 
   return (
     <div className="bg-[rgba(229,231,235,0.7)] p-4 border-b border-[rgba(79,209,197,0.5)] sticky top-0 z-10 backdrop-blur-sm">
