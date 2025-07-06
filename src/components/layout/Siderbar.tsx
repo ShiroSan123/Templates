@@ -44,7 +44,7 @@ const PageItem: React.FC<{
         )}
       </div>
       {page.subPages && openSubMenus[page.name] && (
-        <div className={`ml-4 mt-1 flex flex-col gap-2 animate-slide-down`}>
+        <div className="ml-4 mt-1 flex flex-col gap-2 animate-slide-down">
           {page.subPages.map((subPage) => (
             <PageItem
               key={subPage.name}
@@ -65,9 +65,9 @@ const Sidebar: React.FC<SidebarProps> = ({ setActiveSection, toggleProfile }) =>
   const userName = authContext?.user?.name || '';
 
   return (
-    <div className="w-64 bg-[--neutral-lightgray] text-[--neutral-darkgray] h-screen fixed shadow-lg border-r border-gray-300 flex flex-col">
+    <div className="w-full bg-neutral-200 md:bg-white md:w-64 text-[--neutral-darkgray] h-full md:fixed md:h-screen shadow-lg border-r border-gray-300 flex flex-col">
       <div className="p-6">
-        <h1 className="text-2xl font-bold font-orbitron text-[--neutral-teal] ">Lory.co</h1>
+        <h1 className="text-2xl font-bold font-orbitron text-[--neutral-teal]">Lory.co</h1>
         <nav className="mt-10 flex flex-col gap-2">
           {sidebarPages.map((page) => (
             <PageItem key={page.name} page={page} setActiveSection={setActiveSection} />

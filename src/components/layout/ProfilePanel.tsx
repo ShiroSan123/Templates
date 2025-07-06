@@ -7,7 +7,7 @@ interface ProfilePanelProps {
   toggleProfile: () => void;
 }
 
-const ProfilePanel: React.FC<ProfilePanelProps> = ({ isOpen, toggleProfile }) => {
+const ProfilePanel: React.FC<ProfilePanelProps> = ({ toggleProfile }) => {
   const authContext = useContext(AuthContext);
   const navigate = useNavigate();
   const user = authContext?.user;
@@ -18,7 +18,7 @@ const ProfilePanel: React.FC<ProfilePanelProps> = ({ isOpen, toggleProfile }) =>
     navigate('/login');
   };
 
-  if (!isOpen || !user) return null;
+  if (!user) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
