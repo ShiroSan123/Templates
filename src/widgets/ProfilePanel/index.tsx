@@ -54,7 +54,7 @@ const ProfilePanel: React.FC<ProfilePanelProps> = ({ toggleProfile }) => {
   const handleResetPassword = async () => {
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(user?.email || '', {
-        redirectTo: 'https://your-domain.com/update-password',
+        redirectTo: 'https://lory-x5l3.vercel.app/update-password',
       });
       if (error) throw error;
       setResetMessage('📩 Письмо для сброса пароля отправлено');
