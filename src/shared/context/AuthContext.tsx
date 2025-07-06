@@ -63,8 +63,49 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
   };
 
+	const updateEmail = async (newEmail: string) => {
+		const { data, error } = await supabase.auth.updateUser({
+			email: newEmail,
+		});
+		if (error) throw error;
+		return data;
+	};
+
+	const updateName = async (newName: string) => {
+		const { data, error } = await supabase.auth.updateUser({
+			data: { name: newName },
+		});
+		if (error) throw error;
+		return data;
+	};
+
+	const resetPassword = async (email: string) => {
+		const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
+			redirectTo: 'https://lory-x5l3.vercel.app',
+		});
+		if (error) throw error;
+		return data;
+	};
+
+	const updatePassword = async (newPassword: string) => {
+		const { data, error } = await supabase.auth.updateUser({
+			password: newPassword,
+		});
+		if (error) throw error;
+		return data;
+	};
+
   return (
-    <AuthContext.Provider value={{ user, login, register, logout }}>
+    <AuthContext.Provider value={{
+			user,
+			login,
+			register,
+			logout,
+			updateEmail,
+			updateName,
+			resetPassword,
+			updatePassword
+		}}>
       {children}
     </AuthContext.Provider>
   );

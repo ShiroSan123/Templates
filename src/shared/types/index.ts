@@ -1,5 +1,3 @@
-import { User } from "@supabase/supabase-js";
-
 export interface SidebarProps {
   setActiveSection: (section: string) => void;
   toggleProfile: () => void;
@@ -7,7 +5,7 @@ export interface SidebarProps {
 
 export interface BreadcrumbsProps {
   activeSection: string;
-  currentPath: string; // Новый проп для текущего пути
+  currentPath: string;
 }
 
 export interface MainLayoutProps {
@@ -21,12 +19,22 @@ export interface AuthContextType {
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, name: string) => Promise<void>;
   logout: () => Promise<void>;
+	updateEmail: (newEmail: string) => Promise<any>;
+	updateName: (newName: string) => Promise<any>;
+	updatePassword: (newPassword: string) => Promise<any>;
+	resetPassword: (email: string) => Promise<any>;
+}
+
+export interface AppUser {
+  id: string; // UUID
+  email: string | null;
+  name: string;
 }
 
 export interface TeamMember {
   name: string;
   role: string;
-  avatar?: string; // URL аватара. Необязательное поле.
+  avatar?: string;
 }
 
 export type ProjectStatus = 'in_progress' | 'completed';
@@ -44,15 +52,9 @@ export interface ProjectResults {
   feedback?: string;
 }
 
-export interface AppUser {
-  id: string;
-  email: string | null;
-  name: string;
-}
-
 export interface Project {
-  id: number;
-  user_id: number;
+  id: string; // UUID
+  user_id: string; // UUID
   title: string;
   short_description: string;
   description: string;
@@ -74,14 +76,12 @@ export interface Task {
   dueDate: string;
   dateReceived: string;
   author: string;
-  projectId?: number; // связь с проектом, если потребуется
+  projectId?: string; // UUID, если используется связь с project
 }
 
-// Статусы задач
 export type TaskStatus = 'active' | 'completed' | 'rejected' | 'incoming';
 
-// Полный тип задачи с её статусом
 export type FullTask = Omit<Task, 'dueDate'> & {
-  dueDate?: string; // Опционально для некоторых статусов
+  dueDate?: string;
   status: TaskStatus;
 };
