@@ -6,18 +6,13 @@ import type { SidebarProps } from '../../types';
 import type { Page } from '../../../data/pages';
 import { sidebarPages } from '../../../data/pages';
 
-// Функция для вычисления "расстояния" между строками (чем меньше, тем более релевантно)
 const getRelevanceScore = (text: string, query: string): number => {
   const textLower = text.toLowerCase();
   const queryLower = query.toLowerCase();
   
-  // Если строка начинается с запроса - самый высокий приоритет
   if (textLower.startsWith(queryLower)) return 0;
-  
-  // Если запрос содержится в строке - средний приоритет
   if (textLower.includes(queryLower)) return 1;
   
-  // Если есть частичное совпадение - вычисляем "расстояние"
   let minDistance = Infinity;
   for (let i = 0; i <= textLower.length - queryLower.length; i++) {
     let distance = 0;
@@ -73,7 +68,9 @@ const PageItem: React.FC<{
       <div className="flex items-center justify-between">
         <Link
           to={page.pathSidebar || page.path}
-          className={`block py-2 px-3 text-[--neutral-darkgray] hover:text-[--neutral-teal] hover:bg-white rounded-2xl subtle-glow transition-colors duration-300 flex-1 ${depth > 0 ? 'text-sm ml-4' : ''}`}
+          className={`block py-2 px-3 text-[--neutral-darkgray] hover:text-[--neutral-teal] hover:bg-white rounded-2xl subtle-glow transition-colors duration-300 flex-1 ${
+            depth > 0 ? 'text-sm ml-4' : ''
+          }`}
           onClick={handleClick}
         >
           {searchQuery ? highlightMatch(page.name, searchQuery) : page.name}
@@ -109,39 +106,6 @@ const PageItem: React.FC<{
   );
 };
 
-const SearchResults: React.FC<{
-  results: Page[];
-  searchQuery: string;
-  setActiveSection: (section: string) => void;
-  onClose: () => void;
-}> = ({ results, searchQuery, setActiveSection, onClose }) => {
-  return (
-    <div className="absolute z-10 mt-2 w-full bg-white rounded-lg shadow-lg border border-gray-200 max-h-96 overflow-y-auto">
-      <div className="p-3 border-b border-gray-200 flex justify-between items-center">
-        <h3 className="font-medium text-gray-700">Результаты поиска</h3>
-        <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
-          <XMarkIcon className="h-5 w-5" />
-        </button>
-      </div>
-      <div className="p-2">
-        {results.length > 0 ? (
-          results.map((page) => (
-            <PageItem
-              key={page.name}
-              page={page}
-              setActiveSection={setActiveSection}
-              searchQuery={searchQuery}
-              closeSearchResults={onClose}
-            />
-          ))
-        ) : (
-          <div className="p-3 text-center text-gray-500">Ничего не найдено</div>
-        )}
-      </div>
-    </div>
-  );
-};
-
 const Sidebar: React.FC<SidebarProps> = ({ setActiveSection, toggleProfile }) => {
   const authContext = useContext(AuthContext);
   const isAuthenticated = !!authContext?.user;
@@ -154,15 +118,12 @@ const Sidebar: React.FC<SidebarProps> = ({ setActiveSection, toggleProfile }) =>
 
     const searchLower = searchQuery.toLowerCase();
     
-    // Собираем все страницы в плоский массив с учетом вложенности
     const flattenPages = (pages: Page[], parentPath = ''): Page[] => {
       return pages.reduce<Page[]>((acc, page) => {
         const fullPath = parentPath ? `${parentPath} > ${page.name}` : page.name;
         const flattenedPage = {
           ...page,
-          // Добавляем вычисляемый путь для лучшего отображения в результатах
           displayPath: fullPath,
-          // Вычисляем релевантность для сортировки
           relevance: getRelevanceScore(page.name, searchLower)
         };
         
@@ -175,13 +136,10 @@ const Sidebar: React.FC<SidebarProps> = ({ setActiveSection, toggleProfile }) =>
     };
 
     const allPages = flattenPages(sidebarPages);
-    
-    // Фильтруем только те страницы, которые содержат запрос
     const matchedPages = allPages.filter(page => 
       page.name.toLowerCase().includes(searchLower)
     );
     
-    // Сортируем по релевантности (чем меньше score, тем выше в списке)
     return matchedPages.sort((a, b) => a.relevance - b.relevance);
   }, [searchQuery, sidebarPages]);
 
@@ -200,66 +158,86 @@ const Sidebar: React.FC<SidebarProps> = ({ setActiveSection, toggleProfile }) =>
       <div className="p-6">
         <h1 className="text-2xl font-bold font-orbitron text-[--neutral-teal]">Lory.co</h1>
         
-        {/* Search Input */}
-        <div className="mt-4 relative">
+        {/* Search field */}
+        <div className="mt-4 relative z-20">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <MagnifyingGlassIcon className="h-5 w-5 text-gray-400" />
           </div>
           <input
             type="text"
-            placeholder="Поиск страниц..."
+            placeholder="Search pages..."
             className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[--neutral-teal] focus:border-transparent"
             value={searchQuery}
             onChange={handleSearchChange}
             onFocus={() => searchQuery.length > 0 && setShowSearchResults(true)}
           />
-          
-          {showSearchResults && (
-            <SearchResults
-              results={filteredPages.slice(0, 10)} // Показываем только топ-10 результатов
-              searchQuery={searchQuery}
-              setActiveSection={setActiveSection}
-              onClose={closeSearchResults}
-            />
+          {/* Clear search button */}
+          {searchQuery && (
+            <button
+              onClick={closeSearchResults}
+              className="absolute inset-y-0 right-0 pr-3 flex items-center"
+            >
+              <XMarkIcon className="h-5 w-5 text-gray-400 hover:text-gray-600" />
+            </button>
           )}
         </div>
         
-        {/* Regular sidebar navigation (hidden when search results are shown) */}
-        {!showSearchResults && (
-          <>
-            <nav className="mt-6 flex flex-col gap-2">
-              {sidebarPages.map((page) => (
-                <PageItem 
-                  key={page.name} 
-                  page={page} 
-                  setActiveSection={setActiveSection}
-                />
-              ))}
-            </nav>
-          </>
+        {/* Search results - now overlays the main menu */}
+        {showSearchResults && (
+          <div className="mt-2 bg-white rounded-lg shadow-lg border border-gray-200 max-h-[calc(100vh-200px)] overflow-y-auto absolute z-10 left-6 right-6 top-24">
+            <div className="p-2">
+              {filteredPages.length > 0 ? (
+                filteredPages.slice(0, 10).map((page) => (
+                  <PageItem
+                    key={page.name}
+                    page={page}
+                    setActiveSection={setActiveSection}
+                    searchQuery={searchQuery}
+                    closeSearchResults={closeSearchResults}
+                  />
+                ))
+              ) : (
+                <div className="p-4 text-center text-gray-500">
+                  <MagnifyingGlassIcon className="mx-auto h-8 w-8 text-gray-300 mb-2" />
+                  <p>No results found</p>
+                </div>
+              )}
+            </div>
+          </div>
         )}
-      </div>
-      
-      {!showSearchResults && (
-        <div className="mt-auto p-6">
-          {isAuthenticated ? (
-            <button
-              className="py-2 px-3 rounded-2xl text-[--neutral-darkgray] font-semibold font-inter hover:text-[--neutral-teal] subtle-glow transition-colors duration-300 w-full text-left"
-              onClick={toggleProfile}
-            >
-              Привет, {userName}!
-            </button>
-          ) : (
-            <Link
-              to="/login"
-              className="py-2 px-3 rounded-2xl w-full text-center block transition-all duration-300"
-              onClick={() => setActiveSection('Вход')}
-            >
-              Авторизоваться
-            </Link>
-          )}
+        
+        {/* Main menu - now always visible underneath */}
+        <div className="relative z-0">
+          <nav className="mt-6 flex flex-col gap-2">
+            {sidebarPages.map((page) => (
+              <PageItem 
+                key={page.name} 
+                page={page} 
+                setActiveSection={setActiveSection}
+              />
+            ))}
+          </nav>
+          
+          <div className="mt-auto pt-6">
+            {isAuthenticated ? (
+              <button
+                className="py-2 px-3 rounded-2xl text-[--neutral-darkgray] font-semibold font-inter hover:text-[--neutral-teal] subtle-glow transition-colors duration-300 w-full text-left"
+                onClick={toggleProfile}
+              >
+                Hello, {userName}!
+              </button>
+            ) : (
+              <Link
+                to="/login"
+                className="py-2 px-3 rounded-2xl w-full text-center block transition-all duration-300"
+                onClick={() => setActiveSection('Login')}
+              >
+                Sign In
+              </Link>
+            )}
+          </div>
         </div>
-      )}
+      </div>
     </div>
   );
 };
