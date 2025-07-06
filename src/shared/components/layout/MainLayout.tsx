@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { useLocation } from 'react-router-dom';
+import { useSlidingPanels } from '../../hooks/useSlidingPanels';
+import { useEffect } from 'react';
 import Sidebar from './Siderbar';
 import Breadcrumbs from './Breadcrumbs';
 import ProfilePanel from '../../../widgets/ProfilePanel';
@@ -11,30 +13,16 @@ const MainLayout: React.FC<MainLayoutProps> = ({
   setActiveSection,
   children,
 }) => {
-  const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-	const [isSidebarVisible, setIsSidebarVisible] = useState(false);
-	const [isProfileVisible, setIsProfileVisible] = useState(false);
-  const location = useLocation();
+  const {
+    isSidebarOpen,
+    isSidebarVisible,
+    isProfileOpen,
+    isProfileVisible,
+    toggleSidebar,
+    toggleProfile,
+  } = useSlidingPanels();
 
-  const toggleProfile = () => {
-		if (isProfileOpen) {
-			setIsProfileOpen(false);
-			setTimeout(() => setIsProfileVisible(false), 300);
-		} else {
-			setIsProfileVisible(true);
-			setTimeout(() => setIsProfileOpen(true), 10);
-		}
-	};
-  const toggleSidebar = () => {
-		if (isSidebarOpen) {
-			setIsSidebarOpen(false);
-			setTimeout(() => setIsSidebarVisible(false), 300); // 300ms = длительность анимации
-		} else {
-			setIsSidebarVisible(true);
-			setTimeout(() => setIsSidebarOpen(true), 10); // небольшая задержка для применения класса
-		}
-	};
+  const location = useLocation();
 
   useEffect(() => {
     const handler = () => {
@@ -59,25 +47,22 @@ const MainLayout: React.FC<MainLayoutProps> = ({
 
       {/* Sidebar Desktop */}
       <div className="hidden md:block">
-				<Sidebar setActiveSection={setActiveSection} toggleProfile={toggleProfile} />
-			</div>
+        <Sidebar setActiveSection={setActiveSection} toggleProfile={toggleProfile} />
+      </div>
 
       {/* Sidebar Drawer Mobile */}
-      {isSidebarVisible && (
-				<div className="fixed inset-0 z-30 flex md:hidden">
-					<div className="fixed inset-0" onClick={toggleSidebar}></div>
-					<div
-						className={`relative w-4/5 max-w-xs h-full shadow-lg transform transition-transform duration-300 ${
-							isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
-						}`}
-					>
-						<Sidebar setActiveSection={setActiveSection} toggleProfile={() => {
-							toggleProfile();
-							toggleSidebar();
-						}} />
-					</div>
-				</div>
-			)}
+      {isSidebarVisible && !isProfileVisible && (
+        <div className="fixed inset-0 z-30 flex md:hidden">
+          <div className="fixed inset-0" onClick={toggleSidebar}></div>
+          <div
+            className={`relative w-4/5 max-w-xs h-full shadow-lg transform transition-transform duration-300 ${
+              isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+            }`}
+          >
+            <Sidebar setActiveSection={setActiveSection} toggleProfile={toggleProfile} />
+          </div>
+        </div>
+      )}
 
       <div className="flex-1 flex flex-col md:ml-64">
         <Breadcrumbs activeSection={activeSection} currentPath={location.pathname} />
@@ -85,18 +70,18 @@ const MainLayout: React.FC<MainLayoutProps> = ({
       </div>
 
       {/* Profile Panel */}
-			{isProfileVisible && (
-				<div className="fixed inset-0 z-40 flex justify-end">
-					<div className="absolute inset-0" onClick={toggleProfile}></div>
-					<div
-						className={`w-4/5 sm:w-80 text-[--neutral-darkgray] h-screen flex flex-col transform transition-transform duration-300 ${
-							isProfileOpen ? 'translate-x-0' : 'translate-x-full'
-						}`}
-					>
-						<ProfilePanel isOpen={isProfileOpen} toggleProfile={toggleProfile} />
-					</div>
-				</div>
-			)}
+      {isProfileVisible && !isSidebarVisible && (
+        <div className="fixed inset-0 z-40 flex justify-end">
+          <div className="absolute inset-0" onClick={toggleProfile}></div>
+          <div
+            className={`w-4/5 sm:w-96 text-[--neutral-darkgray] h-screen flex flex-col transform transition-transform duration-300 ${
+              isProfileOpen ? 'translate-x-0' : 'translate-x-full'
+            }`}
+          >
+            <ProfilePanel isOpen={isProfileOpen} toggleProfile={toggleProfile} />
+          </div>
+        </div>
+      )}
     </div>
   );
 };
