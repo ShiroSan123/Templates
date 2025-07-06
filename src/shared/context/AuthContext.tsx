@@ -95,6 +95,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 		return data;
 	};
 
+	const loginWithMagicLink = async (email: string) => {
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        emailRedirectTo: 'https://lory-x5l3.vercel.app', // замените на production
+      },
+    });
+    if (error) throw error;
+  };
+
   return (
     <AuthContext.Provider value={{
 			user,
@@ -104,7 +114,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 			updateEmail,
 			updateName,
 			resetPassword,
-			updatePassword
+			updatePassword,
+			loginWithMagicLink
 		}}>
       {children}
     </AuthContext.Provider>

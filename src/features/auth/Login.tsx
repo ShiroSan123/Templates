@@ -6,16 +6,30 @@ const Login: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
   const authContext = useContext(AuthContext);
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
+    setMessage('');
     try {
       await authContext?.login(email, password);
       navigate('/');
     } catch (err: any) {
       setError(err.message || 'Ошибка авторизации. Проверьте email или пароль.');
+    }
+  };
+
+  const handleMagicLink = async () => {
+    setError('');
+    setMessage('');
+    try {
+      await authContext?.loginWithMagicLink(email);
+      setMessage('📩 Ссылка для входа отправлена. Проверьте ваш email.');
+    } catch (err: any) {
+      setError(err.message || 'Ошибка при отправке ссылки для входа.');
     }
   };
 
@@ -25,7 +39,10 @@ const Login: React.FC = () => {
         <h2 className="text-4xl font-bold font-orbitron text-center text-[var(--accent-color)] mb-10">
           Вход
         </h2>
+
+        {message && <p className="text-green-600 mb-4">{message}</p>}
         {error && <p className="text-[var(--accent-hover)] mb-4">{error}</p>}
+
         <form onSubmit={handleSubmit} className="space-y-4">
           <input
             type="email"
@@ -50,6 +67,20 @@ const Login: React.FC = () => {
             Войти
           </button>
         </form>
+
+        <div className="my-6 flex items-center justify-center">
+          <span className="h-px w-full bg-gray-300"></span>
+          <span className="px-4 text-sm text-gray-500">или</span>
+          <span className="h-px w-full bg-gray-300"></span>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleMagicLink}
+          className="w-full py-3 px-4 rounded-lg bg-gradient-to-r from-teal-500 to-teal-600 text-white font-medium shadow-md hover:from-teal-600 hover:to-teal-700 transition-all duration-300"
+        >
+          Войти без пароля (по ссылке)
+        </button>
 
         <p className="text-center mt-4 text-[--neutral-darkgray]">
           Нет аккаунта?{' '}

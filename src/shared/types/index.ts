@@ -17,6 +17,7 @@ export interface MainLayoutProps {
 export interface AuthContextType {
   user: AppUser | null;
   login: (email: string, password: string) => Promise<void>;
+	loginWithMagicLink: (email: string) => Promise<void>; // ✅ добавлено
   register: (email: string, password: string, name: string) => Promise<void>;
   logout: () => Promise<void>;
 	updateEmail: (newEmail: string) => Promise<any>;
