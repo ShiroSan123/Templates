@@ -22,7 +22,7 @@ const OurProjects: React.FC = () => {
   }, []);
 
   return (
-    <section className="py-20 bg-gray-50">
+    <section className="py-20">
       <h2 className="text-4xl font-bold font-orbitron text-center text-[var(--accent-color)] mb-10">
         Наши проекты
       </h2>

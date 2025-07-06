@@ -16,7 +16,7 @@ const Hero: React.FC<HeroProps> = ({ tags = [] }) => {
 				to="/about-us"
 				className="btn-neutral transition-all duration-300"
 			>
-				Исследовать
+				Узнать о нас
 			</Link>
     </section>
   );

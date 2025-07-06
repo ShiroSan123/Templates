@@ -65,7 +65,7 @@ const Sidebar: React.FC<SidebarProps> = ({ setActiveSection, toggleProfile }) =>
   const userName = authContext?.user?.name || '';
 
   return (
-    <div className="w-full bg-neutral-200 md:bg-white md:w-64 text-[--neutral-darkgray] h-full md:fixed md:h-screen shadow-lg border-r border-gray-300 flex flex-col">
+    <div className="w-full bg-neutral-200 md:bg-white md:w-64 text-[--neutral-darkgray] h-screen md:fixed md:h-screen shadow-lg border-r border-gray-300 flex flex-col">
       <div className="p-6">
         <h1 className="text-2xl font-bold font-orbitron text-[--neutral-teal]">Lory.co</h1>
         <nav className="mt-10 flex flex-col gap-2">
