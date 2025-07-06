@@ -81,7 +81,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
 	const resetPassword = async (email: string) => {
 		const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
-			redirectTo: 'https://lory-x5l3.vercel.app',
+			redirectTo: 'https://lory-x5l3.vercel.app/reset-password',
 		});
 		if (error) throw error;
 		return data;

@@ -16,6 +16,7 @@ import CompaniesListPage from '../features/companyManagement/CompaniesListPage';
 import CompanyProfilePage from '../features/companyManagement/CompanyProfilePage';
 import ProjectsPage from '../sections/Projects';
 import OurProjectsMainPage from '../sections/OurProjectsMainPage';
+import ResetPassword from '../features/auth/ResetPassword';
 
 export interface Page {
   name: string;
@@ -99,6 +100,13 @@ export const pages: Page[] = [
     name: 'Вход',
     path: '/login',
     components: [Login],
+    tags: ['teal-accent'],
+    showInSidebar: false,
+  },
+	{
+    name: 'Вход',
+    path: '/reset-password',
+    components: [ResetPassword],
     tags: ['teal-accent'],
     showInSidebar: false,
   },

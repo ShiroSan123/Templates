@@ -50,6 +50,7 @@ const Login: React.FC = () => {
             Войти
           </button>
         </form>
+
         <p className="text-center mt-4 text-[--neutral-darkgray]">
           Нет аккаунта?{' '}
           <Link
@@ -57,6 +58,15 @@ const Login: React.FC = () => {
             className="text-[var(--accent-color)] hover:text-[var(--accent-hover)] transition-colors duration-300"
           >
             Зарегистрируйтесь
+          </Link>
+        </p>
+
+        <p className="text-center mt-2">
+          <Link
+            to="/reset-password"
+            className="text-sm text-[var(--accent-color)] hover:text-[var(--accent-hover)] transition-colors duration-300"
+          >
+            Забыли пароль?
           </Link>
         </p>
       </div>
