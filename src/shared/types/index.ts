@@ -1,3 +1,5 @@
+import { User } from "@supabase/supabase-js";
+
 export interface SidebarProps {
   setActiveSection: (section: string) => void;
   toggleProfile: () => void;
@@ -15,10 +17,10 @@ export interface MainLayoutProps {
 }
 
 export interface AuthContextType {
-  user: { id: number; email: string; name: string } | null;
+  user: AppUser | null;
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, name: string) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 export interface TeamMember {
@@ -40,6 +42,12 @@ export interface ProjectResults {
   languages?: string;
   uptime?: string;
   feedback?: string;
+}
+
+export interface AppUser {
+  id: string;
+  email: string | null;
+  name: string;
 }
 
 export interface Project {
@@ -77,10 +85,3 @@ export type FullTask = Omit<Task, 'dueDate'> & {
   dueDate?: string; // Опционально для некоторых статусов
   status: TaskStatus;
 };
-
-// Пользователь
-export interface User {
-  id: string;
-  name: string;
-  role: string;
-}

@@ -74,7 +74,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
         <div className="fixed inset-0 z-40 flex justify-end">
           <div className="absolute inset-0" onClick={toggleProfile}></div>
           <div
-            className={`w-4/5 sm:w-96 text-[--neutral-darkgray] h-screen flex flex-col transform transition-transform duration-300 ${
+            className={`w-4/5 sm:w-80 text-[--neutral-darkgray] h-screen flex flex-col transform transition-transform duration-300 ${
               isProfileOpen ? 'translate-x-0' : 'translate-x-full'
             }`}
           >

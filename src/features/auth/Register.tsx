@@ -1,13 +1,8 @@
 import React, { useState, useContext } from 'react';
 import { AuthContext } from '../../shared/context/AuthContext';
-import { useNavigate } from 'react-router-dom';
-import { Link } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 
-interface RegisterProps {
-  tags?: string[];
-}
-
-const Register: React.FC<RegisterProps> = ({ tags = [] }) => {
+const Register: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -20,8 +15,8 @@ const Register: React.FC<RegisterProps> = ({ tags = [] }) => {
     try {
       await authContext?.register(email, password, name);
       navigate('/');
-    } catch (err) {
-      setError('Ошибка регистрации. Попробуйте снова.');
+    } catch (err: any) {
+      setError(err.message || 'Ошибка регистрации. Попробуйте снова.');
     }
   };
 
@@ -32,13 +27,14 @@ const Register: React.FC<RegisterProps> = ({ tags = [] }) => {
           Регистрация
         </h2>
         {error && <p className="text-[var(--accent-hover)] mb-4">{error}</p>}
-        <div className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <input
             type="text"
             placeholder="Имя (ник)"
             value={name}
             onChange={(e) => setName(e.target.value)}
             className="w-full p-3 rounded-lg border border-[--neutral-lightgray] focus:border-[var(--accent-color)] focus:outline-none"
+            required
           />
           <input
             type="email"
@@ -46,6 +42,7 @@ const Register: React.FC<RegisterProps> = ({ tags = [] }) => {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="w-full p-3 rounded-lg border border-[--neutral-lightgray] focus:border-[var(--accent-color)] focus:outline-none"
+            required
           />
           <input
             type="password"
@@ -53,23 +50,24 @@ const Register: React.FC<RegisterProps> = ({ tags = [] }) => {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="w-full p-3 rounded-lg border border-[--neutral-lightgray] focus:border-[var(--accent-color)] focus:outline-none"
+            required
           />
           <button
-            onClick={handleSubmit}
+            type="submit"
             className="btn-neutral w-full transition-all duration-300"
           >
             Зарегистрироваться
           </button>
-					<p className="text-center mt-4 text-[--neutral-darkgray]">
-          Если есть аккаунт,{' '}
+        </form>
+        <p className="text-center mt-4 text-[--neutral-darkgray]">
+          Уже есть аккаунт?{' '}
           <Link
-							to="/login"
-							className="text-[var(--accent-color)] hover:text-[var(--accent-hover)] transition-colors duration-300"
-						>
-							Авторизуйтесь
-						</Link>
-					</p>
-        </div>
+            to="/login"
+            className="text-[var(--accent-color)] hover:text-[var(--accent-hover)] transition-colors duration-300"
+          >
+            Авторизуйтесь
+          </Link>
+        </p>
       </div>
     </section>
   );

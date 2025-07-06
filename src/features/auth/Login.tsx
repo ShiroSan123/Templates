@@ -2,11 +2,7 @@ import React, { useState, useContext } from 'react';
 import { AuthContext } from '../../shared/context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
 
-interface LoginProps {
-  tags?: string[];
-}
-
-const Login: React.FC<LoginProps> = ({ tags = [] }) => {
+const Login: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -18,8 +14,8 @@ const Login: React.FC<LoginProps> = ({ tags = [] }) => {
     try {
       await authContext?.login(email, password);
       navigate('/');
-    } catch (err) {
-      setError('Ошибка авторизации. Проверьте email или пароль.');
+    } catch (err: any) {
+      setError(err.message || 'Ошибка авторизации. Проверьте email или пароль.');
     }
   };
 
@@ -30,13 +26,14 @@ const Login: React.FC<LoginProps> = ({ tags = [] }) => {
           Вход
         </h2>
         {error && <p className="text-[var(--accent-hover)] mb-4">{error}</p>}
-        <div className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <input
             type="email"
             placeholder="Email"
-            value={email} 
+            value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="w-full p-3 rounded-lg border border-[--neutral-lightgray] focus:border-[var(--accent-color)] focus:outline-none"
+            required
           />
           <input
             type="password"
@@ -44,21 +41,22 @@ const Login: React.FC<LoginProps> = ({ tags = [] }) => {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="w-full p-3 rounded-lg border border-[--neutral-lightgray] focus:border-[var(--accent-color)] focus:outline-none"
+            required
           />
           <button
-            onClick={handleSubmit}
+            type="submit"
             className="btn-neutral w-full transition-all duration-300"
           >
             Войти
           </button>
-        </div>
+        </form>
         <p className="text-center mt-4 text-[--neutral-darkgray]">
-          Если нет аккаунта,{' '}
+          Нет аккаунта?{' '}
           <Link
             to="/register"
             className="text-[var(--accent-color)] hover:text-[var(--accent-hover)] transition-colors duration-300"
           >
-            зарегистрируйтесь
+            Зарегистрируйтесь
           </Link>
         </p>
       </div>
