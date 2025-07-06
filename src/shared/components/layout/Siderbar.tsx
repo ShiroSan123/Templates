@@ -154,60 +154,60 @@ const Sidebar: React.FC<SidebarProps> = ({ setActiveSection, toggleProfile }) =>
   };
 
   return (
-    <div className="w-full bg-neutral-200 md:bg-white md:w-64 text-[--neutral-darkgray] h-full md:fixed md:h-screen shadow-lg border-r border-gray-300 flex flex-col relative">
-      <div className="p-6">
-        <h1 className="text-2xl font-bold font-orbitron text-[--neutral-teal]">Lory.co</h1>
-        
-        {/* Search field */}
-        <div className="mt-4 relative z-20">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <MagnifyingGlassIcon className="h-5 w-5 text-gray-400" />
-          </div>
-          <input
-            type="text"
-            placeholder="Search pages..."
-            className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[--neutral-teal] focus:border-transparent"
-            value={searchQuery}
-            onChange={handleSearchChange}
-            onFocus={() => searchQuery.length > 0 && setShowSearchResults(true)}
-          />
-          {/* Clear search button */}
-          {searchQuery && (
-            <button
-              onClick={closeSearchResults}
-              className="absolute inset-y-0 right-0 pr-3 flex items-center"
-            >
-              <XMarkIcon className="h-5 w-5 text-gray-400 hover:text-gray-600" />
-            </button>
-          )}
-        </div>
-        
-        {/* Search results - now overlays the main menu */}
-        {showSearchResults && (
-          <div className="mt-2 bg-white rounded-lg shadow-lg border border-gray-200 max-h-[calc(100vh-200px)] overflow-y-auto absolute z-10 left-6 right-6 top-24">
-            <div className="p-2">
-              {filteredPages.length > 0 ? (
-                filteredPages.slice(0, 10).map((page) => (
-                  <PageItem
-                    key={page.name}
-                    page={page}
-                    setActiveSection={setActiveSection}
-                    searchQuery={searchQuery}
-                    closeSearchResults={closeSearchResults}
-                  />
-                ))
-              ) : (
-                <div className="p-4 text-center text-gray-500">
-                  <MagnifyingGlassIcon className="mx-auto h-8 w-8 text-gray-300 mb-2" />
-                  <p>No results found</p>
-                </div>
-              )}
+    <div className="w-full bg-neutral-200 md:bg-white md:w-64 text-[--neutral-darkgray] h-full md:fixed md:h-screen shadow-lg border-r border-gray-300 flex flex-col">
+      <div className="p-6 flex flex-col h-full">
+        <div className="flex-grow">
+          <h1 className="text-2xl font-bold font-orbitron text-[--neutral-teal]">Lory.co</h1>
+          
+          {/* Поле поиска */}
+          <div className="mt-4 relative z-20">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <MagnifyingGlassIcon className="h-5 w-5 text-gray-400" />
             </div>
+            <input
+              type="text"
+              placeholder="Поиск страниц..."
+              className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[--neutral-teal] focus:border-transparent"
+              value={searchQuery}
+              onChange={handleSearchChange}
+              onFocus={() => searchQuery.length > 0 && setShowSearchResults(true)}
+            />
+            {/* Кнопка очистки поиска */}
+            {searchQuery && (
+              <button
+                onClick={closeSearchResults}
+                className="absolute inset-y-0 right-0 pr-3 flex items-center"
+              >
+                <XMarkIcon className="h-5 w-5 text-gray-400 hover:text-gray-600" />
+              </button>
+            )}
           </div>
-        )}
-        
-        {/* Main menu - now always visible underneath */}
-        <div className="relative z-0">
+          
+          {/* Результаты поиска под полем ввода */}
+          {showSearchResults && (
+            <div className="mt-2 bg-white rounded-lg shadow-md border border-gray-200 max-h-[calc(100vh-200px)] overflow-y-auto absolute z-10 left-6 right-6">
+              <div className="p-2">
+                {filteredPages.length > 0 ? (
+                  filteredPages.slice(0, 10).map((page) => (
+                    <PageItem
+                      key={page.name}
+                      page={page}
+                      setActiveSection={setActiveSection}
+                      searchQuery={searchQuery}
+                      closeSearchResults={closeSearchResults}
+                    />
+                  ))
+                ) : (
+                  <div className="p-4 text-center text-gray-500">
+                    <MagnifyingGlassIcon className="mx-auto h-8 w-8 text-gray-300 mb-2" />
+                    <p>Ничего не найдено</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+          
+          {/* Основное меню */}
           <nav className="mt-6 flex flex-col gap-2">
             {sidebarPages.map((page) => (
               <PageItem 
@@ -217,25 +217,27 @@ const Sidebar: React.FC<SidebarProps> = ({ setActiveSection, toggleProfile }) =>
               />
             ))}
           </nav>
-          
-          <div className="mt-auto pt-6">
-            {isAuthenticated ? (
-              <button
-                className="py-2 px-3 rounded-2xl text-[--neutral-darkgray] font-semibold font-inter hover:text-[--neutral-teal] subtle-glow transition-colors duration-300 w-full text-left"
-                onClick={toggleProfile}
-              >
-                Hello, {userName}!
-              </button>
-            ) : (
-              <Link
-                to="/login"
-                className="py-2 px-3 rounded-2xl w-full text-center block transition-all duration-300"
-                onClick={() => setActiveSection('Login')}
-              >
-                Sign In
-              </Link>
-            )}
-          </div>
+        </div>
+        
+        {/* Кнопка входа в аккаунт - закреплена внизу */}
+        <div className="mt-auto pt-6 border-t border-gray-200">
+          {isAuthenticated ? (
+            <button
+              className="w-full py-3 px-4 rounded-xl bg-[--neutral-teal] text-white font-medium hover:bg-[--neutral-teal-dark] transition-colors duration-300 flex items-center justify-between"
+              onClick={toggleProfile}
+            >
+              <span>Аккаунт</span>
+              <span className="text-sm">{userName}</span>
+            </button>
+          ) : (
+            <Link
+              to="/login"
+              className="py-3 px-4 rounded-xl bg-[--neutral-teal] text-black font-medium hover:bg-[--neutral-teal-dark] transition-colors duration-300 block text-center"
+              onClick={() => setActiveSection('Вход')}
+            >
+              Войти
+            </Link>
+          )}
         </div>
       </div>
     </div>
