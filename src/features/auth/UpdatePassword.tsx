@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { supabase } from '../../shared/utils/supabaseClient';
 import { useNavigate } from 'react-router-dom';
 
@@ -7,10 +7,19 @@ const UpdatePassword: React.FC = () => {
   const [message, setMessage] = useState('');
   const navigate = useNavigate();
 
+  useEffect(() => {
+    const checkSession = async () => {
+      const { data, error } = await supabase.auth.getSession();
+      console.log('session data', data, 'session error', error);
+      if (!data.session) {
+        setMessage('Ссылка недействительна или устарела');
+      }
+    };
+    checkSession();
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setMessage('');
-
     const { error } = await supabase.auth.updateUser({ password });
     if (error) {
       setMessage(error.message);
