@@ -13,10 +13,28 @@ const MainLayout: React.FC<MainLayoutProps> = ({
 }) => {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+	const [isSidebarVisible, setIsSidebarVisible] = useState(false);
+	const [isProfileVisible, setIsProfileVisible] = useState(false);
   const location = useLocation();
 
-  const toggleProfile = () => setIsProfileOpen((prev) => !prev);
-  const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
+  const toggleProfile = () => {
+		if (isProfileOpen) {
+			setIsProfileOpen(false);
+			setTimeout(() => setIsProfileVisible(false), 300);
+		} else {
+			setIsProfileVisible(true);
+			setTimeout(() => setIsProfileOpen(true), 10);
+		}
+	};
+  const toggleSidebar = () => {
+		if (isSidebarOpen) {
+			setIsSidebarOpen(false);
+			setTimeout(() => setIsSidebarVisible(false), 300); // 300ms = длительность анимации
+		} else {
+			setIsSidebarVisible(true);
+			setTimeout(() => setIsSidebarOpen(true), 10); // небольшая задержка для применения класса
+		}
+	};
 
   useEffect(() => {
     const handler = () => {
@@ -41,21 +59,25 @@ const MainLayout: React.FC<MainLayoutProps> = ({
 
       {/* Sidebar Desktop */}
       <div className="hidden md:block">
-        <Sidebar setActiveSection={setActiveSection} toggleProfile={toggleProfile} />
-      </div>
+				<Sidebar setActiveSection={setActiveSection} toggleProfile={toggleProfile} />
+			</div>
 
       {/* Sidebar Drawer Mobile */}
-      {isSidebarOpen && (
-        <div className="fixed inset-0 z-30 flex">
-          <div className="fixed inset-0" onClick={toggleSidebar}></div>
-          <div className="relative bg-[--neutral-lightgray] w-4/5 max-w-xs h-full shadow-lg animate-slide-in-left">
-            <Sidebar setActiveSection={setActiveSection} toggleProfile={() => {
-              toggleProfile();
-              toggleSidebar();
-            }} />
-          </div>
-        </div>
-      )}
+      {isSidebarVisible && (
+				<div className="fixed inset-0 z-30 flex md:hidden">
+					<div className="fixed inset-0" onClick={toggleSidebar}></div>
+					<div
+						className={`relative w-4/5 max-w-xs h-full shadow-lg transform transition-transform duration-300 ${
+							isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+						}`}
+					>
+						<Sidebar setActiveSection={setActiveSection} toggleProfile={() => {
+							toggleProfile();
+							toggleSidebar();
+						}} />
+					</div>
+				</div>
+			)}
 
       <div className="flex-1 flex flex-col md:ml-64">
         <Breadcrumbs activeSection={activeSection} currentPath={location.pathname} />
@@ -63,13 +85,14 @@ const MainLayout: React.FC<MainLayoutProps> = ({
       </div>
 
       {/* Profile Panel */}
-			{isProfileOpen && (
+			{isProfileVisible && (
 				<div className="fixed inset-0 z-40 flex justify-end">
+					<div className="absolute inset-0" onClick={toggleProfile}></div>
 					<div
-						className="absolute inset-0 bg-[rgba(0,0,0,0.5)] backdrop-blur-sm"
-						onClick={toggleProfile}
-					></div>
-					<div className="w-80 bg-glass text-[--neutral-darkgray] h-screen p-6 flex flex-col animate-slide-in-right">
+						className={`w-4/5 sm:w-80 text-[--neutral-darkgray] h-screen flex flex-col transform transition-transform duration-300 ${
+							isProfileOpen ? 'translate-x-0' : 'translate-x-full'
+						}`}
+					>
 						<ProfilePanel isOpen={isProfileOpen} toggleProfile={toggleProfile} />
 					</div>
 				</div>
