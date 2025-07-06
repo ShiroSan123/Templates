@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { employers } from '../../data/companies';
+import { employers } from '../data/companies';
 
 const ProjectsPage: React.FC = () => {
   const { companySlug } = useParams<{ companySlug: string }>();

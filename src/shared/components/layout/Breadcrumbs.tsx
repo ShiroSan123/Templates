@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useLocation, matchPath } from 'react-router-dom';
-import { pages } from '../../data/pages';
-import { employers } from '../../data/companies';
+import { pages } from '../../../data/pages';
+import { employers } from '../../../data/companies';
 
 interface Breadcrumb {
   name: string;

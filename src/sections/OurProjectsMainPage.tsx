@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom';
 
 
 // Типы для состояния пагинации и слайдера
-import type { Project } from '../../types';
-import type { TeamMember } from '../../types';
-import type { ProjectStatus } from '../../types';
+import type { Project } from '../shared/types';
+import type { TeamMember } from '../shared/types';
+import type { ProjectStatus } from '../shared/types';
+import { DBourProjects } from '../data/OurProjects';
 
 const OurProjectsMainPage: React.FC = () => {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -13,100 +14,14 @@ const OurProjectsMainPage: React.FC = () => {
 
   // Моковые данные
   useEffect(() => {
-    const mockProjects: Project[] = [
-      {
-        id: 1,
-        user_id: 123,
-        title: 'Сайт компании',
-        short_description: 'Корпоративный сайт для IT-стартапа.',
-        description:
-          'Современный адаптивный сайт с интеграцией CRM и аналитикой. Поддерживает несколько языков и имеет удобную систему управления контентом.',
-        status: 'completed',
-        created_at: '2025-01-15T09:30:00Z',
-        team_name: 'Frontend Team A',
-        team_members: [
-          { name: 'Александр Иванов', role: 'Frontend', avatar: 'https://i.pravatar.cc/150?u=alex' },
-          { name: 'Мария Петрова', role: 'UI/UX', avatar: undefined },
-          { name: 'Дмитрий Смирнов', role: 'QA', avatar: ' https://i.pravatar.cc/150?u=dima' },
-        ],
-        technologies: ['React', 'TypeScript', 'TailwindCSS'],
-        icon: '🌐',
-      },
-      {
-        id: 2,
-        user_id: 456,
-        title: 'Мобильное приложение',
-        short_description: 'Приложение для управления задачами.',
-        description:
-          'Приложение под Android и iOS с синхронизацией данных в реальном времени.',
-        status: 'in_progress',
-        created_at: '2025-02-01T14:20:00Z',
-        team_name: 'Mobile Devs',
-        team_members: [
-          { name: 'Иван Кузнецов', role: 'Android', avatar: undefined },
-          { name: 'Ольга Соколова', role: 'iOS', avatar: ' https://i.pravatar.cc/150?u=olga' },
-          { name: 'Егор Васильев', role: 'DevOps', avatar: undefined },
-        ],
-        technologies: ['React Native', 'Redux', 'Firebase'],
-        icon: '📱',
-      },
-      {
-        id: 3,
-        user_id: 789,
-        title: 'CRM система',
-        short_description: 'Внутренняя CRM для менеджеров.',
-        description:
-          'Платформа для автоматизации продаж и управления клиентской базой.',
-        status: 'in_progress',
-        created_at: '2025-03-10T11:10:00Z',
-        team_name: 'Backend Team',
-        team_members: [
-          { name: 'Сергей Николаев', role: 'Backend', avatar: undefined },
-          { name: 'Наталья Федорова', role: 'PM', avatar: ' https://i.pravatar.cc/150?u=natasha' },
-        ],
-        technologies: ['Node.js', 'MongoDB', 'Express'],
-        icon: '📊',
-      },
-      {
-        id: 4,
-        user_id: 101,
-        title: 'Интернет-магазин',
-        short_description: 'E-commerce платформа.',
-        description:
-          'Платформа с оплатой онлайн, корзиной и каталогом товаров.',
-        status: 'in_progress',
-        created_at: '2025-04-05T08:45:00Z',
-        team_name: 'Fullstack Team',
-        team_members: [
-          { name: 'Анна Морозова', role: 'Fullstack', avatar: ' https://i.pravatar.cc/150?u=anna' },
-          { name: 'Кирилл Лебедев', role: 'Designer', avatar: undefined },
-        ],
-        technologies: ['Next.js', 'Stripe', 'GraphQL'],
-        icon: '🛒',
-      },
-      {
-        id: 5,
-        user_id: 202,
-        title: 'AI Чатбот',
-        short_description: 'Чатбот на основе нейросетей.',
-        description: 'Умный помощник с поддержкой нескольких языков.',
-        status: 'in_progress',
-        created_at: '2025-05-01T12:00:00Z',
-        team_name: 'AI Team',
-        team_members: [{ name: 'Алексей Смирнов', role: 'ML Engineer' }],
-        technologies: ['Python', 'TensorFlow', 'FastAPI'],
-        icon: '🤖',
-      },
-    ];
-
     const fetchProjects = async () => {
       try {
         setTimeout(() => {
-          setProjects(mockProjects);
+          setProjects(DBourProjects);
         }, 500);
       } catch (err) {
         setError('Ошибка загрузки проектов.');
-        setProjects(mockProjects);
+        setProjects(DBourProjects);
       }
     };
     fetchProjects();
@@ -292,7 +207,7 @@ const OurProjectsMainPage: React.FC = () => {
                       <ul className="flex flex-wrap gap-2">
                         {project.technologies.map((tech, idx) => (
                           <li key={idx} className="text-xs px-3 py-1 bg-blue-50 text-blue-700 rounded-full">
-                            {tech}
+                            {tech.name}
                           </li>
                         ))}
                       </ul>

@@ -52,18 +52,21 @@ export interface Project {
   created_at: string;
   team_name: string;
   team_members: TeamMember[];
-  technologies: Technology[]; // ОБНОВЛЕНО: теперь это массив объектов
+  previewImage: string;
+  technologies: Technology[];
+  features: string[];
+  results: ProjectResults;
   icon: string;
 }
 
-// Тип задачи
 export interface Task {
   id: string;
   title: string;
   description: string;
-  dueDate: string; // Новое поле — дата сдачи (например: "2025-04-10")
-  dateReceived: string; // Формат: "25.03.2025"
+  dueDate: string;
+  dateReceived: string;
   author: string;
+  projectId?: number; // связь с проектом, если потребуется
 }
 
 // Статусы задач

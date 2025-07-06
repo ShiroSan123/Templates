@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import Sidebar from './Siderbar';
 import Breadcrumbs from './Breadcrumbs';
-import ProfilePanel from './ProfilePanel';
+import ProfilePanel from '../../../widgets/ProfilePanel';
 import { MinusIcon, UserIcon } from '@heroicons/react/24/outline';
 import type { MainLayoutProps } from '../../types';
 

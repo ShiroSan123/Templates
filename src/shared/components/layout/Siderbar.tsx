@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline';
 import { AuthContext } from '../../context/AuthContext';
 import type { SidebarProps } from '../../types';
-import type { Page } from '../../data/pages';
-import { sidebarPages } from '../../data/pages';
+import type { Page } from '../../../data/pages';
+import { sidebarPages } from '../../../data/pages';
 
 const PageItem: React.FC<{
   page: Page;

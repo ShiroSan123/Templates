@@ -1,6 +1,6 @@
 // src/data/mockProjects.ts
 
-import type { Project } from '../types';
+import type { Project } from "../shared/types";
 
 export const DBourProjects: Project[] = [
   {

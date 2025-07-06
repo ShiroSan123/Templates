@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { teamMembers, TeamMember } from '../../data/teamData';
+import { TeamMember, teamMembers } from '../data/teamData';
 
 const OurTeam: React.FC<{ tags?: string[] }> = ({ tags = [] }) => {
 	const navigate = useNavigate();

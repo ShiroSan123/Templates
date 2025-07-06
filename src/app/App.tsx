@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
-import MainLayout from './components/layout/MainLayout';
-import DynamicPage from './components/pages/DynamicPage';
-import { pages } from './data/pages';
-import CompaniesListPage from './components/sections/CompaniesListPage';
-import CompanyProfilePage from './components/sections/CompanyProfilePage';
-import ProjectsPage from './components/sections/ProjectsPage';
-import ProjectsDetailedPage from './components/sections/ProjectDetailsPage';
-import ScrollToTop from './utils/scrollToTop';
+import { AuthContext } from '../shared/context/AuthContext';
+import MainLayout from '../shared/components/layout/MainLayout';
+import DynamicPage from '../pages/DynamicPage';
+import { pages } from '../data/pages';
+import CompaniesListPage from '../features/companyManagement/CompaniesListPage';
+import CompanyProfilePage from '../features/companyManagement/CompanyProfilePage';
+import ProjectsPage from '../sections/Projects';
+import ProjectsDetailedPage from '../sections/ProjectDetailsPage';
+import ScrollToTop from '../shared/utils/scrollToTop';
+import { AuthProvider } from '../shared/context/AuthContext';
 
 const App: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>('Главная');

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { Project } from '../../types';
-import { DBourProjects } from '../../data/OurProjects';
+import type { Project } from '../shared/types';
+import { DBourProjects } from '../data/OurProjects';
 
 const OurProjects: React.FC = () => {
   const [projects, setProjects] = useState<Project[]>([]);

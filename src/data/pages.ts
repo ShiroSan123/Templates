@@ -1,20 +1,21 @@
-import Hero from '../components/sections/Hero';
-import OurProjects from '../components/sections/OurProjects';
-import Top5 from '../components/sections/Top5';
-import AboutUs from '../components/sections/AboutUs';
-import Register from '../components/sections/Register';
-import Login from '../components/sections/Login';
-import OurStack from '../components/sections/OurStack';
-import OurTeam from '../components/sections/OurTeam';
-import Profile from '../components/sections/Profile';
-import ProjectDetailPage from '../components/sections/LoryDetailedProject';
-import Tasks from '../components/pages/Tasks';
-import CompaniesListPage from '../components/sections/CompaniesListPage';
-import { Params } from 'react-router-dom';
-import CompanyProfilePage from '../components/sections/CompanyProfilePage';
-import ProjectsPage from '../components/sections/ProjectsPage';
-import ProjectsDetailedPage from '../components/sections/ProjectDetailsPage';
-import OurProjectsMainPage from '../components/sections/OurProjectsMainPage';
+// Sections
+import Hero from '../sections/Hero';
+import OurProjects from '../sections/OurProjects';
+import Top5 from '../sections/Top5';
+import AboutUs from '../sections/AboutUs';
+import OurStack from '../sections/OurStack';
+import OurTeam from '../sections/OurTeam';
+
+// Pages
+import Profile from '../sections/Profile';
+import Login from '../features/auth/Login';
+import Register from '../features/auth/Register';
+import ProjectsDetailedPage from '../sections/ProjectDetailsPage';
+import TasksPage from '../pages/Tasks';
+import CompaniesListPage from '../features/companyManagement/CompaniesListPage';
+import CompanyProfilePage from '../features/companyManagement/CompanyProfilePage';
+import ProjectsPage from '../sections/Projects';
+import OurProjectsMainPage from '../sections/OurProjectsMainPage';
 
 export interface Page {
   name: string;
@@ -30,7 +31,7 @@ export const pages: Page[] = [
   {
     name: 'Задачи',
     path: '/Tasks',
-    components: [Tasks],
+    components: [TasksPage],
     tags: ['teal-accent'],
     showInSidebar: true,
   },
@@ -80,7 +81,7 @@ export const pages: Page[] = [
           {
             name: 'Проект',
             path: '/projects/:id',
-            components: [ProjectDetailPage],
+            components: [ProjectsDetailedPage],
             showInSidebar: false,
           },
         ],

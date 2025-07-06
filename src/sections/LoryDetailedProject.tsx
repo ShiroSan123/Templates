@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { DBourProjects } from '../../data/OurProjects';
-import type { Project } from '../../types';
+import { DBourProjects } from '../data/OurProjects';
+// types
+import type { Project } from '../shared/types';
 
 const LoryDetailedProject: React.FC = () => {
   const { id } = useParams<{ id: string }>();

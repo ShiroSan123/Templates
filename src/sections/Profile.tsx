@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { teamMembers, TeamMember } from '../../data/teamData';
+import { TeamMember, teamMembers } from '../data/teamData';
 
 const Profile: React.FC = () => {
 	const navigate = useNavigate();

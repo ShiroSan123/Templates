@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import type { Task } from '../../types';
-import type { TaskStatus } from '../../types';
-import type { FullTask } from '../../types';
-import type { User } from '../../types';
+// Types
+import { Task } from '../../shared/types';
+import { TaskStatus } from '../../shared/types';
+import { FullTask } from '../../shared/types';
+import { User } from '../../shared/types';
 
 const TasksPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
