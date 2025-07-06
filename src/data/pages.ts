@@ -22,11 +22,35 @@ import UpdatePassword from '../features/auth/UpdatePassword';
 export interface Page {
   name: string;
   path: string;
-  pathSidebar?: string; // ✅ Добавь эту строку
+  pathSidebar?: string;
   components: React.FC<{ tags?: string[] }>[];
   tags?: string[];
   showInSidebar?: boolean;
   subPages?: Page[];
+}
+
+export function isPage(obj: unknown): obj is Page {
+  return (
+    typeof obj === 'object' && 
+    obj !== null &&
+    'name' in obj && 
+    typeof obj.name === 'string' &&
+    'path' in obj && 
+    typeof obj.path === 'string' &&
+    'components' in obj && 
+    Array.isArray(obj.components) &&
+    (!('subPages' in obj) || (Array.isArray(obj.subPages) && (obj.subPages as unknown[]).every(isPage)))
+  );
+}
+
+function filterSidebarPages(pages: unknown[]): Page[] {
+  return pages
+    .filter(isPage)
+    .filter(page => page.showInSidebar !== false)
+    .map(page => ({
+      ...page,
+      subPages: page.subPages ? filterSidebarPages(page.subPages) : [],
+    }));
 }
 
 export const pages: Page[] = [
@@ -54,41 +78,41 @@ export const pages: Page[] = [
           {
             name: 'Наша команда',
             path: '/about-us/team',
-            components: [OurTeam],
-            showInSidebar: true,
-            subPages: [
-              {
-                name: 'Профиль',
-                path: '/about-us/team/:id',
-                components: [Profile],
-                showInSidebar: false,
-              },
-            ],
-          },
-          {
-            name: 'Наш стэк',
-            path: '/about-us/stack',
-            components: [OurStack],
-            showInSidebar: true,
-          },
-        ],
-      },
-      {
-        name: 'Наши проекты',
-        path: '/projects',
-        components: [OurProjects],
-        tags: ['teal-accent'],
+        components: [OurTeam],
         showInSidebar: true,
         subPages: [
           {
-            name: 'Проект',
-            path: '/projects/:id',
-            components: [ProjectsDetailedPage],
+            name: 'Профиль',
+            path: '/about-us/team/:id',
+            components: [Profile],
             showInSidebar: false,
           },
         ],
       },
+      {
+        name: 'Наш стэк',
+        path: '/about-us/stack',
+        components: [OurStack],
+        showInSidebar: true,
+      },
     ],
+  },
+  {
+    name: 'Наши проекты',
+    path: '/projects',
+    components: [OurProjects],
+    tags: ['teal-accent'],
+    showInSidebar: true,
+    subPages: [
+      {
+        name: 'Проект',
+        path: '/projects/:id',
+        components: [ProjectsDetailedPage],
+        showInSidebar: false,
+      },
+    ],
+  },
+],
   },
   {
     name: 'Регистрация',
@@ -104,14 +128,14 @@ export const pages: Page[] = [
     tags: ['teal-accent'],
     showInSidebar: false,
   },
-	{
+  {
     name: 'Отправить заявку для смены пароля',
     path: '/reset-password',
     components: [ResetPassword],
     tags: ['teal-accent'],
     showInSidebar: false,
   },
-	{
+  {
     name: 'Сменить пароль',
     path: '/update-password',
     components: [UpdatePassword],
@@ -123,34 +147,25 @@ export const pages: Page[] = [
     path: '/companies',
     components: [CompaniesListPage],
     showInSidebar: true,
-	},
-	{
-		name: 'Профиль компании',
-		path: '/companies/:companySlug',
-		components: [CompanyProfilePage],
-		showInSidebar: false, // скрыт в сайдбаре, но видим в breadcrumbs
-	},
-	{
-		name: 'Проекты компании',
-		path: '/companies/:companySlug/projects',
-		components: [ProjectsPage],
-		showInSidebar: false,
-	},
-	{
-		name: 'Детали проекта',
-		path: '/companies/:companySlug/projects/:projectId',
-		components: [ProjectsDetailedPage],
-		showInSidebar: false,
-	},
+  },
+  {
+    name: 'Профиль компании',
+    path: '/companies/:companySlug',
+    components: [CompanyProfilePage],
+    showInSidebar: false,
+  },
+  {
+    name: 'Проекты компании',
+    path: '/companies/:companySlug/projects',
+    components: [ProjectsPage],
+    showInSidebar: false,
+  },
+  {
+    name: 'Детали проекта',
+    path: '/companies/:companySlug/projects/:projectId',
+    components: [ProjectsDetailedPage],
+    showInSidebar: false,
+  },
 ];
-
-function filterSidebarPages(pages: Page[]): Page[] {
-  return pages
-    .filter(page => page.showInSidebar !== false)
-    .map(page => ({
-      ...page,
-      subPages: page.subPages ? filterSidebarPages(page.subPages) : [],
-    }));
-}
 
 export const sidebarPages: Page[] = filterSidebarPages(pages);
