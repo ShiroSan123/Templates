@@ -17,6 +17,7 @@ import CompanyProfilePage from '../features/companyManagement/CompanyProfilePage
 import ProjectsPage from '../sections/Projects';
 import OurProjectsMainPage from '../sections/OurProjectsMainPage';
 import ResetPassword from '../features/auth/ResetPassword';
+import UpdatePassword from '../features/auth/UpdatePassword';
 
 export interface Page {
   name: string;
@@ -104,9 +105,16 @@ export const pages: Page[] = [
     showInSidebar: false,
   },
 	{
-    name: 'Вход',
+    name: 'Отправить заявку для смены пароля',
     path: '/reset-password',
     components: [ResetPassword],
+    tags: ['teal-accent'],
+    showInSidebar: false,
+  },
+	{
+    name: 'Сменить пароль',
+    path: '/update-password',
+    components: [UpdatePassword],
     tags: ['teal-accent'],
     showInSidebar: false,
   },
