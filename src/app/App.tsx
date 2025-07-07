@@ -9,13 +9,9 @@ import CompanyProfilePage from '../features/companyManagement/CompanyProfilePage
 import ProjectsPage from '../sections/Projects';
 import ProjectsDetailedPage from '../sections/ProjectDetailsPage';
 import ScrollToTop from '../shared/utils/scrollToTop';
-import { usePageTracking } from '../shared/hooks/usePageTracking';
 
 const App: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>('Главная');
-
-  usePageTracking(); // ✅ GA4 trackin
-
   const renderRoutes = (pageList: typeof pages) =>
     pageList.map((page) => (
       <React.Fragment key={page.path}>
