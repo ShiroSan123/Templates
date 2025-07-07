@@ -30,6 +30,7 @@ export interface AppUser {
   id: string; // UUID
   email: string | null;
   name: string;
+	avatar?: string;
 	role?: string; // добавлено
 }
 
@@ -83,7 +84,14 @@ export interface Task {
 
 export type TaskStatus = 'active' | 'completed' | 'rejected' | 'incoming';
 
-export type FullTask = Omit<Task, 'dueDate'> & {
+export interface FullTask {
+  id: string;
+  title: string;
+  description: string;
   dueDate?: string;
+  dateReceived: string;
+  author: string;
   status: TaskStatus;
-};
+  priority?: 'low' | 'medium' | 'high';
+  isPersonal?: boolean;
+}

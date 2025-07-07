@@ -1,26 +1,9 @@
 import React, { useState, useEffect } from 'react';
 
 // Types
-type TaskStatus = 'active' | 'completed' | 'rejected' | 'incoming';
-
-interface User {
-  id: string;
-  name: string;
-  role: string;
-  avatar?: string;
-}
-
-interface FullTask {
-  id: string;
-  title: string;
-  description: string;
-  dueDate?: string;
-  dateReceived: string;
-  author: string;
-  status: TaskStatus;
-  priority?: 'low' | 'medium' | 'high';
-  isPersonal?: boolean;
-}
+import { FullTask } from '../../shared/types';
+import type { TaskStatus } from '../../shared/types';
+import { AppUser } from '../../shared/types';
 
 const TasksPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
@@ -46,11 +29,11 @@ const TasksPage: React.FC = () => {
   });
 
   // Исходные данные пользователей
-  const initialUsers: User[] = [
-    { id: 'user1', name: 'Алексей Петров', role: 'Frontend Team Lead', avatar: '👨‍💻' },
-    { id: 'user2', name: 'Артём', role: 'Lead Developer', avatar: '🧑‍💻' },
-    { id: 'user3', name: 'Константин', role: 'Стажёр', avatar: '👨‍🎓' },
-    { id: 'user4', name: 'Лариса', role: 'User Experience Lead', avatar: '👩‍🎨' },
+  const initialUsers: AppUser[] = [
+    { id: 'user1', name: 'Алексей Петров', email: 'user@example.com', role: 'Frontend Team Lead', avatar: '👨‍💻' },
+    { id: 'user2', name: 'Артём', email: 'user@example.com', role: 'Lead Developer', avatar: '🧑‍💻' },
+    { id: 'user3', name: 'Константин', email: 'user@example.com', role: 'Стажёр', avatar: '👨‍🎓' },
+    { id: 'user4', name: 'Лариса', email: 'user@example.com', role: 'User Experience Lead', avatar: '👩‍🎨' },
   ];
 
   // Исходные задачи
