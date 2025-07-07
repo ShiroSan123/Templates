@@ -88,10 +88,18 @@ export interface FullTask {
   id: string;
   title: string;
   description: string;
-  dueDate?: string;
-  dateReceived: string;
-  author: string;
-  status: TaskStatus;
-  priority?: 'low' | 'medium' | 'high';
-  isPersonal?: boolean;
+  due_date?: string;
+  date_received: string;
+  author_id: string;
+  status: string;
+  priority: string;
+  is_personal?: boolean;
+  assigned_to?: string;
+}
+
+export interface TasksContextType {
+  tasks: FullTask[];
+  fetchTasks: () => Promise<void>;
+  createTask: (task: Omit<FullTask, 'id'>) => Promise<void>;
+  assignTask: (taskId: string, userId: string) => Promise<void>; // добавь сюда
 }
