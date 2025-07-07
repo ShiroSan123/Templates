@@ -30,6 +30,7 @@ export interface AppUser {
   id: string; // UUID
   email: string | null;
   name: string;
+	role?: string; // добавлено
 }
 
 export interface TeamMember {

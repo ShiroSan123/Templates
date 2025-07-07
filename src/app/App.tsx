@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { AuthContext } from '../shared/context/AuthContext';
+import { AuthProvider } from '../shared/context/AuthContext';
 import MainLayout from '../shared/components/layout/MainLayout';
 import DynamicPage from '../pages/DynamicPage';
 import { pages } from '../data/pages';
@@ -9,14 +9,13 @@ import CompanyProfilePage from '../features/companyManagement/CompanyProfilePage
 import ProjectsPage from '../sections/Projects';
 import ProjectsDetailedPage from '../sections/ProjectDetailsPage';
 import ScrollToTop from '../shared/utils/scrollToTop';
-import { AuthProvider } from '../shared/context/AuthContext';
+import { usePageTracking } from '../shared/hooks/usePageTracking';
 
 const App: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>('Главная');
 
-  /**
-   * Рекурсивная генерация маршрутов
-   */
+  usePageTracking(); // ✅ GA4 tracking
+
   const renderRoutes = (pageList: typeof pages) =>
     pageList.map((page) => (
       <React.Fragment key={page.path}>
@@ -31,22 +30,16 @@ const App: React.FC = () => {
   return (
     <AuthProvider>
       <BrowserRouter>
-				<ScrollToTop />
+        <ScrollToTop />
         <MainLayout activeSection={activeSection} setActiveSection={setActiveSection}>
           <Routes>
-            {/* Список всех компаний */}
             <Route path="/companies" element={<CompaniesListPage />} />
-            {/* Профиль компании */}
             <Route path="/companies/:companySlug" element={<CompanyProfilePage />} />
-            {/* Проекты компании */}
             <Route path="/companies/:companySlug/projects" element={<ProjectsPage />} />
-            {/* Детали проекта */}
             <Route
               path="/companies/:companySlug/projects/:projectId"
               element={<ProjectsDetailedPage />}
             />
-
-            {/* Генерация остальных маршрутов из pages.ts */}
             {renderRoutes(pages)}
           </Routes>
         </MainLayout>
