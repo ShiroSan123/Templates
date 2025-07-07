@@ -14,7 +14,7 @@ import { usePageTracking } from '../shared/hooks/usePageTracking';
 const App: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>('Главная');
 
-  usePageTracking(); // ✅ GA4 tracking
+  usePageTracking(); // ✅ GA4 trackin
 
   const renderRoutes = (pageList: typeof pages) =>
     pageList.map((page) => (
