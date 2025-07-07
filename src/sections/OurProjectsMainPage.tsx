@@ -217,13 +217,13 @@ const OurProjectsMainPage: React.FC = () => {
 				<div className="hidden sm:flex">
 					<button
 						id="prevBtn"
-						className="absolute top-1/2 left-0 transform -translate-y-1/2 bg-white p-3 rounded-full shadow-md z-10 text-xl flex items-center justify-center"
+						className="absolute top-1/2 left-0 transform -translate-y-1/2 bg-white p-3 rounded-full shadow-md z-1 text-xl flex items-center justify-center"
 					>
 						❮
 					</button>
 					<button
 						id="nextBtn"
-						className="absolute top-1/2 right-0 transform -translate-y-1/2 bg-white p-3 rounded-full shadow-md z-10 text-xl flex items-center justify-center"
+						className="absolute top-1/2 right-0 transform -translate-y-1/2 bg-white p-3 rounded-full shadow-md z-1 text-xl flex items-center justify-center"
 					>
 						❯
 					</button>

@@ -1,20 +1,23 @@
 import React, { useState, useContext } from 'react';
 import { AuthContext } from '../../shared/context/AuthContext';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 const Register: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const authContext = useContext(AuthContext);
-  const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       await authContext?.register(email, password, name);
-      navigate('/');
+      setSuccess('Регистрация успешна! Проверьте email для подтверждения.');
+      setEmail('');
+      setPassword('');
+      setName('');
     } catch (err: any) {
       setError(err.message || 'Ошибка регистрации. Попробуйте снова.');
     }
@@ -26,7 +29,10 @@ const Register: React.FC = () => {
         <h2 className="text-4xl font-bold font-orbitron text-center text-[var(--accent-color)] mb-10">
           Регистрация
         </h2>
+
         {error && <p className="text-[var(--accent-hover)] mb-4">{error}</p>}
+        {success && <p className="text-green-600 mb-4">{success}</p>}
+
         <form onSubmit={handleSubmit} className="space-y-4">
           <input
             type="text"
@@ -59,6 +65,7 @@ const Register: React.FC = () => {
             Зарегистрироваться
           </button>
         </form>
+
         <p className="text-center mt-4 text-[--neutral-darkgray]">
           Уже есть аккаунт?{' '}
           <Link
