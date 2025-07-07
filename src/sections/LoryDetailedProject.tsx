@@ -31,7 +31,7 @@ const LoryDetailedProject: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 text-gray-800">
+    <div className="min-h-screen text-gray-800">
       <nav className="p-6 flex items-center justify-between max-w-7xl mx-auto">
         <button
           onClick={() => navigate('/projects')}

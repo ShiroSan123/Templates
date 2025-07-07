@@ -18,6 +18,7 @@ import ProjectsPage from '../sections/Projects';
 import OurProjectsMainPage from '../sections/OurProjectsMainPage';
 import ResetPassword from '../features/auth/ResetPassword';
 import UpdatePassword from '../features/auth/UpdatePassword';
+import LoryDetailedProject from '../sections/LoryDetailedProject';
 
 export interface Page {
   name: string;
@@ -107,7 +108,7 @@ export const pages: Page[] = [
       {
         name: 'Проект',
         path: '/projects/:id',
-        components: [ProjectsDetailedPage],
+        components: [LoryDetailedProject],
         showInSidebar: false,
       },
     ],
