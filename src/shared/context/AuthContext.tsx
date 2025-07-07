@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect } from 'react';
+import React, { createContext, useState, useEffect, useContext } from 'react';
 import { supabase } from '../utils/supabaseClient';
 import type { AuthContextType, AppUser } from '../types';
 
@@ -13,10 +13,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const sessionUser = data.session?.user;
       if (sessionUser) {
         setUser({
-					id: sessionUser.id,
-					email: sessionUser.email ?? null,
-					name: sessionUser.user_metadata?.name || '',
-				});
+          id: sessionUser.id,
+          email: sessionUser.email ?? null,
+          name: sessionUser.user_metadata?.name || '',
+        });
       } else {
         setUser(null);
       }
@@ -28,10 +28,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const sessionUser = session?.user;
       if (sessionUser) {
         setUser({
-					id: sessionUser.id,
-					email: sessionUser.email ?? null,
-					name: sessionUser.user_metadata?.name || '',
-				});
+          id: sessionUser.id,
+          email: sessionUser.email ?? null,
+          name: sessionUser.user_metadata?.name || '',
+        });
       } else {
         setUser(null);
       }
@@ -63,39 +63,39 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
   };
 
-	const updateEmail = async (newEmail: string) => {
-		const { data, error } = await supabase.auth.updateUser({
-			email: newEmail,
-		});
-		if (error) throw error;
-		return data;
-	};
+  const updateEmail = async (newEmail: string) => {
+    const { data, error } = await supabase.auth.updateUser({
+      email: newEmail,
+    });
+    if (error) throw error;
+    return data;
+  };
 
-	const updateName = async (newName: string) => {
-		const { data, error } = await supabase.auth.updateUser({
-			data: { name: newName },
-		});
-		if (error) throw error;
-		return data;
-	};
+  const updateName = async (newName: string) => {
+    const { data, error } = await supabase.auth.updateUser({
+      data: { name: newName },
+    });
+    if (error) throw error;
+    return data;
+  };
 
-	const resetPassword = async (email: string) => {
-		const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
-			redirectTo: 'https://lory-x5l3.vercel.app/update-password',
-		});
-		if (error) throw error;
-		return data;
-	};
+  const resetPassword = async (email: string) => {
+    const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: 'https://lory-x5l3.vercel.app/update-password',
+    });
+    if (error) throw error;
+    return data;
+  };
 
-	const updatePassword = async (newPassword: string) => {
-		const { data, error } = await supabase.auth.updateUser({
-			password: newPassword,
-		});
-		if (error) throw error;
-		return data;
-	};
+  const updatePassword = async (newPassword: string) => {
+    const { data, error } = await supabase.auth.updateUser({
+      password: newPassword,
+    });
+    if (error) throw error;
+    return data;
+  };
 
-	const loginWithMagicLink = async (email: string) => {
+  const loginWithMagicLink = async (email: string) => {
     const { error } = await supabase.auth.signInWithOtp({
       email,
       options: {
@@ -106,18 +106,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   return (
-    <AuthContext.Provider value={{
-			user,
-			login,
-			register,
-			logout,
-			updateEmail,
-			updateName,
-			resetPassword,
-			updatePassword,
-			loginWithMagicLink
-		}}>
+    <AuthContext.Provider
+      value={{
+        user,
+        login,
+        register,
+        logout,
+        updateEmail,
+        updateName,
+        resetPassword,
+        updatePassword,
+        loginWithMagicLink,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
+};
+
+/**
+ * useAuth хук
+ */
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
 };
