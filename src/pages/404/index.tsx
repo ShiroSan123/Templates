@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 
 const NotFoundPage: React.FC = () => {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen flex flex-col items-center -mt-25 md:-mt-20 justify-center py-12 px-4 sm:px-6 lg:px-8">
       <motion.div 
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -33,7 +33,7 @@ const NotFoundPage: React.FC = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
-          className="rounded-md shadow-sm"
+          className=""
         >
           <p className="mb-6 text-sm sm:text-base text-gray-500 px-4 sm:px-0">
             К сожалению, запрашиваемая страница не существует или была перемещена.
@@ -45,7 +45,7 @@ const NotFoundPage: React.FC = () => {
           >
             <Link
               to="/"
-              className="w-full inline-flex justify-center py-3 px-6 border border-transparent rounded-md shadow-sm text-base sm:text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 transition-colors duration-300"
+              className="w-full inline-flex justify-center py-3 px-6 rounded-md shadow-sm text-base sm:text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 transition-colors duration-300"
             >
               Вернуться на главную
             </Link>
