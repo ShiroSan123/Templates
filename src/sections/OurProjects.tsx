@@ -51,7 +51,7 @@ const OurProjects: React.FC = () => {
   return (
     <section className="relative isolate py-24 sm:py-32">
       {/* background gradient */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-br from-[var(--accent-color)]/10 via-transparent to-transparent" />
+      <div className="absolute inset-0 -z-10" />
 
       {/* heading */}
       <div className="mx-auto max-w-4xl px-6 text-center">
