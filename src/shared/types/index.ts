@@ -55,9 +55,10 @@ export interface ProjectResults {
   feedback?: string;
 }
 
+// !!!! Поменять на string 
 export interface Project {
-  id: string; // UUID
-  user_id: string; // UUID
+  id: number; // UUID
+  user_id: number; // UUID
   title: string;
   short_description: string;
   description: string;
