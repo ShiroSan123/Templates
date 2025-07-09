@@ -66,28 +66,32 @@ export const TasksProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   };
 
-  const updateTaskStatus = async (taskId: string, status: TaskStatus, assignedTo?: string) => {
-    try {
-      const updates = {
-        status,
-        assigned_to: assignedTo || null,
-        date_completed: status === 'completed' ? new Date().toISOString() : null
-      };
+  const updateTaskStatus = async (
+		taskId: string,
+		status: TaskStatus,
+		assignedTo?: string,
+		date_completed?: string
+	): Promise<void> => {
+		const updates: Partial<FullTask> = {
+			status,
+			assigned_to: assignedTo || undefined,
+		};
 
-      const { data, error } = await supabase
-        .from('tasks')
-        .update(updates)
-        .eq('id', taskId)
-        .select();
+		if (date_completed) {
+			updates.date_completed = date_completed;
+		}
 
-      if (error) throw error;
-      if (data) {
-        setTasks(prev => prev.map(t => t.id === taskId ? data[0] : t));
-      }
-    } catch (error) {
-      console.error('Error updating task:', error);
-    }
-  };
+		const { data, error } = await supabase
+			.from('tasks')
+			.update(updates)
+			.eq('id', taskId)
+			.select();
+
+		if (error) throw error;
+		if (data) {
+			setTasks(prev => prev.map(t => (t.id === taskId ? data[0] : t)));
+		}
+	};
 
   const deleteTask = async (taskId: string) => {
     try {
