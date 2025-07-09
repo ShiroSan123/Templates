@@ -90,11 +90,12 @@ export interface FullTask {
   description: string;
   due_date?: string;
   date_received: string;
+  date_completed?: string;
   author_id: string;
-  status: string;
-  priority: string;
-  is_personal?: boolean;
-  assigned_to?: string;
+  assigned_to: string;
+  status: TaskStatus;
+  priority: 'low' | 'medium' | 'high';
+  is_personal: boolean;
 }
 
 export interface TasksContextType {

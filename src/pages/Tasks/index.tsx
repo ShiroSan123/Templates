@@ -1,155 +1,91 @@
 import React, { useState, useEffect } from 'react';
-
-// Types
-type TaskStatus = 'incoming' | 'active' | 'completed' | 'rejected' | 'completedLate';
-
-interface User {
-  id: string;
-  name: string;
-  role: string;
-  avatar?: string;
-}
-
-interface FullTask {
-  id: string;
-  title: string;
-  description: string;
-  dueDate?: string;
-  dateReceived: string;
-  dateCompleted?: string;
-  author: string;       // Кто создал задачу
-  assignee: string;     // Кому назначена задача (обязательное поле)
-  status: TaskStatus;
-  priority?: 'low' | 'medium' | 'high';
-  isGeneral?: boolean;   // Флаг общей задачи
-}
+import { useTasks } from '../../shared/context/TasksContext';
+import { AppUser } from '../../shared/types';
+import { TaskStatus, FullTask } from '../../shared/types';
+import { useAuth } from '../../shared/context/AuthContext'; // Предполагается, что у вас есть контекст аутентификации
 
 const TasksPage: React.FC = () => {
-  // Текущий авторизованный пользователь
-  const [currentUser, setCurrentUser] = useState<User>({
-    id: 'user1',
-    name: 'Алексей Петров',
-    role: 'Frontend Team Lead',
-    avatar: '👨‍💻'
-  });
-
+  const { tasks, fetchTasks, createTask: createTaskInDb, assignTask } = useTasks();
+  const { currentUser } = useAuth(); // Получаем текущего пользователя из контекста аутентификации
+  
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-  const [selectedTask, setSelectedTask] = useState<{
-    task: FullTask;
-    isPersonal?: boolean;
-  } | null>(null);
-
-  // Фильтры
+  const [selectedTask, setSelectedTask] = useState<FullTask | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [timeFilter, setTimeFilter] = useState<string>('all');
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
-
-  // Админская панель
   const [isAdminPanelOpen, setIsAdminPanelOpen] = useState<boolean>(false);
-  const [newTask, setNewTask] = useState<Omit<FullTask, 'id' | 'status' | 'dateReceived'> & { isGeneral: boolean }>({
-    title: '',
-    description: '',
-    dueDate: '',
-    author: currentUser.id,
-    assignee: '', // По умолчанию пустое значение
-    priority: 'medium',
-    isGeneral: false
-  });
-
-  // Исходные данные пользователей
-  const initialUsers: User[] = [
-    { id: 'user1', name: 'Алексей Петров', role: 'Frontend Team Lead', avatar: '👨‍💻' },
-    { id: 'user2', name: 'Артём', role: 'Lead Developer', avatar: '🧑‍💻' },
-    { id: 'user3', name: 'Константин', role: 'Стажёр', avatar: '👨‍🎓' },
-    { id: 'user4', name: 'Лариса', role: 'User Experience Lead', avatar: '👩‍🎨' },
-  ];
-
-  // Исходные общие задачи
-  const initialTasks: FullTask[] = [
-    {
-      id: '1',
-      title: 'Обновить дизайн формы входа',
-      description: 'Сделать адаптивную верстку под мобильные устройства.',
-      dueDate: '2025-04-10',
-      dateReceived: '4.07.2025',
-      author: 'user1',
-      assignee: '', // Для общих задач исполнитель не назначается сразу
-      status: 'incoming',
-      priority: 'high',
-      isGeneral: true
-    },
-    {
-      id: '2',
-      title: 'Интеграция с API платежей',
-      description: 'Реализовать взаимодействие с новым платежным шлюзом.',
-      dueDate: '2025-04-12',
-      dateReceived: '2.07.2025',
-      author: 'user1',
-      assignee: '', // Для общих задач исполнитель не назначается сразу
-      status: 'incoming',
-      priority: 'medium',
-      isGeneral: true
-    },
-  ];
-
-  // Личные задачи (хранятся отдельно)
-  const initialPersonalTasks: FullTask[] = [
-    {
-      id: '6',
-      title: 'Изучить новый фреймворк',
-      description: 'Потратить 2 часа на изучение документации нового фреймворка.',
-      dueDate: '2025-04-15',
-      dateReceived: '1.07.2025',
-      author: 'user1',
-      assignee: 'user1', // Назначено на себя
-      status: 'active',
-      priority: 'medium',
-    },
-    {
-      id: '7',
-      title: 'Рефакторинг компонента',
-      description: 'Улучшить структуру основного компонента приложения.',
-      dueDate: '2025-04-12',
-      dateReceived: '2.07.2025',
-      author: 'user1',
-      assignee: 'user3', // Назначено на Константина
-      status: 'active',
-      priority: 'low',
-    },
-  ];
-
-  // Состояние задач
-  const [tasks, setTasks] = useState<FullTask[]>(initialTasks);
-  const [personalTasks, setPersonalTasks] = useState<FullTask[]>(initialPersonalTasks);
+  const [users, setUsers] = useState<AppUser[]>([]);
   const [currentTab, setCurrentTab] = useState<'all' | 'completed' | 'rejected'>('all');
 
-  // Получить данные пользователя по ID
-  const getUserById = (id: string) => initialUsers.find(user => user.id === id);
+  const [newTask, setNewTask] = useState<Omit<FullTask, 'id' | 'status' | 'date_received'>>({
+    title: '',
+    description: '',
+    due_date: '',
+    author_id: currentUser?.id || '',
+    assigned_to: '',
+    priority: 'medium',
+    is_personal: false
+  });
 
-  // Получить задачи текущего пользователя
+  useEffect(() => {
+    if (!currentUser) return;
+    
+    fetchTasks();
+    // Загрузка пользователей из API
+    const loadUsers = async () => {
+      try {
+        // Здесь должен быть реальный запрос к API для получения пользователей
+        // const response = await api.getUsers();
+        // setUsers(response.data);
+        
+        // Временно оставляем мок, но в реальном приложении нужно заменить на реальный запрос
+        setUsers([
+          { id: 'user1', email: 'alex@example.com', name: 'Алексей Петров', avatar: '👨‍💻', role: 'cto' },
+          { id: 'user2', email: 'artem@example.com', name: 'Артём', avatar: '🧑‍💻', role: 'lead' },
+          { id: 'user3', email: 'konstantin@example.com', name: 'Константин', avatar: '👨‍🎓', role: 'intern' },
+          { id: 'user4', email: 'larisa@example.com', name: 'Лариса', avatar: '👩‍🎨', role: 'designer' },
+        ]);
+      } catch (error) {
+        console.error('Ошибка загрузки пользователей:', error);
+      }
+    };
+    
+    loadUsers();
+  }, [fetchTasks, currentUser]);
+
+  // Обновляем author_id при изменении currentUser
+  useEffect(() => {
+    if (currentUser?.id) {
+      setNewTask(prev => ({ ...prev, author_id: currentUser.id }));
+    }
+  }, [currentUser?.id]);
+
+  if (!currentUser) {
+    return <div>Загрузка пользователя...</div>;
+  }
+
+  const getUserById = (id: string) => users.find(user => user.id === id);
+
   const getMyTasks = () => {
-    return personalTasks.filter(task => 
-      task.assignee === currentUser.id && task.status === 'active'
+    return tasks.filter(task => 
+      task.assigned_to === currentUser.id && task.status === 'active'
     );
   };
 
-  // Получить задачи, назначенные текущим пользователем другим
   const getAssignedByMe = () => {
-    return personalTasks.filter(task => 
-      task.author === currentUser.id && task.assignee !== currentUser.id
+    return tasks.filter(task => 
+      task.author_id === currentUser.id && task.assigned_to !== currentUser.id
     );
   };
 
-  // Форматирование даты
   const formatDate = (dateString: string) => {
     if (!dateString) return '';
     const [day, month, year] = dateString.split('.');
     return `${day}.${month}.${year}`;
   };
 
-  // Вычисление времени выполнения задачи
   const getCompletionTime = (task: FullTask) => {
-    if (!task.dateReceived || !task.dateCompleted) return 'Нет данных';
+    if (!task.date_received || !task.date_completed) return 'Нет данных';
     
     try {
       const parseDate = (dateStr: string) => {
@@ -157,8 +93,8 @@ const TasksPage: React.FC = () => {
         return new Date(year, month - 1, day);
       };
       
-      const startDate = parseDate(task.dateReceived);
-      const endDate = parseDate(task.dateCompleted);
+      const startDate = parseDate(task.date_received);
+      const endDate = parseDate(task.date_completed);
       const diffTime = Math.abs(endDate.getTime() - startDate.getTime());
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
       
@@ -169,7 +105,6 @@ const TasksPage: React.FC = () => {
     }
   };
 
-  // Склонение слова "день"
   const getDayWord = (days: number) => {
     const lastDigit = days % 10;
     const lastTwoDigits = days % 100;
@@ -180,78 +115,57 @@ const TasksPage: React.FC = () => {
     return 'дней';
   };
 
-  // Завершить задачу
-  const completeTask = () => {
+  const completeTask = async () => {
     if (!selectedTask) return;
     
     const now = new Date();
     const formattedDate = `${now.getDate()}.${now.getMonth() + 1}.${now.getFullYear()}`;
-    const isLate = selectedTask.task.dueDate && new Date(selectedTask.task.dueDate) < now;
+    const isLate = selectedTask.due_date && new Date(selectedTask.due_date) < now;
     const newStatus = isLate ? 'completedLate' : 'completed';
     
-    const updatedTask = { 
-      ...selectedTask.task, 
-      status: newStatus,
-      dateCompleted: formattedDate
-    };
-    
-    if (selectedTask.task.isGeneral) {
-      setTasks(prev => prev.map(t => t.id === selectedTask.task.id ? updatedTask : t));
-    } else {
-      setPersonalTasks(prev => prev.filter(t => t.id !== selectedTask.task.id));
-      setTasks(prev => [...prev, updatedTask]);
+    try {
+      await assignTask(selectedTask.id, currentUser.id);
+      await fetchTasks();
+      closeModal();
+    } catch (error) {
+      console.error('Ошибка завершения задачи:', error);
     }
-    
-    closeModal();
   };
 
-  // Открытие модального окна
-  const openModal = (task: FullTask, isPersonal?: boolean) => {
-    setSelectedTask({ task, isPersonal });
+  const openModal = (task: FullTask) => {
+    setSelectedTask(task);
     setIsModalOpen(true);
   };
 
-  // Закрытие модального окна
   const closeModal = () => {
     setIsModalOpen(false);
     setSelectedTask(null);
   };
 
-  // Принять задачу
-  const acceptTask = () => {
+  const acceptTask = async () => {
     if (!selectedTask) return;
     
-    const taskToAccept = tasks.find(t => t.id === selectedTask.task.id);
-    if (!taskToAccept) return;
-    
-    const acceptedTask = {
-      ...taskToAccept,
-      status: 'active',
-      assignee: currentUser.id, // Назначаем на текущего пользователя
-    };
-    
-    setTasks(prev => prev.filter(t => t.id !== selectedTask.task.id));
-    setPersonalTasks(prev => [...prev, acceptedTask]);
-    closeModal();
+    try {
+      await assignTask(selectedTask.id, currentUser.id);
+      await fetchTasks();
+      closeModal();
+    } catch (error) {
+      console.error('Ошибка принятия задачи:', error);
+    }
   };
 
-  // Отклонить задачу
-  const rejectTask = () => {
+  const rejectTask = async () => {
     if (!selectedTask) return;
     
-    const updatedTask = { 
-      ...selectedTask.task, 
-      status: 'rejected' 
-    };
-    
-    setTasks(prev => [
-      ...prev.filter(t => t.id !== selectedTask.task.id),
-      updatedTask
-    ]);
-    closeModal();
+    try {
+      await assignTask(selectedTask.id, '');
+      await fetchTasks();
+      closeModal();
+    } catch (error) {
+      console.error('Ошибка отклонения задачи:', error);
+    }
   };
 
-  // Компонент таймера
   const CountdownTimer: React.FC<{ dueDate?: string }> = ({ dueDate }) => {
     const [countdown, setCountdown] = useState<string>('');
     
@@ -281,7 +195,7 @@ const TasksPage: React.FC = () => {
       };
       
       calculateCountdown();
-      const timer = setInterval(calculateCountdown, 3600000); // Каждый час
+      const timer = setInterval(calculateCountdown, 3600000);
       return () => clearInterval(timer);
     }, [dueDate]);
     
@@ -290,7 +204,6 @@ const TasksPage: React.FC = () => {
     </span>;
   };
 
-  // Приоритет задачи
   const PriorityBadge: React.FC<{ priority: 'low' | 'medium' | 'high' }> = ({ priority }) => {
     const priorityMap = {
       low: { text: 'Низкий', color: 'bg-blue-100 text-blue-800' },
@@ -305,7 +218,6 @@ const TasksPage: React.FC = () => {
     );
   };
 
-  // Фильтрация задач
   const filteredTasks = (currentTab === 'all' 
     ? tasks.filter(t => t.status === 'incoming')
     : currentTab === 'completed'
@@ -321,52 +233,40 @@ const TasksPage: React.FC = () => {
     return matchesSearch && matchesPriority;
   });
 
-  // Создание новой задачи
-  const createTask = () => {
-    if (!newTask.isGeneral && !newTask.assignee) return;
+  const handleCreateTask = async () => {
+    if (!newTask.title || (!newTask.is_personal && !newTask.assigned_to)) return;
     
     const now = new Date();
     const formattedDate = `${now.getDate()}.${now.getMonth() + 1}.${now.getFullYear()}`;
     
-    const newTaskData: FullTask = {
-      id: Date.now().toString(),
-      title: newTask.title,
-      description: newTask.description,
-      dueDate: newTask.dueDate || undefined,
-      dateReceived: formattedDate,
-      author: currentUser.id,
-      assignee: newTask.isGeneral ? '' : newTask.assignee, // Для общих задач исполнитель не назначается
-      status: newTask.isGeneral ? 'incoming' : 'active',
-      priority: newTask.priority || 'medium',
-      isGeneral: newTask.isGeneral
+    const taskData: Omit<FullTask, 'id'> = {
+      ...newTask,
+      date_received: formattedDate,
+      status: newTask.is_personal ? 'active' : 'incoming',
+      assigned_to: newTask.is_personal ? currentUser.id : newTask.assigned_to
     };
     
-    if (newTask.isGeneral) {
-      setTasks(prev => [...prev, newTaskData]);
-    } else {
-      setPersonalTasks(prev => [...prev, newTaskData]);
+    try {
+      await createTaskInDb(taskData);
+      setNewTask({
+        title: '',
+        description: '',
+        due_date: '',
+        author_id: currentUser.id,
+        assigned_to: '',
+        priority: 'medium',
+        is_personal: false
+      });
+      setIsAdminPanelOpen(false);
+    } catch (error) {
+      console.error('Ошибка создания задачи:', error);
     }
-    
-    // Сброс формы
-    setNewTask({
-      title: '',
-      description: '',
-      dueDate: '',
-      author: currentUser.id,
-      assignee: '',
-      priority: 'medium',
-      isGeneral: false
-    });
-    
-    setIsAdminPanelOpen(false);
   };
 
-  // Получить список пользователей для выбора (исключая текущего)
   const getAvailableUsers = () => {
-    return initialUsers.filter(user => user.id !== currentUser.id);
+    return users.filter(user => user.id !== currentUser.id);
   };
 
-  // Рендер личных задач текущего пользователя
   const renderMyTasks = () => {
     const myTasks = getMyTasks();
     
@@ -377,11 +277,11 @@ const TasksPage: React.FC = () => {
         <div className="space-y-3">
           {myTasks.length > 0 ? (
             myTasks.map((task) => {
-              const author = getUserById(task.author);
+              const author = getUserById(task.author_id);
               return (
                 <div
                   key={`my-${task.id}`}
-                  onClick={() => openModal(task, true)}
+                  onClick={() => openModal(task)}
                   className="p-3 border border-gray-200 rounded-lg hover:border-blue-300 hover:shadow-sm transition cursor-pointer"
                 >
                   <div className="flex justify-between items-start">
@@ -394,7 +294,7 @@ const TasksPage: React.FC = () => {
                       <span className="text-xs text-gray-500 mr-2">{author?.avatar || '👤'}</span>
                       <span className="text-xs text-gray-500">от {author?.name.split(' ')[0]}</span>
                     </div>
-                    <CountdownTimer dueDate={task.dueDate} />
+                    <CountdownTimer dueDate={task.due_date} />
                   </div>
                 </div>
               );
@@ -409,7 +309,6 @@ const TasksPage: React.FC = () => {
     );
   };
 
-  // Рендер задач, назначенных текущим пользователем другим
   const renderAssignedTasks = () => {
     const assignedTasks = getAssignedByMe();
     
@@ -420,11 +319,11 @@ const TasksPage: React.FC = () => {
         <div className="space-y-3">
           {assignedTasks.length > 0 ? (
             assignedTasks.map((task) => {
-              const assignee = getUserById(task.assignee);
+              const assignee = getUserById(task.assigned_to);
               return (
                 <div
                   key={`assigned-${task.id}`}
-                  onClick={() => openModal(task, true)}
+                  onClick={() => openModal(task)}
                   className="p-3 border border-gray-200 rounded-lg hover:border-blue-300 hover:shadow-sm transition cursor-pointer"
                 >
                   <div className="flex justify-between items-start">
@@ -437,7 +336,7 @@ const TasksPage: React.FC = () => {
                       <span className="text-xs text-gray-500 mr-2">{assignee?.avatar || '👤'}</span>
                       <span className="text-xs text-gray-500">для {assignee?.name.split(' ')[0]}</span>
                     </div>
-                    <CountdownTimer dueDate={task.dueDate} />
+                    <CountdownTimer dueDate={task.due_date} />
                   </div>
                 </div>
               );
@@ -463,7 +362,7 @@ const TasksPage: React.FC = () => {
               Вы вошли как: <span className="font-medium">{currentUser.name}</span> ({currentUser.role})
             </p>
           </div>
-          {currentUser.id === 'user1' && ( // Только для Алексея (админа)
+          {currentUser.role === 'cto' && (
             <button
               onClick={() => setIsAdminPanelOpen(true)}
               className="p-2 rounded-full hover:bg-gray-100 transition"
@@ -553,8 +452,8 @@ const TasksPage: React.FC = () => {
               <div className="space-y-3">
                 {filteredTasks.length > 0 ? (
                   filteredTasks.map((task) => {
-                    const author = getUserById(task.author);
-                    const assignee = getUserById(task.assignee);
+                    const author = getUserById(task.author_id);
+                    const assignee = getUserById(task.assigned_to);
                     return (
                       <div
                         key={task.id}
@@ -589,7 +488,7 @@ const TasksPage: React.FC = () => {
                               {getCompletionTime(task)}
                             </span>
                           ) : (
-                            <CountdownTimer dueDate={task.dueDate} />
+                            <CountdownTimer dueDate={task.due_date} />
                           )}
                         </div>
                       </div>
@@ -656,8 +555,8 @@ const TasksPage: React.FC = () => {
                     <label className="inline-flex items-center">
                       <input
                         type="radio"
-                        checked={!newTask.isGeneral}
-                        onChange={() => setNewTask({...newTask, isGeneral: false})}
+                        checked={!newTask.is_personal}
+                        onChange={() => setNewTask({...newTask, is_personal: false})}
                         className="form-radio h-4 w-4 text-blue-600"
                       />
                       <span className="ml-2 text-gray-700">Личная</span>
@@ -665,8 +564,8 @@ const TasksPage: React.FC = () => {
                     <label className="inline-flex items-center">
                       <input
                         type="radio"
-                        checked={newTask.isGeneral}
-                        onChange={() => setNewTask({...newTask, isGeneral: true})}
+                        checked={newTask.is_personal}
+                        onChange={() => setNewTask({...newTask, is_personal: true})}
                         className="form-radio h-4 w-4 text-blue-600"
                       />
                       <span className="ml-2 text-gray-700">Общая</span>
@@ -674,12 +573,12 @@ const TasksPage: React.FC = () => {
                   </div>
                 </div>
                 
-                {!newTask.isGeneral && (
+                {!newTask.is_personal && (
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Назначить на</label>
                     <select
-                      value={newTask.assignee}
-                      onChange={(e) => setNewTask({...newTask, assignee: e.target.value})}
+                      value={newTask.assigned_to}
+                      onChange={(e) => setNewTask({...newTask, assigned_to: e.target.value})}
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       required
                     >
@@ -710,8 +609,8 @@ const TasksPage: React.FC = () => {
                   <label className="block text-sm font-medium text-gray-700 mb-1">Срок выполнения</label>
                   <input
                     type="date"
-                    value={newTask.dueDate}
-                    onChange={(e) => setNewTask({...newTask, dueDate: e.target.value})}
+                    value={newTask.due_date}
+                    onChange={(e) => setNewTask({...newTask, due_date: e.target.value})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   />
                 </div>
@@ -724,9 +623,9 @@ const TasksPage: React.FC = () => {
                     Отмена
                   </button>
                   <button
-                    onClick={createTask}
-                    disabled={!newTask.title || (!newTask.isGeneral && !newTask.assignee)}
-                    className={`px-4 py-2 rounded-md text-white ${!newTask.title || (!newTask.isGeneral && !newTask.assignee) ? 'bg-blue-300 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'}`}
+                    onClick={handleCreateTask}
+                    disabled={!newTask.title || (!newTask.is_personal && !newTask.assigned_to)}
+                    className={`px-4 py-2 rounded-md text-white ${!newTask.title || (!newTask.is_personal && !newTask.assigned_to) ? 'bg-blue-300 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'}`}
                   >
                     Создать задачу
                   </button>
@@ -743,7 +642,7 @@ const TasksPage: React.FC = () => {
           <div className="bg-white rounded-xl shadow-xl max-w-md w-full">
             <div className="p-6">
               <div className="flex justify-between items-start mb-4">
-                <h2 className="text-xl font-bold text-gray-800">{selectedTask.task.title}</h2>
+                <h2 className="text-xl font-bold text-gray-800">{selectedTask.title}</h2>
                 <button
                   onClick={closeModal}
                   className="text-gray-500 hover:text-gray-700"
@@ -755,7 +654,7 @@ const TasksPage: React.FC = () => {
               </div>
               
               <div className="mb-6">
-                <p className="text-gray-600 whitespace-pre-line">{selectedTask.task.description}</p>
+                <p className="text-gray-600 whitespace-pre-line">{selectedTask.description}</p>
               </div>
               
               <div className="grid grid-cols-2 gap-4 text-sm mb-6">
@@ -763,17 +662,17 @@ const TasksPage: React.FC = () => {
                   <div className="text-gray-500">Статус</div>
                   <div className="font-medium">
                     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                      selectedTask.task.status === 'active' ? 'bg-yellow-100 text-yellow-800' :
-                      selectedTask.task.status === 'completed' ? 'bg-green-100 text-green-800' :
-                      selectedTask.task.status === 'completedLate' ? 'bg-orange-100 text-orange-800' :
-                      selectedTask.task.status === 'rejected' ? 'bg-red-100 text-red-800' :
+                      selectedTask.status === 'active' ? 'bg-yellow-100 text-yellow-800' :
+                      selectedTask.status === 'completed' ? 'bg-green-100 text-green-800' :
+                      selectedTask.status === 'completedLate' ? 'bg-orange-100 text-orange-800' :
+                      selectedTask.status === 'rejected' ? 'bg-red-100 text-red-800' :
                       'bg-blue-100 text-blue-800'
                     }`}>
-                      {selectedTask.task.status === 'active' && 'В разработке'}
-                      {selectedTask.task.status === 'completed' && 'Выполнено'}
-                      {selectedTask.task.status === 'completedLate' && 'Выполнено после срока'}
-                      {selectedTask.task.status === 'rejected' && 'Отклонено'}
-                      {selectedTask.task.status === 'incoming' && 'Активная'}
+                      {selectedTask.status === 'active' && 'В разработке'}
+                      {selectedTask.status === 'completed' && 'Выполнено'}
+                      {selectedTask.status === 'completedLate' && 'Выполнено после срока'}
+                      {selectedTask.status === 'rejected' && 'Отклонено'}
+                      {selectedTask.status === 'incoming' && 'Активная'}
                     </span>
                   </div>
                 </div>
@@ -781,58 +680,58 @@ const TasksPage: React.FC = () => {
                 <div>
                   <div className="text-gray-500">Приоритет</div>
                   <div className="font-medium">
-                    <PriorityBadge priority={selectedTask.task.priority || 'medium'} />
+                    <PriorityBadge priority={selectedTask.priority || 'medium'} />
                   </div>
                 </div>
                 
                 <div>
                   <div className="text-gray-500">Автор</div>
                   <div className="font-medium flex items-center">
-                    <span className="mr-2">{getUserById(selectedTask.task.author)?.avatar || '👤'}</span>
-                    {getUserById(selectedTask.task.author)?.name || selectedTask.task.author}
+                    <span className="mr-2">{getUserById(selectedTask.author_id)?.avatar || '👤'}</span>
+                    {getUserById(selectedTask.author_id)?.name || selectedTask.author_id}
                   </div>
                 </div>
                 
-                {selectedTask.task.assignee && (
+                {selectedTask.assigned_to && (
                   <div>
                     <div className="text-gray-500">Исполнитель</div>
                     <div className="font-medium flex items-center">
-                      <span className="mr-2">{getUserById(selectedTask.task.assignee)?.avatar || '👤'}</span>
-                      {getUserById(selectedTask.task.assignee)?.name || selectedTask.task.assignee}
+                      <span className="mr-2">{getUserById(selectedTask.assigned_to)?.avatar || '👤'}</span>
+                      {getUserById(selectedTask.assigned_to)?.name || selectedTask.assigned_to}
                     </div>
                   </div>
                 )}
                 
                 <div>
                   <div className="text-gray-500">Дата создания</div>
-                  <div className="font-medium">{formatDate(selectedTask.task.dateReceived)}</div>
+                  <div className="font-medium">{formatDate(selectedTask.date_received)}</div>
                 </div>
                 
                 <div>
                   <div className="text-gray-500">Срок выполнения</div>
                   <div className="font-medium">
-                    {selectedTask.task.dueDate ? (
-                      new Date(selectedTask.task.dueDate).toLocaleDateString('ru-RU')
+                    {selectedTask.due_date ? (
+                      new Date(selectedTask.due_date).toLocaleDateString('ru-RU')
                     ) : 'Не указан'}
                   </div>
                 </div>
                 
-                {selectedTask.task.dateCompleted && (
+                {selectedTask.date_completed && (
                   <div>
                     <div className="text-gray-500">Дата завершения</div>
-                    <div className="font-medium">{formatDate(selectedTask.task.dateCompleted)}</div>
+                    <div className="font-medium">{formatDate(selectedTask.date_completed)}</div>
                   </div>
                 )}
                 
-                {selectedTask.task.status.includes('completed') && (
+                {selectedTask.status.includes('completed') && (
                   <div>
                     <div className="text-gray-500">Время выполнения</div>
-                    <div className="font-medium">{getCompletionTime(selectedTask.task)}</div>
+                    <div className="font-medium">{getCompletionTime(selectedTask)}</div>
                   </div>
                 )}
               </div>
               
-              {selectedTask.task.status === 'incoming' && !selectedTask.task.assignee && (
+              {selectedTask.status === 'incoming' && !selectedTask.assigned_to && (
                 <div className="flex justify-end space-x-3">
                   <button
                     onClick={rejectTask}
@@ -849,7 +748,7 @@ const TasksPage: React.FC = () => {
                 </div>
               )}
               
-              {selectedTask.task.status === 'active' && selectedTask.task.assignee === currentUser.id && (
+              {selectedTask.status === 'active' && selectedTask.assigned_to === currentUser.id && (
                 <div className="flex justify-end">
                   <button
                     onClick={completeTask}
