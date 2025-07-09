@@ -83,7 +83,7 @@ export interface Task {
   projectId?: string; // UUID, если используется связь с project
 }
 
-export type TaskStatus = 'active' | 'completed' | 'rejected' | 'incoming';
+export type TaskStatus = 'active' | 'completed' | 'rejected' | 'incoming' | 'completedLate';
 
 export interface FullTask {
   id: string;
@@ -103,5 +103,12 @@ export interface TasksContextType {
   tasks: FullTask[];
   fetchTasks: () => Promise<void>;
   createTask: (task: Omit<FullTask, 'id'>) => Promise<void>;
-  assignTask: (taskId: string, userId: string) => Promise<void>; // добавь сюда
+  updateTaskStatus: (
+    taskId: string,
+    status: TaskStatus,
+    assignedTo?: string,
+    date_completed?: string
+  ) => Promise<void>;
+  deleteTask: (taskId: string) => Promise<void>;
+  assignTask: (taskId: string, userId: string) => Promise<void>;
 }
