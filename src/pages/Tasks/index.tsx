@@ -17,17 +17,25 @@ interface FullTask {
   dueDate?: string;
   dateReceived: string;
   dateCompleted?: string;
-  author: string;
+  author: string;       // Кто создал задачу
+  assignee: string;     // Кому назначена задача (обязательное поле)
   status: TaskStatus;
   priority?: 'low' | 'medium' | 'high';
-  isPersonal?: boolean;
+  isGeneral?: boolean;   // Флаг общей задачи
 }
 
 const TasksPage: React.FC = () => {
+  // Текущий авторизованный пользователь
+  const [currentUser, setCurrentUser] = useState<User>({
+    id: 'user1',
+    name: 'Алексей Петров',
+    role: 'Frontend Team Lead',
+    avatar: '👨‍💻'
+  });
+
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [selectedTask, setSelectedTask] = useState<{
     task: FullTask;
-    index: number;
     isPersonal?: boolean;
   } | null>(null);
 
@@ -38,13 +46,14 @@ const TasksPage: React.FC = () => {
 
   // Админская панель
   const [isAdminPanelOpen, setIsAdminPanelOpen] = useState<boolean>(false);
-  const [newTask, setNewTask] = useState<Omit<FullTask, 'id' | 'status' | 'dateReceived'>>({
+  const [newTask, setNewTask] = useState<Omit<FullTask, 'id' | 'status' | 'dateReceived'> & { isGeneral: boolean }>({
     title: '',
     description: '',
     dueDate: '',
-    author: '',
+    author: currentUser.id,
+    assignee: '', // По умолчанию пустое значение
     priority: 'medium',
-    isPersonal: false,
+    isGeneral: false
   });
 
   // Исходные данные пользователей
@@ -55,7 +64,7 @@ const TasksPage: React.FC = () => {
     { id: 'user4', name: 'Лариса', role: 'User Experience Lead', avatar: '👩‍🎨' },
   ];
 
-  // Исходные задачи
+  // Исходные общие задачи
   const initialTasks: FullTask[] = [
     {
       id: '1',
@@ -64,8 +73,10 @@ const TasksPage: React.FC = () => {
       dueDate: '2025-04-10',
       dateReceived: '4.07.2025',
       author: 'user1',
+      assignee: '', // Для общих задач исполнитель не назначается сразу
       status: 'incoming',
       priority: 'high',
+      isGeneral: true
     },
     {
       id: '2',
@@ -73,43 +84,16 @@ const TasksPage: React.FC = () => {
       description: 'Реализовать взаимодействие с новым платежным шлюзом.',
       dueDate: '2025-04-12',
       dateReceived: '2.07.2025',
-      author: 'user2',
+      author: 'user1',
+      assignee: '', // Для общих задач исполнитель не назначается сразу
       status: 'incoming',
       priority: 'medium',
-    },
-    {
-      id: '3',
-      title: 'Установить ESLint и Prettier',
-      description: 'Настроить linting-инструменты для всего проекта.',
-      dueDate: '2025-03-25',
-      dateReceived: '20.03.2025',
-      dateCompleted: '25.03.2025',
-      author: 'user2',
-      status: 'completed',
-      priority: 'medium',
-    },
-    {
-      id: '4',
-      title: 'Переписать приложение на Vue.js',
-      description: 'Предложено полностью переписать фронтенд на Vue.',
-      dateReceived: '18.03.2025',
-      author: 'user3',
-      status: 'rejected',
-      priority: 'low',
-    },
-    {
-      id: '5',
-      title: 'Добавить темный режим',
-      description: 'Поддержка dark mode через CSS variables и toggle-переключатель.',
-      dateReceived: '28.03.2025',
-      author: 'user4',
-      status: 'incoming',
-      priority: 'high',
+      isGeneral: true
     },
   ];
 
-  // Личные задачи
-  const [personalTasks, setPersonalTasks] = useState<FullTask[]>([
+  // Личные задачи (хранятся отдельно)
+  const initialPersonalTasks: FullTask[] = [
     {
       id: '6',
       title: 'Изучить новый фреймворк',
@@ -117,9 +101,9 @@ const TasksPage: React.FC = () => {
       dueDate: '2025-04-15',
       dateReceived: '1.07.2025',
       author: 'user1',
+      assignee: 'user1', // Назначено на себя
       status: 'active',
       priority: 'medium',
-      isPersonal: true,
     },
     {
       id: '7',
@@ -128,18 +112,33 @@ const TasksPage: React.FC = () => {
       dueDate: '2025-04-12',
       dateReceived: '2.07.2025',
       author: 'user1',
+      assignee: 'user3', // Назначено на Константина
       status: 'active',
       priority: 'low',
-      isPersonal: true,
     },
-  ]);
+  ];
 
   // Состояние задач
   const [tasks, setTasks] = useState<FullTask[]>(initialTasks);
+  const [personalTasks, setPersonalTasks] = useState<FullTask[]>(initialPersonalTasks);
   const [currentTab, setCurrentTab] = useState<'all' | 'completed' | 'rejected'>('all');
 
   // Получить данные пользователя по ID
   const getUserById = (id: string) => initialUsers.find(user => user.id === id);
+
+  // Получить задачи текущего пользователя
+  const getMyTasks = () => {
+    return personalTasks.filter(task => 
+      task.assignee === currentUser.id && task.status === 'active'
+    );
+  };
+
+  // Получить задачи, назначенные текущим пользователем другим
+  const getAssignedByMe = () => {
+    return personalTasks.filter(task => 
+      task.author === currentUser.id && task.assignee !== currentUser.id
+    );
+  };
 
   // Форматирование даты
   const formatDate = (dateString: string) => {
@@ -190,35 +189,25 @@ const TasksPage: React.FC = () => {
     const isLate = selectedTask.task.dueDate && new Date(selectedTask.task.dueDate) < now;
     const newStatus = isLate ? 'completedLate' : 'completed';
     
-    if (selectedTask.isPersonal) {
-      const newPersonalTasks = [...personalTasks];
-      const updatedTask = { 
-        ...newPersonalTasks[selectedTask.index], 
-        status: newStatus,
-        dateCompleted: formattedDate
-      };
-      newPersonalTasks.splice(selectedTask.index, 1);
-      setPersonalTasks(newPersonalTasks);
-      
-      // Добавляем в общие задачи как выполненную
-      setTasks(prev => [...prev, updatedTask]);
+    const updatedTask = { 
+      ...selectedTask.task, 
+      status: newStatus,
+      dateCompleted: formattedDate
+    };
+    
+    if (selectedTask.task.isGeneral) {
+      setTasks(prev => prev.map(t => t.id === selectedTask.task.id ? updatedTask : t));
     } else {
-      const newTasks = [...tasks];
-      const updatedTask = { 
-        ...newTasks[selectedTask.index], 
-        status: newStatus,
-        dateCompleted: formattedDate
-      };
-      newTasks.splice(selectedTask.index, 1);
-      setTasks([...newTasks, updatedTask]);
+      setPersonalTasks(prev => prev.filter(t => t.id !== selectedTask.task.id));
+      setTasks(prev => [...prev, updatedTask]);
     }
     
     closeModal();
   };
 
   // Открытие модального окна
-  const openModal = (task: FullTask, index: number, isPersonal?: boolean) => {
-    setSelectedTask({ task, index, isPersonal });
+  const openModal = (task: FullTask, isPersonal?: boolean) => {
+    setSelectedTask({ task, isPersonal });
     setIsModalOpen(true);
   };
 
@@ -232,21 +221,17 @@ const TasksPage: React.FC = () => {
   const acceptTask = () => {
     if (!selectedTask) return;
     
-    const newTasks = [...tasks];
-    const taskToAccept = newTasks[selectedTask.index];
+    const taskToAccept = tasks.find(t => t.id === selectedTask.task.id);
+    if (!taskToAccept) return;
     
-    // Удаляем из общих задач
-    newTasks.splice(selectedTask.index, 1);
-    setTasks(newTasks);
-    
-    // Добавляем в личные задачи со статусом "active"
     const acceptedTask = {
       ...taskToAccept,
       status: 'active',
-      isPersonal: true,
+      assignee: currentUser.id, // Назначаем на текущего пользователя
     };
-    setPersonalTasks(prev => [...prev, acceptedTask]);
     
+    setTasks(prev => prev.filter(t => t.id !== selectedTask.task.id));
+    setPersonalTasks(prev => [...prev, acceptedTask]);
     closeModal();
   };
 
@@ -254,10 +239,15 @@ const TasksPage: React.FC = () => {
   const rejectTask = () => {
     if (!selectedTask) return;
     
-    const newTasks = [...tasks];
-    const updatedTask = { ...newTasks[selectedTask.index], status: 'rejected' };
-    newTasks.splice(selectedTask.index, 1);
-    setTasks([...newTasks, updatedTask]);
+    const updatedTask = { 
+      ...selectedTask.task, 
+      status: 'rejected' 
+    };
+    
+    setTasks(prev => [
+      ...prev.filter(t => t.id !== selectedTask.task.id),
+      updatedTask
+    ]);
     closeModal();
   };
 
@@ -333,6 +323,8 @@ const TasksPage: React.FC = () => {
 
   // Создание новой задачи
   const createTask = () => {
+    if (!newTask.isGeneral && !newTask.assignee) return;
+    
     const now = new Date();
     const formattedDate = `${now.getDate()}.${now.getMonth() + 1}.${now.getFullYear()}`;
     
@@ -342,28 +334,122 @@ const TasksPage: React.FC = () => {
       description: newTask.description,
       dueDate: newTask.dueDate || undefined,
       dateReceived: formattedDate,
-      author: newTask.isPersonal ? 'user1' : newTask.author, // Для личных задач всегда user1 (Алексей Петров)
-      status: newTask.isPersonal ? 'active' : 'incoming',
+      author: currentUser.id,
+      assignee: newTask.isGeneral ? '' : newTask.assignee, // Для общих задач исполнитель не назначается
+      status: newTask.isGeneral ? 'incoming' : 'active',
       priority: newTask.priority || 'medium',
-      isPersonal: newTask.isPersonal,
+      isGeneral: newTask.isGeneral
     };
     
-    if (newTask.isPersonal) {
-      setPersonalTasks(prev => [...prev, newTaskData]);
-    } else {
+    if (newTask.isGeneral) {
       setTasks(prev => [...prev, newTaskData]);
+    } else {
+      setPersonalTasks(prev => [...prev, newTaskData]);
     }
     
+    // Сброс формы
     setNewTask({
       title: '',
       description: '',
       dueDate: '',
-      author: '',
+      author: currentUser.id,
+      assignee: '',
       priority: 'medium',
-      isPersonal: false,
+      isGeneral: false
     });
     
     setIsAdminPanelOpen(false);
+  };
+
+  // Получить список пользователей для выбора (исключая текущего)
+  const getAvailableUsers = () => {
+    return initialUsers.filter(user => user.id !== currentUser.id);
+  };
+
+  // Рендер личных задач текущего пользователя
+  const renderMyTasks = () => {
+    const myTasks = getMyTasks();
+    
+    return (
+      <div className="bg-white rounded-lg border border-gray-200 p-4 mb-6">
+        <h2 className="text-lg font-semibold text-gray-800 mb-4">Мои текущие задачи</h2>
+        
+        <div className="space-y-3">
+          {myTasks.length > 0 ? (
+            myTasks.map((task) => {
+              const author = getUserById(task.author);
+              return (
+                <div
+                  key={`my-${task.id}`}
+                  onClick={() => openModal(task, true)}
+                  className="p-3 border border-gray-200 rounded-lg hover:border-blue-300 hover:shadow-sm transition cursor-pointer"
+                >
+                  <div className="flex justify-between items-start">
+                    <h3 className="font-medium text-gray-800">{task.title}</h3>
+                    <PriorityBadge priority={task.priority || 'medium'} />
+                  </div>
+                  <p className="text-sm text-gray-600 mt-1 line-clamp-2">{task.description}</p>
+                  <div className="mt-2 flex justify-between items-center">
+                    <div className="flex items-center">
+                      <span className="text-xs text-gray-500 mr-2">{author?.avatar || '👤'}</span>
+                      <span className="text-xs text-gray-500">от {author?.name.split(' ')[0]}</span>
+                    </div>
+                    <CountdownTimer dueDate={task.dueDate} />
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <div className="text-center py-4">
+              <p className="text-gray-500">У вас нет активных задач</p>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  // Рендер задач, назначенных текущим пользователем другим
+  const renderAssignedTasks = () => {
+    const assignedTasks = getAssignedByMe();
+    
+    return (
+      <div className="bg-white rounded-lg border border-gray-200 p-4">
+        <h2 className="text-lg font-semibold text-gray-800 mb-4">Назначенные мной задачи</h2>
+        
+        <div className="space-y-3">
+          {assignedTasks.length > 0 ? (
+            assignedTasks.map((task) => {
+              const assignee = getUserById(task.assignee);
+              return (
+                <div
+                  key={`assigned-${task.id}`}
+                  onClick={() => openModal(task, true)}
+                  className="p-3 border border-gray-200 rounded-lg hover:border-blue-300 hover:shadow-sm transition cursor-pointer"
+                >
+                  <div className="flex justify-between items-start">
+                    <h3 className="font-medium text-gray-800">{task.title}</h3>
+                    <PriorityBadge priority={task.priority || 'medium'} />
+                  </div>
+                  <p className="text-sm text-gray-600 mt-1 line-clamp-2">{task.description}</p>
+                  <div className="mt-2 flex justify-between items-center">
+                    <div className="flex items-center">
+                      <span className="text-xs text-gray-500 mr-2">{assignee?.avatar || '👤'}</span>
+                      <span className="text-xs text-gray-500">для {assignee?.name.split(' ')[0]}</span>
+                    </div>
+                    <CountdownTimer dueDate={task.dueDate} />
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <div className="text-center py-4">
+              <p className="text-gray-500">Вы не назначили ни одной задачи</p>
+            </div>
+          )}
+        </div>
+      </div>
+    );
   };
 
   return (
@@ -371,56 +457,33 @@ const TasksPage: React.FC = () => {
       {/* Шапка */}
       <header className="bg-white border-b border-gray-200 px-6 py-4">
         <div className="flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-gray-800">Task Manager</h1>
-          <button
-            onClick={() => setIsAdminPanelOpen(true)}
-            className="p-2 rounded-full hover:bg-gray-100 transition"
-            title="Админ-панель"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-          </button>
+          <div>
+            <h1 className="text-2xl font-bold text-gray-800">Task Manager</h1>
+            <p className="text-sm text-gray-500">
+              Вы вошли как: <span className="font-medium">{currentUser.name}</span> ({currentUser.role})
+            </p>
+          </div>
+          {currentUser.id === 'user1' && ( // Только для Алексея (админа)
+            <button
+              onClick={() => setIsAdminPanelOpen(true)}
+              className="p-2 rounded-full hover:bg-gray-100 transition"
+              title="Создать задачу"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
+            </button>
+          )}
         </div>
       </header>
 
       {/* Основной контент */}
       <main className="px-6 py-6">
         <div className="flex flex-col lg:flex-row gap-6">
-          {/* Личные задачи */}
-          <div className="lg:w-1/3">
-            <div className="bg-white rounded-lg border border-gray-200 p-4">
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="text-lg font-semibold text-gray-800">Мои задачи</h2>
-              </div>
-              
-              <div className="space-y-3">
-                {personalTasks.filter(t => t.status === 'active').map((task, index) => {
-                  const user = getUserById(task.author);
-                  return (
-                    <div
-                      key={`personal-${task.id}`}
-                      onClick={() => openModal(task, index, true)}
-                      className="p-3 border border-gray-200 rounded-lg hover:border-blue-300 hover:shadow-sm transition cursor-pointer"
-                    >
-                      <div className="flex justify-between items-start">
-                        <h3 className="font-medium text-gray-800">{task.title}</h3>
-                        <PriorityBadge priority={task.priority || 'medium'} />
-                      </div>
-                      <p className="text-sm text-gray-600 mt-1 line-clamp-2">{task.description}</p>
-                      <div className="mt-2 flex justify-between items-center">
-                        <div className="flex items-center">
-                          <span className="text-xs text-gray-500 mr-2">{user?.avatar || '👤'}</span>
-                          <span className="text-xs text-gray-500">{formatDate(task.dateReceived)}</span>
-                        </div>
-                        <CountdownTimer dueDate={task.dueDate} />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+          {/* Личная колонка */}
+          <div className="lg:w-1/3 flex flex-col gap-6">
+            {renderMyTasks()}
+            {renderAssignedTasks()}
           </div>
 
           {/* Основные задачи */}
@@ -489,12 +552,13 @@ const TasksPage: React.FC = () => {
               {/* Список задач */}
               <div className="space-y-3">
                 {filteredTasks.length > 0 ? (
-                  filteredTasks.map((task, index) => {
-                    const user = getUserById(task.author);
+                  filteredTasks.map((task) => {
+                    const author = getUserById(task.author);
+                    const assignee = getUserById(task.assignee);
                     return (
                       <div
-                        key={`${task.id}-${index}`}
-                        onClick={() => openModal(task, index)}
+                        key={task.id}
+                        onClick={() => openModal(task)}
                         className={`p-4 border rounded-lg hover:shadow-sm transition cursor-pointer ${
                           task.status === 'completedLate' ? 'border-orange-300 bg-orange-50' :
                           task.status === 'completed' ? 'border-green-300 bg-green-50' :
@@ -508,12 +572,17 @@ const TasksPage: React.FC = () => {
                         </div>
                         <p className="text-sm text-gray-600 mt-1 line-clamp-2">{task.description}</p>
                         <div className="mt-3 flex justify-between items-center">
-                          <div className="flex items-center">
+                          <div className="flex items-center space-x-2">
                             <span className="text-xs bg-gray-100 rounded-full px-2 py-1 text-gray-700 flex items-center">
-                              <span className="mr-1">{user?.avatar || '👤'}</span>
-                              {user?.name.split(' ')[0] || task.author}
+                              <span className="mr-1">{author?.avatar || '👤'}</span>
+                              {author?.name.split(' ')[0]}
                             </span>
-                            <span className="text-xs text-gray-500 ml-2">{formatDate(task.dateReceived)}</span>
+                            {assignee && (
+                              <span className="text-xs bg-blue-100 rounded-full px-2 py-1 text-blue-700 flex items-center">
+                                <span className="mr-1">{assignee?.avatar || '👤'}</span>
+                                {assignee?.name.split(' ')[0]}
+                              </span>
+                            )}
                           </div>
                           {currentTab === 'completed' ? (
                             <span className="text-sm text-green-600">
@@ -541,7 +610,7 @@ const TasksPage: React.FC = () => {
         </div>
       </main>
 
-      {/* Модальное окно админ-панели */}
+      {/* Модальное окно создания задачи */}
       {isAdminPanelOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
           <div className="bg-white rounded-xl shadow-xl max-w-md w-full">
@@ -559,55 +628,6 @@ const TasksPage: React.FC = () => {
               </div>
               
               <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Тип задачи</label>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => setNewTask({...newTask, isPersonal: false})}
-                      className={`px-3 py-2 rounded-md text-sm ${!newTask.isPersonal ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'}`}
-                    >
-                      Общая задача
-                    </button>
-                    <button
-                      onClick={() => setNewTask({...newTask, isPersonal: true})}
-                      className={`px-3 py-2 rounded-md text-sm ${newTask.isPersonal ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'}`}
-                    >
-                      Личная задача
-                    </button>
-                  </div>
-                </div>
-                
-                {!newTask.isPersonal && (
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Автор</label>
-                    <select
-                      value={newTask.author}
-                      onChange={(e) => setNewTask({...newTask, author: e.target.value})}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    >
-                      <option value="">Выберите автора</option>
-                      {initialUsers.map((user) => (
-                        <option key={user.id} value={user.id}>
-                          {user.name} ({user.role})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-                
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Приоритет</label>
-                  <select
-                    value={newTask.priority}
-                    onChange={(e) => setNewTask({...newTask, priority: e.target.value as any})}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  >
-                    <option value="low">Низкий</option>
-                    <option value="medium">Средний</option>
-                    <option value="high">Высокий</option>
-                  </select>
-                </div>
-                
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Название</label>
                   <input
@@ -631,6 +651,62 @@ const TasksPage: React.FC = () => {
                 </div>
                 
                 <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Тип задачи</label>
+                  <div className="flex items-center space-x-4">
+                    <label className="inline-flex items-center">
+                      <input
+                        type="radio"
+                        checked={!newTask.isGeneral}
+                        onChange={() => setNewTask({...newTask, isGeneral: false})}
+                        className="form-radio h-4 w-4 text-blue-600"
+                      />
+                      <span className="ml-2 text-gray-700">Личная</span>
+                    </label>
+                    <label className="inline-flex items-center">
+                      <input
+                        type="radio"
+                        checked={newTask.isGeneral}
+                        onChange={() => setNewTask({...newTask, isGeneral: true})}
+                        className="form-radio h-4 w-4 text-blue-600"
+                      />
+                      <span className="ml-2 text-gray-700">Общая</span>
+                    </label>
+                  </div>
+                </div>
+                
+                {!newTask.isGeneral && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Назначить на</label>
+                    <select
+                      value={newTask.assignee}
+                      onChange={(e) => setNewTask({...newTask, assignee: e.target.value})}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      required
+                    >
+                      <option value="">Выберите исполнителя</option>
+                      {getAvailableUsers().map((user) => (
+                        <option key={user.id} value={user.id}>
+                          {user.name} ({user.role})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Приоритет</label>
+                  <select
+                    value={newTask.priority}
+                    onChange={(e) => setNewTask({...newTask, priority: e.target.value as any})}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  >
+                    <option value="low">Низкий</option>
+                    <option value="medium">Средний</option>
+                    <option value="high">Высокий</option>
+                  </select>
+                </div>
+                
+                <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Срок выполнения</label>
                   <input
                     type="date"
@@ -649,8 +725,8 @@ const TasksPage: React.FC = () => {
                   </button>
                   <button
                     onClick={createTask}
-                    disabled={!newTask.title || (!newTask.isPersonal && !newTask.author)}
-                    className={`px-4 py-2 rounded-md text-white ${!newTask.title || (!newTask.isPersonal && !newTask.author) ? 'bg-blue-300 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'}`}
+                    disabled={!newTask.title || (!newTask.isGeneral && !newTask.assignee)}
+                    className={`px-4 py-2 rounded-md text-white ${!newTask.title || (!newTask.isGeneral && !newTask.assignee) ? 'bg-blue-300 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'}`}
                   >
                     Создать задачу
                   </button>
@@ -661,7 +737,7 @@ const TasksPage: React.FC = () => {
         </div>
       )}
 
-      {/* Модальное окно задачи */}
+      {/* Модальное окно просмотра задачи */}
       {isModalOpen && selectedTask && (
         <div className="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
           <div className="bg-white rounded-xl shadow-xl max-w-md w-full">
@@ -710,6 +786,24 @@ const TasksPage: React.FC = () => {
                 </div>
                 
                 <div>
+                  <div className="text-gray-500">Автор</div>
+                  <div className="font-medium flex items-center">
+                    <span className="mr-2">{getUserById(selectedTask.task.author)?.avatar || '👤'}</span>
+                    {getUserById(selectedTask.task.author)?.name || selectedTask.task.author}
+                  </div>
+                </div>
+                
+                {selectedTask.task.assignee && (
+                  <div>
+                    <div className="text-gray-500">Исполнитель</div>
+                    <div className="font-medium flex items-center">
+                      <span className="mr-2">{getUserById(selectedTask.task.assignee)?.avatar || '👤'}</span>
+                      {getUserById(selectedTask.task.assignee)?.name || selectedTask.task.assignee}
+                    </div>
+                  </div>
+                )}
+                
+                <div>
                   <div className="text-gray-500">Дата создания</div>
                   <div className="font-medium">{formatDate(selectedTask.task.dateReceived)}</div>
                 </div>
@@ -736,17 +830,9 @@ const TasksPage: React.FC = () => {
                     <div className="font-medium">{getCompletionTime(selectedTask.task)}</div>
                   </div>
                 )}
-                
-                <div className="col-span-2">
-                  <div className="text-gray-500">Автор</div>
-                  <div className="font-medium flex items-center">
-                    <span className="mr-2">{getUserById(selectedTask.task.author)?.avatar || '👤'}</span>
-                    {getUserById(selectedTask.task.author)?.name || selectedTask.task.author}
-                  </div>
-                </div>
               </div>
               
-              {selectedTask.task.status === 'incoming' && (
+              {selectedTask.task.status === 'incoming' && !selectedTask.task.assignee && (
                 <div className="flex justify-end space-x-3">
                   <button
                     onClick={rejectTask}
@@ -763,7 +849,7 @@ const TasksPage: React.FC = () => {
                 </div>
               )}
               
-              {selectedTask.task.status === 'active' && (
+              {selectedTask.task.status === 'active' && selectedTask.task.assignee === currentUser.id && (
                 <div className="flex justify-end">
                   <button
                     onClick={completeTask}
