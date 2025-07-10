@@ -93,7 +93,7 @@ export interface FullTask {
   date_received: string;
   date_completed?: string;
   author_id: string;
-  assigned_to: string;
+  assigned_to: string | null;
   status: TaskStatus;
   priority: 'low' | 'medium' | 'high';
   is_personal: boolean;

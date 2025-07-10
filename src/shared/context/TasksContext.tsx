@@ -45,18 +45,20 @@ export const TasksProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 	};
 
   const createTask = async (task: Omit<FullTask, 'id'>) => {
-    try {
-      const { data, error } = await supabase
-        .from('tasks')
-        .insert([task])
-        .select();
+		// safety-belt: гарантируем, что для общих задач assigned_to === null
+		if (task.status === 'incoming' && task.assigned_to) {
+			console.warn('Creating INCOMING task, but assigned_to is not null – resetting');
+			task = { ...task, assigned_to: null };
+		}
 
-      if (error) throw error;
-      if (data) setTasks(prev => [data[0], ...prev]);
-    } catch (error) {
-      console.error('Error creating task:', error);
-    }
-  };
+		const { data, error } = await supabase
+			.from('tasks')
+			.insert([task])
+			.select();
+
+		if (error) throw error;
+		if (data) setTasks(prev => [data[0], ...prev]);
+	};
 
   const updateTaskStatus = async (
 		taskId: string,

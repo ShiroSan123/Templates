@@ -23,22 +23,23 @@ export const TaskCreatorModal: React.FC<Props> = ({ onClose, onCreated, user, us
     status: 'incoming',
     priority: 'medium',
     is_personal: false,
-    assigned_to: '',
+    assigned_to: null,
   });
 
   const handleCreate = async () => {
-    const data: Omit<FullTask, 'id'> = {
-      ...taskDraft,
-      status: taskDraft.is_personal ? 'active' : 'incoming',
-      assigned_to: taskDraft.is_personal ? user.id : taskDraft.assigned_to,
-    };
+		const payload: Omit<FullTask, 'id'> = {
+			...taskDraft,
+			status: taskDraft.is_personal ? 'active' : 'incoming',
+			// личная → назначаем себе; общая → NULL
+			assigned_to: taskDraft.is_personal ? null : user.id,
+		};
 
-    await createTask(data);
-    await onCreated();
-    onClose();
-  };
+		await createTask(payload);
+		await onCreated();
+		onClose();
+	};
 
-  const isDisabled = !taskDraft.title || (!taskDraft.is_personal && !taskDraft.assigned_to);
+  const isDisabled = !taskDraft.title || (taskDraft.is_personal && !taskDraft.assigned_to);
 
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-black/30 backdrop-blur-sm p-4 z-50">
@@ -67,42 +68,45 @@ export const TaskCreatorModal: React.FC<Props> = ({ onClose, onCreated, user, us
 
           {/* Тип задачи */}
           <div className="flex gap-4">
-            <label className="flex items-center gap-2">
-              <input
-                type="radio"
-                name="taskType"
-                checked={!taskDraft.is_personal}
-                onChange={() => setTaskDraft(prev => ({ ...prev, is_personal: false }))}
-              />
-              Личная
-            </label>
-            <label className="flex items-center gap-2">
-              <input
-                type="radio"
-                name="taskType"
-                checked={taskDraft.is_personal}
-                onChange={() => setTaskDraft(prev => ({ ...prev, is_personal: true }))}
-              />
-              Общая
-            </label>
-          </div>
+						{/* ЛИЧНАЯ */}
+						<label className="flex items-center gap-2">
+							<input
+								type="radio"
+								name="taskType"
+								checked={taskDraft.is_personal}
+								onChange={() => setTaskDraft(prev => ({ ...prev, is_personal: true }))}
+							/>
+							Личная
+						</label>
 
-          {!taskDraft.is_personal && (
-            <select
-              value={taskDraft.assigned_to}
-              onChange={e => setTaskDraft(prev => ({ ...prev, assigned_to: e.target.value }))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md"
-            >
-              <option value="">Выберите исполнителя</option>
-              {Object.values(users)
-                .filter(u => u.id !== user.id)
-                .map(u => (
-                  <option key={u.id} value={u.id}>
-                    {u.name}
-                  </option>
-                ))}
-            </select>
-          )}
+						{/* ОБЩАЯ */}
+						<label className="flex items-center gap-2">
+							<input
+								type="radio"
+								name="taskType"
+								checked={!taskDraft.is_personal}
+								onChange={() => setTaskDraft(prev => ({ ...prev, is_personal: false }))}
+							/>
+							Общая
+						</label>
+					</div>
+
+          {taskDraft.is_personal && (         // теперь показывается ТОЛЬКО для «общей»
+						<select
+							value={taskDraft.assigned_to ?? ''}
+							onChange={e => setTaskDraft(prev => ({ ...prev, assigned_to: e.target.value }))}
+							className="w-full px-3 py-2 border border-gray-300 rounded-md"
+						>
+							<option value="">Выберите исполнителя</option>
+							{Object.values(users)
+								.filter(u => u.id !== user.id)
+								.map(u => (
+									<option key={u.id} value={u.id}>
+										{u.name}
+									</option>
+								))}
+						</select>
+					)}
 
           {/* Приоритет */}
           <select
