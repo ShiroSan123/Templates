@@ -30,27 +30,19 @@ export const TasksProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   };
 
-  const assignTask = async (taskId: string, userId: string) => {
-    try {
-      // В реальном приложении здесь был бы PATCH запрос к API
-      await new Promise(resolve => setTimeout(resolve, 300));
-      
-      setTasks(prevTasks => 
-        prevTasks.map(task => 
-          task.id === taskId 
-            ? { 
-                ...task, 
-                assigned_to: userId,
-                status: userId ? 'active' : 'incoming'
-              } 
-            : task
-        )
-      );
-    } catch (error) {
-      console.error('Failed to assign task:', error);
-      throw error;
-    }
-  };
+  // внутри TasksProvider
+	const assignTask = async (taskId: string, userId: string) => {
+		const { error } = await supabase
+			.from('tasks')
+			.update({
+				assigned_to: userId,      // назначаем текущего пользователя
+				status: 'active',         // переводим из incoming в active
+			})
+			.eq('id', taskId)           // по id задачи
+			.single();                  // чтобы сразу получить одну строку
+
+		if (error) throw error;
+	};
 
   const createTask = async (task: Omit<FullTask, 'id'>) => {
     try {
