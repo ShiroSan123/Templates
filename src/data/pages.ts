@@ -19,6 +19,7 @@ import OurProjectsMainPage from '../sections/OurProjectsMainPage';
 import ResetPassword from '../features/auth/ResetPassword';
 import UpdatePassword from '../features/auth/UpdatePassword';
 import LoryDetailedProject from '../sections/LoryDetailedProject';
+import CalendarPage from '@/sections/Calendar';
 
 export interface Page {
   name: string;
@@ -167,6 +168,13 @@ export const pages: Page[] = [
     components: [ProjectsDetailedPage],
     showInSidebar: false,
   },
+  {
+    name: 'Календарь',
+    path: '/Calendar',
+    components: [CalendarPage],
+    tags: ['teal-accent'],
+    showInSidebar: true,
+  }
 ];
 
 export const sidebarPages: Page[] = filterSidebarPages(pages);
