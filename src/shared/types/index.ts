@@ -99,6 +99,27 @@ export interface FullTask {
   is_personal: boolean;
 }
 
+export interface TasksDashboardProps {
+  tasks: FullTask[];
+}
+
+export interface WorkloadChartProps {
+  tasks: FullTask[];
+  users: Record<string, AppUser>;
+}
+
+export interface UserWorkload {
+  name: string;
+  active: number;
+  completed: number;
+}
+
+export interface ReportsModalProps {
+  onClose: () => void;
+  tasks: FullTask[];
+  users: Record<string, AppUser>;
+}
+
 export interface TasksContextType {
   tasks: FullTask[];
   fetchTasks: () => Promise<void>;

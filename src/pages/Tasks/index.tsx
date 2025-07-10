@@ -5,7 +5,7 @@ import ruLocale from 'dayjs/locale/ru';
 
 import { useTasks } from '../../shared/context/TasksContext';
 import { useAuth } from '../../shared/context/AuthContext';
-import { FullTask, TaskStatus } from '../../shared/types';
+import { FullTask, TaskStatus, AppUser } from '../../shared/types';
 import { supabase } from '../../shared/utils/supabaseClient';
 
 import { TaskColumn } from './components/TaskColumn';
@@ -16,6 +16,7 @@ import { TaskCard } from './components/TaskCard';
 
 import { formatRuDate } from './utils/date';
 import { isWithinTimeFilter, TimeFilter } from './utils/taskFilter';
+import { ReportsModal } from './components/ReportsModal';
 
 /* --------------------------------------------------------------------- */
 /*   Инициализация Day.js                                                */
@@ -41,6 +42,7 @@ interface FiltersAction {
   type: 'SET_SEARCH' | 'SET_PRIORITY' | 'SET_TIME' | 'RESET';
   payload?: string;
 }
+
 
 const INITIAL_FILTERS: FiltersState = { search: '', priority: 'all', time: 'all' };
 
@@ -71,6 +73,7 @@ const TasksPage: React.FC = () => {
   const [currentTab, setCurrentTab] = React.useState<TabKey>('all');
   const [isCreatorOpen, setCreatorOpen] = React.useState(false);
   const [selectedTask, setSelectedTask] = React.useState<FullTask | null>(null);
+  const [showReports, setShowReports] = React.useState(false); // Добавьте это состояние
 
   /* ------------------------------------------------------------------ */
   /*   Загрузка списка пользователей                                    */
@@ -176,16 +179,25 @@ const TasksPage: React.FC = () => {
           <h1 className="text-2xl font-bold text-gray-800">Task Manager</h1>
           <p className="text-sm text-gray-500">Вы вошли как {user.name}</p>
         </div>
-        {user.role === 'cto' && (
-          <button
-            onClick={() => setCreatorOpen(true)}
-            className="p-2 rounded-full hover:bg-gray-100"
-            title="Создать задачу"
-          >
-            +
-          </button>
-        )}
-      </header>
+    {user.role === 'cto' && (
+      <div className="flex items-center gap-2">
+        <button
+          onClick={() => setShowReports(true)}
+          className="p-2 rounded-full hover:bg-gray-100 transition-colors"
+          title="Отчеты"
+        >
+          <span className="text-lg">📊</span>
+        </button>
+        <button
+          onClick={() => setCreatorOpen(true)}
+          className="p-2 rounded-full hover:bg-gray-100 transition-colors"
+          title="Создать задачу"
+        >
+          <span className="text-lg">+</span>
+        </button>
+      </div>
+    )}
+  </header>
 
       {/* Main */}
       <main className="p-6 grid lg:grid-cols-3 gap-6">
@@ -239,7 +251,13 @@ const TasksPage: React.FC = () => {
           users={users}
         />
       )}
-
+      {showReports && (
+        <ReportsModal
+          onClose={() => setShowReports(false)}
+          tasks={tasks}
+          users={users as Record<string, AppUser>} // Явное приведение типа
+        />
+      )}
       {selectedTask && (
         <TaskModal
           task={selectedTask}
@@ -250,6 +268,7 @@ const TasksPage: React.FC = () => {
           onComplete={completeTask}
           onClose={closeTask}
         />
+      
       )}
     </div>
   );
