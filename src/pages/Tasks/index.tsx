@@ -64,7 +64,7 @@ const filtersReducer = (state: FiltersState, action: FiltersAction): FiltersStat
 /* --------------------------------------------------------------------- */
 
 const TasksPage: React.FC = () => {
-  const { tasks, fetchTasks, assignTask, updateTaskStatus } = useTasks();
+  const { tasks, fetchTasks, assignTask, updateTaskStatus, deleteTask } = useTasks();
   const { user } = useAuth();
 
   const [filters, dispatchFilters] = useReducer(filtersReducer, INITIAL_FILTERS);
@@ -157,6 +157,11 @@ const TasksPage: React.FC = () => {
     closeTask();
   };
 
+	const removeTask = async (id: string) => {
+		await deleteTask(id);
+		await fetchTasks();         // обновляем локальный стейт после удаления
+	};
+
   /* ------------------------------------------------------------------ */
   /*   Разметка                                                         */
   /* ------------------------------------------------------------------ */
@@ -184,10 +189,23 @@ const TasksPage: React.FC = () => {
 
       {/* Main */}
       <main className="p-6 grid lg:grid-cols-3 gap-6">
-        <section className="space-y-6">
-          <TaskColumn title="Мои текущие задачи" tasks={myTasks} userMap={users} onClick={openTask} />
-          <TaskColumn title="Назначенные мной" tasks={assignedByMe} userMap={users} onClick={openTask} />
-        </section>
+				<section className="space-y-6">
+					<TaskColumn
+						title="Мои текущие задачи"
+						tasks={myTasks}
+						userMap={users}
+						onClick={openTask}
+						onDelete={removeTask}          // ← добавлено
+					/>
+
+					<TaskColumn
+						title="Назначенные мной"
+						tasks={assignedByMe}
+						userMap={users}
+						onClick={openTask}
+						onDelete={removeTask}          // ← добавлено
+					/>
+				</section>
 
         <section className="lg:col-span-2 space-y-4">
           <TaskFilters
@@ -199,15 +217,16 @@ const TasksPage: React.FC = () => {
           <div className="bg-white border border-gray-200 rounded-lg p-4 space-y-3">
             {filteredTasks.length === 0 && <p className="text-center text-gray-500 py-8">Нет задач</p>}
             {filteredTasks.map(task => (
-              <TaskCard
-                key={task.id}
-                task={task}
-                authorName={users[task.author_id]?.name ?? task.author_id}
-                assigneeName={task.assigned_to ? users[task.assigned_to]?.name : undefined}
-                onClick={() => openTask(task)}
-                mode="list"
-              />
-            ))}
+							<TaskCard
+								key={task.id}
+								task={task}
+								authorName={users[task.author_id]?.name ?? task.author_id}
+								assigneeName={task.assigned_to ? users[task.assigned_to]?.name : undefined}
+								onClick={() => openTask(task)}
+								onDelete={() => removeTask(task.id)}    // ← было onDelete={() => onDelete(t.id)}
+								mode="list"
+							/>
+						))}
           </div>
         </section>
       </main>
