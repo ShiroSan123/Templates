@@ -20,6 +20,7 @@ import ResetPassword from '../features/auth/ResetPassword';
 import UpdatePassword from '../features/auth/UpdatePassword';
 import LoryDetailedProject from '../sections/LoryDetailedProject';
 import CalendarPage from '@/sections/Calendar';
+import Dashboard from '@/shared/components/layout/Dashboard';
 
 export interface Page {
   name: string;
@@ -172,6 +173,13 @@ export const pages: Page[] = [
     name: 'Календарь',
     path: '/Calendar',
     components: [CalendarPage],
+    tags: ['teal-accent'],
+    showInSidebar: true,
+  },
+  {
+    name: 'Приборная панель',
+    path: '/Dashboard',
+    components: [Dashboard],
     tags: ['teal-accent'],
     showInSidebar: true,
   }
