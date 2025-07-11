@@ -131,6 +131,36 @@ body {
   @apply bg-[var(--accent-hover)] text-white;
 }
 
+.drop-zone {
+  transition: 
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* Только при активном перетаскивании */
+.drop-zone.active-drop {
+  border: 2px dashed rgba(59, 130, 246, 0.5);
+  background-color: rgba(59, 130, 246, 0.05);
+}
+
+/* Убираем застывшее состояние */
+.drop-zone.hover {
+  border-color: transparent;
+  background-color: transparent;
+}
+/* Убираем задержки при перетаскивании */
+.draggable-item {
+  transition: 
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+
+/* Убираем лишние тени при перетаскивании */
+.draggable-item.dragging {
+  box-shadow: none !important;
+}
+
 /* Анимация для выпадающего списка */
 @keyframes slide-down {
   from { opacity: 0; max-height: 0; }

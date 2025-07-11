@@ -83,7 +83,7 @@ export interface Task {
   projectId?: string; // UUID, если используется связь с project
 }
 
-export type TaskStatus = 'active' | 'completed' | 'rejected' | 'incoming' | 'completedLate';
+export type TaskStatus = 'active' | 'completed' | 'rejected' | 'incoming' | 'completedLate' | 'assigned';
 
 export interface FullTask {
   id: string;
@@ -118,6 +118,34 @@ export interface ReportsModalProps {
   onClose: () => void;
   tasks: FullTask[];
   users: Record<string, AppUser>;
+}
+
+export interface TaskCardProps {
+  task: FullTask;
+  authorName: string;
+  assigneeName?: string;
+  onClick: () => void;
+  onDelete: () => void;
+  mode: 'list' | 'column';
+  onDragStart: () => void;
+  onDragEnd: () => void;
+  draggable?: boolean;
+}
+
+export interface TaskColumnProps {
+  title: string;
+  tasks: FullTask[];
+  userMap: Record<string, { id: string; name: string }>;
+  onClick: (task: FullTask) => void;
+  onDelete: (id: string) => Promise<void>;
+  onDragStart: (taskId: string, status: TaskStatus) => void;
+  onDragEnd: () => void;
+  onDrop: () => void;
+  onDragOver: (e: React.DragEvent<HTMLDivElement>) => void;
+  onDragLeave: () => void;
+  status: TaskStatus | 'assigned';
+  isDraggingOver: boolean;
+  emptyMessage?: string;
 }
 
 export interface TasksContextType {
