@@ -1,6 +1,6 @@
 import React from 'react';
 
-export type Priority = 'low' | 'medium' | 'high';
+export type Priority = 'low' | 'medium' | 'high' | 'heroic' | 'celestial';
 
 const map = {
   low: { text: 'Низкий', cls: 'bg-blue-100 text-blue-800' },
