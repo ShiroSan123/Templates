@@ -116,6 +116,8 @@ export const TaskCreatorModal: React.FC<Props> = ({ onClose, onCreated, user, us
             <option value="low">Низкий</option>
             <option value="medium">Средний</option>
             <option value="high">Высокий</option>
+						<option value="heroic">Героический</option>
+						<option value="celestial">Небесный</option>
           </select>
 
           {/* Срок */}

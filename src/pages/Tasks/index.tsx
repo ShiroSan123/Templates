@@ -1,7 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useReducer } from 'react';
+import React, { useCallback, useEffect, useMemo, useReducer, useState, useRef } from 'react';
+import { FixedSizeList as List } from 'react-window';
+import AutoSizer from 'react-virtualized-auto-sizer';
 import dayjs from 'dayjs';
 import localizedFormat from 'dayjs/plugin/localizedFormat';
 import ruLocale from 'dayjs/locale/ru';
+import clsx from 'clsx';
 
 import { useTasks } from '../../shared/context/TasksContext';
 import { useAuth } from '../../shared/context/AuthContext';
@@ -16,20 +19,16 @@ import { TaskCard } from './components/TaskCard';
 
 import { formatRuDate } from './utils/date';
 import { isWithinTimeFilter, TimeFilter } from './utils/taskFilter';
-
-/* --------------------------------------------------------------------- */
-/*   Инициализация Day.js                                                */
-/* --------------------------------------------------------------------- */
+import { ReportsModal } from './components/ReportsModal';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import { AssignModalProps, AppUser } from '../../shared/types';
 
 dayjs.extend(localizedFormat);
 dayjs.locale(ruLocale);
 
-/* --------------------------------------------------------------------- */
-/*   Типы фильтрации                                                     */
-/* --------------------------------------------------------------------- */
-
-export type Priority = 'low' | 'medium' | 'high';
-export type TabKey = 'all' | 'completed' | 'rejected';
+type Priority = 'low' | 'medium' | 'high';
+type TabKey = 'all' | 'completed' | 'rejected';
 
 interface FiltersState {
   search: string;
@@ -59,47 +58,98 @@ const filtersReducer = (state: FiltersState, action: FiltersAction): FiltersStat
   }
 };
 
-/* --------------------------------------------------------------------- */
-/*   Компонент страницы                                                  */
-/* --------------------------------------------------------------------- */
+const AssignModal: React.FC<AssignModalProps> = ({ isOpen, users, onAssign, onClose }) => {
+  const [selectedUser, setSelectedUser] = useState('');
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 backdrop-blur-sm bg-opacity-50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-lg p-6 w-full max-w-md shadow-xl">
+        <h3 className="text-lg font-medium mb-4">Назначить задачу</h3>
+        <select
+          className="w-full p-2 border rounded mb-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          value={selectedUser}
+          onChange={(e) => setSelectedUser(e.target.value)}
+        >
+          <option value="">Выберите пользователя</option>
+          {users.map(user => (
+            <option key={user.id} value={user.id}>{user.name}</option>
+          ))}
+        </select>
+        <div className="flex justify-end space-x-3">
+          <button
+            className="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 transition-colors"
+            onClick={onClose}
+          >
+            Отмена
+          </button>
+          <button
+            className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors disabled:opacity-50"
+            disabled={!selectedUser}
+            onClick={() => {
+              onAssign(selectedUser);
+              onClose();
+            }}
+          >
+            Назначить
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 const TasksPage: React.FC = () => {
-  const { tasks, fetchTasks, assignTask, updateTaskStatus, deleteTask } = useTasks();
+  const { tasks, fetchTasks, updateTaskStatus, deleteTask } = useTasks();
   const { user } = useAuth();
 
   const [filters, dispatchFilters] = useReducer(filtersReducer, INITIAL_FILTERS);
-  const [currentTab, setCurrentTab] = React.useState<TabKey>('all');
-  const [isCreatorOpen, setCreatorOpen] = React.useState(false);
-  const [selectedTask, setSelectedTask] = React.useState<FullTask | null>(null);
+  const [currentTab, setCurrentTab] = useState<TabKey>('all');
+  const [isCreatorOpen, setCreatorOpen] = useState(false);
+  const [selectedTask, setSelectedTask] = useState<FullTask | null>(null);
+  const [showReports, setShowReports] = useState(false);
+  const [dragOverStatus, setDragOverStatus] = useState<TaskStatus | null>(null);
+  const [assignModalOpen, setAssignModalOpen] = useState(false);
+  const [taskToAssign, setTaskToAssign] = useState<string | null>(null);
+  const [users, setUsers] = useState<Record<string, { id: string; name: string }>>({});
+  const [pagination, setPagination] = useState({
+    page: 1,
+    pageSize: 50,
+    total: 0,
+  });
+  const [tempTask, setTempTask] = useState<FullTask | null>(null);
+  const [isCreatingTask, setIsCreatingTask] = useState(false);
+  const [deletingTaskId, setDeletingTaskId] = useState<string | null>(null);
+  
+  const listRef = useRef<List>(null);
+  const dropTargetRef = useRef<HTMLDivElement | null>(null);
 
-  /* ------------------------------------------------------------------ */
-  /*   Загрузка списка пользователей                                    */
-  /* ------------------------------------------------------------------ */
-
-  const [users, setUsers] = React.useState<Record<string, { id: string; name: string }>>({});
+  const LIST_ITEM_HEIGHT = 132;
+  const LIST_OVERSCAN_COUNT = 5;
 
   useEffect(() => {
-    const load = async () => {
+    const loadUsers = async () => {
       const { data, error } = await supabase.from('profiles').select('id, name');
       if (error) {
         console.error(error);
         return;
       }
-      const map: Record<string, { id: string; name: string }> = {};
-      data.forEach(u => {
-        map[u.id] = u;
+      const usersMap: Record<string, { id: string; name: string }> = {};
+      data?.forEach(u => {
+        usersMap[u.id] = u;
       });
-      setUsers(map);
+      setUsers(usersMap);
     };
-    load();
+    loadUsers();
   }, []);
 
-  /* ------------------------------------------------------------------ */
-  /*   Мемоизированные представления                                   */
-  /* ------------------------------------------------------------------ */
+  const combinedTasks = useMemo(() => {
+    return tempTask ? [...tasks, tempTask] : tasks;
+  }, [tasks, tempTask]);
 
   const filteredTasks = useMemo(() => {
-    return tasks
+    const filtered = combinedTasks
       .filter(t => {
         if (currentTab === 'all') return t.status === 'incoming';
         if (currentTab === 'completed') return ['completed', 'completedLate'].includes(t.status);
@@ -111,132 +161,534 @@ const TasksPage: React.FC = () => {
         const q = filters.search.toLowerCase();
         return t.title.toLowerCase().includes(q) || t.description.toLowerCase().includes(q);
       });
-  }, [tasks, filters, currentTab]);
+
+    setPagination(prev => ({
+      ...prev,
+      total: filtered.length,
+      page: 1,
+    }));
+
+    return filtered;
+  }, [combinedTasks, filters, currentTab]);
 
   const myTasks = useMemo(
-    () => tasks.filter(t => t.assigned_to === user?.id && t.status === 'active'),
-    [tasks, user?.id],
+    () => combinedTasks.filter(t => t.assigned_to === user?.id && t.status === 'active'),
+    [combinedTasks, user?.id],
   );
 
   const assignedByMe = useMemo(
-    () => tasks.filter(t => t.author_id === user?.id && t.assigned_to && t.assigned_to !== user?.id),
-    [tasks, user?.id],
+    () => combinedTasks.filter(t => t.author_id === user?.id && t.assigned_to && t.assigned_to !== user?.id),
+    [combinedTasks, user?.id],
   );
 
-  /* ------------------------------------------------------------------ */
-  /*   Обработчики                                                      */
-  /* ------------------------------------------------------------------ */
+  const paginatedTasks = useMemo(() => {
+    const start = (pagination.page - 1) * pagination.pageSize;
+    const end = start + pagination.pageSize;
+    return filteredTasks.slice(start, end);
+  }, [filteredTasks, pagination.page, pagination.pageSize]);
+
+  const handleOpenCreator = () => {
+    const newTempTask: FullTask = {
+      id: `temp-${Date.now()}`,
+      title: 'Новая задача...',
+      description: '',
+      due_date: '',
+      date_received: formatRuDate(new Date()),
+      author_id: user?.id || '',
+      status: 'incoming',
+      priority: 'medium',
+      is_personal: false,
+      assigned_to: null,
+      __isOptimistic: true
+    };
+    setTempTask(newTempTask);
+    setCreatorOpen(true);
+  };
+
+  const handleTaskCreated = async () => {
+    setIsCreatingTask(false);
+    setTempTask(null);
+    await fetchTasks();
+  };
+
+  const handleDragStart = useCallback((e: React.DragEvent<HTMLDivElement>, taskId: string, fromStatus: TaskStatus) => {
+    e.dataTransfer.setData('taskId', taskId);
+    e.dataTransfer.setData('fromStatus', fromStatus);
+    e.dataTransfer.effectAllowed = 'move';
+    dropTargetRef.current = e.currentTarget;
+  }, []);
+
+  const handleDragEnd = useCallback((e: React.DragEvent<HTMLDivElement>) => {
+    if (dropTargetRef.current) {
+      dropTargetRef.current.classList.remove('border-blue-500', 'bg-blue-50');
+      dropTargetRef.current = null;
+    }
+    setDragOverStatus(null);
+  }, []);
+
+  const handleDrop = useCallback(async (e: React.DragEvent<HTMLDivElement>, targetStatus: TaskStatus | 'assigned') => {
+    e.preventDefault();
+    
+    if (dropTargetRef.current) {
+      dropTargetRef.current.classList.remove('border-blue-500', 'bg-blue-50');
+      dropTargetRef.current = null;
+    }
+
+    const taskId = e.dataTransfer.getData('taskId');
+    const fromStatus = e.dataTransfer.getData('fromStatus') as TaskStatus;
+
+    if (!taskId || !user) return;
+
+    if (user.role !== 'cto' && fromStatus === 'active' && targetStatus !== 'completed') {
+      toast.error('Задачу необходимо завершить', {
+        position: "top-center",
+        autoClose: 3000,
+      });
+      setDragOverStatus(null);
+      return;
+    }
+
+    try {
+      if (targetStatus === 'active') {
+        await updateTaskStatus(
+          taskId, 
+          'active',
+          {
+            assignedTo: user.id,
+            isPersonal: true
+          }
+        );
+      } else if (targetStatus === 'assigned' && user.role === 'cto') {
+        setTaskToAssign(taskId);
+        setAssignModalOpen(true);
+        return;
+      } else {
+        await updateTaskStatus(
+          taskId, 
+          targetStatus as TaskStatus,
+          {
+            assignedTo: null,
+            isPersonal: targetStatus !== 'incoming'
+          }
+        );
+      }
+      
+      await fetchTasks();
+      if (listRef.current) {
+        listRef.current.forceUpdate();
+      }
+    } catch (error) {
+      console.error('Failed to update task status:', error);
+      toast.error('Ошибка при обновлении статуса задачи', {
+        position: "top-center",
+        autoClose: 3000,
+      });
+    } finally {
+      setDragOverStatus(null);
+    }
+  }, [user, fetchTasks, updateTaskStatus]);
+
+  const handleDragOver = useCallback((e: React.DragEvent<HTMLDivElement>, status: TaskStatus | 'assigned') => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    
+    if (dropTargetRef.current && dropTargetRef.current !== e.currentTarget) {
+      dropTargetRef.current.classList.remove('border-blue-500', 'bg-blue-50');
+    }
+    
+    dropTargetRef.current = e.currentTarget;
+    e.currentTarget.classList.add('border-blue-500', 'bg-blue-50');
+    setDragOverStatus(status);
+  }, []);
+
+  const handleDragLeave = useCallback((e: React.DragEvent<HTMLDivElement>) => {
+    if (dropTargetRef.current) {
+      dropTargetRef.current.classList.remove('border-blue-500', 'bg-blue-50');
+      dropTargetRef.current = null;
+    }
+    setDragOverStatus(null);
+  }, []);
+
+  const handleAssign = useCallback(async (userId: string) => {
+    if (!taskToAssign) return;
+    
+    try {
+      await updateTaskStatus(
+        taskToAssign, 
+        'active',
+        {
+          assignedTo: userId,
+          isPersonal: true
+        }
+      );
+      await fetchTasks();
+    } catch (error) {
+      console.error('Failed to assign task:', error);
+      toast.error('Ошибка при назначении задачи', {
+        position: "top-center",
+        autoClose: 3000,
+      });
+    } finally {
+      setTaskToAssign(null);
+    }
+  }, [taskToAssign, fetchTasks, updateTaskStatus]);
 
   const openTask = useCallback((task: FullTask) => setSelectedTask(task), []);
   const closeTask = () => setSelectedTask(null);
 
   const acceptTask = async () => {
     if (!selectedTask || !user) return;
-    await assignTask(selectedTask.id, user.id);
-    await fetchTasks();
-    closeTask();
+    try {
+      await updateTaskStatus(
+        selectedTask.id, 
+        'active',
+        {
+          assignedTo: user.id,
+          isPersonal: true
+        }
+      );
+      await fetchTasks();
+    } catch (error) {
+      console.error('Failed to accept task:', error);
+      toast.error('Ошибка при принятии задачи', {
+        position: "top-center",
+        autoClose: 3000,
+      });
+    } finally {
+      closeTask();
+    }
   };
 
   const rejectTask = async () => {
     if (!selectedTask) return;
-    await updateTaskStatus(selectedTask.id, 'rejected');
-    await fetchTasks();
-    closeTask();
+    try {
+      await updateTaskStatus(selectedTask.id, 'rejected');
+      await fetchTasks();
+    } catch (error) {
+      console.error('Failed to reject task:', error);
+      toast.error('Ошибка при отклонении задачи', {
+        position: "top-center",
+        autoClose: 3000,
+      });
+    } finally {
+      closeTask();
+    }
   };
 
   const completeTask = async () => {
     if (!selectedTask) return;
 
-    const now = new Date();
-    const formatted = formatRuDate(now);
-    const isLate = selectedTask.due_date ? new Date(selectedTask.due_date) < now : false;
-    const newStatus: TaskStatus = isLate ? 'completedLate' : 'completed';
+    try {
+      const now = new Date();
+      const formatted = formatRuDate(now);
+      const isLate = selectedTask.due_date ? new Date(selectedTask.due_date) < now : false;
+      const newStatus: TaskStatus = isLate ? 'completedLate' : 'completed';
 
-    await updateTaskStatus(selectedTask.id, newStatus, formatted);
-    await fetchTasks();
-    closeTask();
+      await updateTaskStatus(
+        selectedTask.id, 
+        newStatus,
+        {
+          dateCompleted: formatted
+        }
+      );
+      await fetchTasks();
+    } catch (error) {
+      console.error('Failed to complete task:', error);
+      toast.error('Ошибка при завершении задачи', {
+        position: "top-center",
+        autoClose: 3000,
+      });
+    } finally {
+      closeTask();
+    }
   };
 
-	const removeTask = async (id: string) => {
-		await deleteTask(id);
-		await fetchTasks();         // обновляем локальный стейт после удаления
-	};
+  const removeTask = async (id: string) => {
+    setDeletingTaskId(id);
+    try {
+      if (id.startsWith('temp-')) {
+        setTempTask(null);
+      } else {
+        await deleteTask(id);
+        await fetchTasks();
+      }
+    } catch (error) {
+      console.error('Failed to delete task:', error);
+      toast.error('Ошибка при удалении задачи', {
+        position: "top-center",
+        autoClose: 3000,
+      });
+    } finally {
+      setDeletingTaskId(null);
+    }
+  };
 
-  /* ------------------------------------------------------------------ */
-  /*   Разметка                                                         */
-  /* ------------------------------------------------------------------ */
+  const TaskRow = React.memo(({ index, style, data }: { index: number; style: React.CSSProperties; data: FullTask[] }) => {
+    const task = data[index];
+    
+    if (deletingTaskId === task.id) return null;
+    
+    return (
+      <div 
+        style={style}
+        className="px-2 cursor-grab active:cursor-grabbing transition-all duration-200"
+        draggable={!task.__isOptimistic}
+        onDragStart={!task.__isOptimistic ? (e) => handleDragStart(e, task.id, task.status) : undefined}
+        onDragEnd={handleDragEnd}
+      >
+        <TaskCard
+          task={task}
+          authorName={users[task.author_id]?.name ?? task.author_id}
+          assigneeName={task.assigned_to ? users[task.assigned_to]?.name : undefined}
+          onClick={() => !task.__isOptimistic && openTask(task)}
+          onDelete={async () => {
+            try {
+              await removeTask(task.id);
+            } catch (error) {
+              console.error('Failed to delete task:', error);
+            }
+          }}
+          mode="list"
+          isDeleting={deletingTaskId === task.id}
+          isOptimistic={task.__isOptimistic}
+        />
+      </div>
+    );
+  });
 
-  if (!user) return <div className="p-6">Загрузка...</div>;
+  const PaginationControls = () => {
+    const totalPages = Math.ceil(pagination.total / pagination.pageSize);
+    const startItem = (pagination.page - 1) * pagination.pageSize + 1;
+    const endItem = Math.min(pagination.page * pagination.pageSize, pagination.total);
+    
+    return (
+      <div className="bg-white border-t py-3 px-4 shadow-sm">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="text-sm text-gray-600 whitespace-nowrap">
+            Показано <span className="font-medium">{startItem}-{endItem}</span> из <span className="font-medium">{pagination.total}</span>
+          </div>
+          
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setPagination(prev => ({ ...prev, page: Math.max(1, prev.page - 1) }))}
+              disabled={pagination.page === 1}
+              className="px-3 py-1 border rounded-md disabled:opacity-50 hover:bg-gray-100 transition-colors flex items-center text-sm"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
+              Назад
+            </button>
+            
+            <div className="flex items-center gap-1 bg-gray-50 px-3 py-1 rounded-md text-sm">
+              <span className="font-medium text-blue-600">{pagination.page}</span>
+              <span className="text-gray-500">/</span>
+              <span>{totalPages}</span>
+            </div>
+            
+            <button
+              onClick={() => setPagination(prev => ({ ...prev, page: prev.page + 1 }))}
+              disabled={pagination.page >= totalPages}
+              className="px-3 py-1 border rounded-md disabled:opacity-50 hover:bg-gray-100 transition-colors flex items-center text-sm"
+            >
+              Вперед
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="text-sm whitespace-nowrap">На странице:</span>
+            <select
+              value={pagination.pageSize}
+              onChange={(e) => setPagination(prev => ({
+                ...prev,
+                pageSize: Number(e.target.value),
+                page: 1,
+              }))}
+              className="border rounded-md px-2 py-1 text-sm focus:ring-blue-500 focus:border-blue-500"
+            >
+              {[10, 20, 50, 100].map(size => (
+                <option key={size} value={size}>{size}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  if (!user) {
+    return (
+      <div className="p-6">
+        <div className="animate-pulse space-y-4">
+          <div className="h-8 bg-gray-200 rounded w-1/3"></div>
+          <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center">
+    <div className="min-h-screen bg-gray-50">
+      <header className="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center sticky top-0 z-10 shadow-sm">
         <div>
           <h1 className="text-2xl font-bold text-gray-800">Task Manager</h1>
           <p className="text-sm text-gray-500">Вы вошли как {user.name}</p>
         </div>
         {user.role === 'cto' && (
-          <button
-            onClick={() => setCreatorOpen(true)}
-            className="p-2 rounded-full hover:bg-gray-100"
-            title="Создать задачу"
-          >
-            +
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setShowReports(true)}
+              className="p-2 rounded-lg hover:bg-gray-100 transition-colors flex items-center gap-1 text-gray-700"
+              title="Отчеты"
+            >
+              <span className="text-lg">📊</span>
+              <span className="text-sm hidden sm:inline">Отчеты</span>
+            </button>
+            <button
+              onClick={handleOpenCreator}
+              className="p-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition-colors flex items-center gap-1"
+              title="Создать задачу"
+              disabled={isCreatingTask}
+            >
+              {isCreatingTask ? (
+                <>
+                  <span className="text-lg animate-spin">⏳</span>
+                  <span className="text-sm hidden sm:inline">Создание...</span>
+                </>
+              ) : (
+                <>
+                  <span className="text-lg">+</span>
+                  <span className="text-sm hidden sm:inline">Новая задача</span>
+                </>
+              )}
+            </button>
+          </div>
         )}
       </header>
 
-      {/* Main */}
       <main className="p-6 grid lg:grid-cols-3 gap-6">
-				<section className="space-y-6">
-					<TaskColumn
-						title="Мои текущие задачи"
-						tasks={myTasks}
-						userMap={users}
-						onClick={openTask}
-						onDelete={removeTask}          // ← добавлено
-					/>
+        <section className="space-y-6">
+          {myTasks.length === 0 ? (
+            <div className="space-y-4">
+              <h2 className="text-lg font-semibold text-gray-700">Мои текущие задачи</h2>
+              <div className="text-gray-500 text-center py-8">Нет текущих задач</div>
+            </div>
+          ) : (
+            <TaskColumn
+              title="Мои текущие задачи"
+              tasks={myTasks}
+              userMap={users}
+              onClick={openTask}
+              onDelete={removeTask}
+              onDragStart={handleDragStart}
+              onDragEnd={handleDragEnd}
+              onDrop={(e) => handleDrop(e, 'active')}
+              onDragOver={(e) => handleDragOver(e, 'active')}
+              onDragLeave={handleDragLeave}
+              status="active"
+              isDraggingOver={dragOverStatus === 'active'}
+            />
+          )}
 
-					<TaskColumn
-						title="Назначенные мной"
-						tasks={assignedByMe}
-						userMap={users}
-						onClick={openTask}
-						onDelete={removeTask}          // ← добавлено
-					/>
-				</section>
+          {user.role === 'cto' && (
+            <TaskColumn
+              title="Назначенные мной"
+              tasks={assignedByMe}
+              userMap={users}
+              onClick={openTask}
+              onDelete={removeTask}
+              onDragStart={handleDragStart}
+              onDragEnd={handleDragEnd}
+              onDrop={(e) => handleDrop(e, 'assigned')}
+              onDragOver={(e) => handleDragOver(e, 'assigned')}
+              onDragLeave={handleDragLeave}
+              status="assigned"
+              isDraggingOver={dragOverStatus === 'assigned'}
+              emptyMessage="Нет задач"
+            />
+          )}
+        </section>
 
-        <section className="lg:col-span-2 space-y-4">
+        <section className="lg:col-span-2 flex flex-col gap-4">
           <TaskFilters
             filters={filters}
             dispatch={dispatchFilters}
             currentTab={currentTab}
             setCurrentTab={setCurrentTab}
           />
-          <div className="bg-white border border-gray-200 rounded-lg p-4 space-y-3">
-            {filteredTasks.length === 0 && <p className="text-center text-gray-500 py-8">Нет задач</p>}
-            {filteredTasks.map(task => (
-							<TaskCard
-								key={task.id}
-								task={task}
-								authorName={users[task.author_id]?.name ?? task.author_id}
-								assigneeName={task.assigned_to ? users[task.assigned_to]?.name : undefined}
-								onClick={() => openTask(task)}
-								onDelete={() => removeTask(task.id)}    // ← было onDelete={() => onDelete(t.id)}
-								mode="list"
-							/>
-						))}
+          
+          <div 
+            className={`flex flex-col flex-grow bg-white border-2 rounded-2xl transition-all duration-200 ${
+              dragOverStatus === 'incoming' ? 'border-blue-500 bg-blue-50' : 'border-gray-200'
+            }`}
+            style={{
+              minHeight: '600px',
+              maxHeight: '800px',
+            }}
+            onDrop={(e) => handleDrop(e, 'incoming')}
+            onDragOver={(e) => {
+              e.preventDefault();
+              handleDragOver(e, 'incoming');
+            }}
+            onDragLeave={handleDragLeave}
+          >
+            <div className="pt-4 h-full">
+              {filteredTasks.length === 0 ? (
+                <div className={`flex items-center h-full ${
+                  dragOverStatus === 'incoming' ? 'bg-blue-100 text-blue-600' : 'text-gray-500'
+                }`}>
+                  {dragOverStatus === 'incoming' ? 'Отпустите чтобы переместить сюда' : 'Нет задач'}
+                </div>
+              ) : (
+                <AutoSizer>
+                  {({ height, width }) => (
+                    <List
+                      ref={listRef}
+                      height={height}
+                      width={width}
+                      itemCount={paginatedTasks.length}
+                      itemSize={LIST_ITEM_HEIGHT}
+                      itemData={paginatedTasks}
+                      overscanCount={LIST_OVERSCAN_COUNT}
+                    >
+                      {TaskRow}
+                    </List>
+                  )}
+                </AutoSizer>
+              )}
+            </div>
+            <PaginationControls />
           </div>
         </section>
       </main>
 
+      <AssignModal
+        isOpen={assignModalOpen}
+        users={Object.values(users).filter(u => u.id !== user?.id)}
+        onAssign={handleAssign}
+        onClose={() => setAssignModalOpen(false)}
+      />
+
       {isCreatorOpen && (
         <TaskCreatorModal
-          onClose={() => setCreatorOpen(false)}
-          onCreated={fetchTasks}
+          onClose={() => {
+            setCreatorOpen(false);
+            setTempTask(null);
+          }}
+          onCreated={handleTaskCreated}
           user={user}
           users={users}
+        />
+      )}
+
+      {showReports && (
+        <ReportsModal
+          onClose={() => setShowReports(false)}
+          tasks={tasks}
+          users={users as Record<string, AppUser>}
         />
       )}
 
@@ -251,6 +703,18 @@ const TasksPage: React.FC = () => {
           onClose={closeTask}
         />
       )}
+      
+      <ToastContainer
+        position="top-center"
+        autoClose={3000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+      />
     </div>
   );
 };

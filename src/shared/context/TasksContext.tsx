@@ -6,9 +6,16 @@ interface TasksContextType {
   tasks: FullTask[];
   fetchTasks: () => Promise<void>;
   createTask: (task: Omit<FullTask, 'id'>) => Promise<void>;
-  updateTaskStatus: (taskId: string, status: TaskStatus, assignedTo?: string) => Promise<void>;
+  updateTaskStatus: (
+    taskId: string,
+    status: TaskStatus,
+    options?: {
+      assignedTo?: string | null;
+      dateCompleted?: string;
+      isPersonal?: boolean;
+    }
+  ) => Promise<void>;
   deleteTask: (taskId: string) => Promise<void>;
-  assignTask: (taskId: string, userId: string) => Promise<void>;
 }
 
 const TasksContext = createContext<TasksContextType | undefined>(undefined);
@@ -30,62 +37,47 @@ export const TasksProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   };
 
-  // внутри TasksProvider
-	const assignTask = async (taskId: string, userId: string) => {
-		const { error } = await supabase
-			.from('tasks')
-			.update({
-				assigned_to: userId,      // назначаем текущего пользователя
-				status: 'active',         // переводим из incoming в active
-			})
-			.eq('id', taskId)           // по id задачи
-			.single();                  // чтобы сразу получить одну строку
-
-		if (error) throw error;
-	};
-
   const createTask = async (task: Omit<FullTask, 'id'>) => {
-		// safety-belt: гарантируем, что для общих задач assigned_to === null
-		if (task.status === 'incoming' && task.assigned_to) {
-			console.warn('Creating INCOMING task, but assigned_to is not null – resetting');
-			task = { ...task, assigned_to: null };
-		}
+    if (task.status === 'incoming' && task.assigned_to) {
+      task = { ...task, assigned_to: null };
+    }
 
-		const { data, error } = await supabase
-			.from('tasks')
-			.insert([task])
-			.select();
+    const { data, error } = await supabase
+      .from('tasks')
+      .insert([task])
+      .select();
 
-		if (error) throw error;
-		if (data) setTasks(prev => [data[0], ...prev]);
-	};
+    if (error) throw error;
+    if (data) setTasks(prev => [data[0], ...prev]);
+  };
 
   const updateTaskStatus = async (
-		taskId: string,
-		status: TaskStatus,
-		assignedTo?: string,
-		date_completed?: string
-	): Promise<void> => {
-		const updates: Partial<FullTask> = {
-			status,
-			assigned_to: assignedTo || undefined,
-		};
+    taskId: string,
+    status: TaskStatus,
+    options?: {
+      assignedTo?: string | null;
+      dateCompleted?: string;
+      isPersonal?: boolean;
+    }
+  ): Promise<void> => {
+    const updates: Partial<FullTask> = {
+      status,
+      ...(options?.assignedTo !== undefined && { assigned_to: options.assignedTo }),
+      ...(options?.dateCompleted && { date_completed: options.dateCompleted }),
+      ...(options?.isPersonal !== undefined && { is_personal: options.isPersonal }),
+    };
 
-		if (date_completed) {
-			updates.date_completed = date_completed;
-		}
+    const { data, error } = await supabase
+      .from('tasks')
+      .update(updates)
+      .eq('id', taskId)
+      .select();
 
-		const { data, error } = await supabase
-			.from('tasks')
-			.update(updates)
-			.eq('id', taskId)
-			.select();
-
-		if (error) throw error;
-		if (data) {
-			setTasks(prev => prev.map(t => (t.id === taskId ? data[0] : t)));
-		}
-	};
+    if (error) throw error;
+    if (data) {
+      setTasks(prev => prev.map(t => (t.id === taskId ? data[0] : t)));
+    }
+  };
 
   const deleteTask = async (taskId: string) => {
     try {
@@ -104,7 +96,6 @@ export const TasksProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   useEffect(() => {
     fetchTasks();
 
-    // Подписка на изменения в реальном времени
     const subscription = supabase
       .channel('tasks_changes')
       .on(
@@ -120,7 +111,7 @@ export const TasksProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, []);
 
   return (
-    <TasksContext.Provider value={{ tasks, fetchTasks, createTask, updateTaskStatus, deleteTask, assignTask }}>
+    <TasksContext.Provider value={{ tasks, fetchTasks, createTask, updateTaskStatus, deleteTask }}>
       {children}
     </TasksContext.Provider>
   );

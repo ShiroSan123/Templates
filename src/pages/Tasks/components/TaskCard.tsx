@@ -1,25 +1,10 @@
-//-------------------------------------------------------------------------
-// TaskColumn & TaskCard (v2) – условная кнопка удаления для CTO
-//-------------------------------------------------------------------------
-import React from 'react';
-import { FullTask } from '../../../shared/types';
+import React, { useState } from 'react';
 import { PriorityBadge } from './PriorityBadge';
 import { CountdownTimer } from './CountdownTimer';
 import { getCompletionTime } from '../utils/date';
 import { Trash2 } from 'lucide-react';
 import { useAuth } from '@/shared/context/AuthContext';
-
-/** --------------------------------------------------------------------
- * TaskCard
- * --------------------------------------------------------------------- */
-interface TaskCardProps {
-  task: FullTask;
-  authorName: string;
-  assigneeName?: string;
-  onClick: () => void;
-  onDelete: () => void;
-  mode: 'list' | 'column';
-}
+import { TaskCardProps } from '../../../shared/types';
 
 export const TaskCard: React.FC<TaskCardProps> = ({
   task,
@@ -27,52 +12,95 @@ export const TaskCard: React.FC<TaskCardProps> = ({
   assigneeName,
   onClick,
   onDelete,
-  mode,
+  mode = 'list',
+  onDragStart = () => {},
+  onDragEnd = () => {},
+  draggable = true,
+  className = '',
 }) => {
-  const { user } = useAuth(); // ← получаем текущего пользователя
+  const { user } = useAuth();
+  const [isDragging, setIsDragging] = useState(false);
 
-  const statusCls =
-    task.status === 'completedLate'
-      ? 'border-orange-300 bg-orange-50'
-      : task.status === 'completed'
-      ? 'border-green-300 bg-green-50'
-      : task.status === 'rejected'
-      ? 'border-red-300 bg-red-50'
-      : 'border-gray-200 hover:border-blue-300';
+  const statusClasses = {
+    completedLate: 'border-orange-300 bg-orange-50',
+    completed: 'border-green-300 bg-green-50',
+    rejected: 'border-red-300 bg-red-50',
+    incoming: 'border-purple-300 bg-purple-50',
+    active: 'border-blue-300 bg-blue-50',
+    assigned: 'border-blue-300 bg-blue-50',
+  };
 
-  const baseCls = mode === 'column' ? 'p-3 border rounded-lg' : 'p-4 border rounded-lg';
+  const modeStyles = {
+    column: {
+      base: 'p-3',
+      shadow: 'hover:shadow'
+    },
+    grid: {
+      base: 'p-4 w-64',
+      shadow: 'hover:shadow-md'
+    },
+    list: {
+      base: 'p-4 w-full',
+      shadow: 'hover:shadow-md'
+    }
+  };
+
+  const currentStatusClass = statusClasses[task.status] || 'border-gray-200 hover:border-blue-300';
+  const currentModeStyle = modeStyles[mode] || modeStyles.list;
 
   return (
-    <div onClick={onClick} className={`${baseCls} ${statusCls} hover:shadow-sm cursor-pointer`}>
-      {/* ---------------------------------------------------------------- */}
-      {/* Заголовок + важность + (опционально) кнопка удаления            */}
-      {/* ---------------------------------------------------------------- */}
+    <div
+      onClick={onClick}
+      className={`
+        ${currentModeStyle.base}
+        ${currentModeStyle.shadow}
+        border rounded-lg transition-all duration-200
+        ${isDragging ? 'opacity-60 scale-95 shadow-lg' : 'opacity-100'}
+        ${currentStatusClass}
+        cursor-pointer
+        ${className}
+      `}
+      draggable={draggable}
+      onDragStart={(e) => {
+        if (draggable) {
+          setIsDragging(true);
+          e.dataTransfer.effectAllowed = 'move';
+          onDragStart();
+        }
+      }}
+      onDragEnd={() => {
+        setIsDragging(false);
+        onDragEnd();
+      }}
+      onDragOver={(e) => e.preventDefault()}
+    >
       <div className="flex justify-between items-start gap-2">
-        <h3 className="flex-1 font-medium text-gray-800 line-clamp-1 break-all">{task.title}</h3>
-        <PriorityBadge priority={task.priority || 'medium'} />
-        {/* Delete – только для пользователей с ролью cto */}
-        {user?.role === 'cto' && (
-          <button
-            title="Удалить задачу"
-            onClick={e => {
-              e.stopPropagation();
-              onDelete();
-            }}
-            className="p-1 rounded hover:bg-red-100 text-red-600 shrink-0"
-          >
-            <Trash2 size={16} />
-          </button>
-        )}
+        <h3 className="flex-1 font-medium text-gray-800 line-clamp-1 break-all">
+          {task.title}
+        </h3>
+        
+        <div className="flex items-center gap-2">
+          <PriorityBadge priority={task.priority || 'medium'} />
+          
+          {user?.role === 'cto' && (
+            <button
+              title="Удалить задачу"
+              onClick={(e) => {
+                e.stopPropagation();
+                onDelete();
+              }}
+              className="p-1 rounded hover:bg-red-100 text-red-600 shrink-0 transition-colors"
+            >
+              <Trash2 size={16} />
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* ---------------------------------------------------------------- */}
-      {/* Описание                                                         */}
-      {/* ---------------------------------------------------------------- */}
-      <p className="text-sm text-gray-600 mt-1 line-clamp-2 break-all">{task.description}</p>
+      <p className="text-sm text-gray-600 mt-1 line-clamp-2 break-all">
+        {task.description}
+      </p>
 
-      {/* ---------------------------------------------------------------- */}
-      {/* Footer: автор / исполнитель / таймер                             */}
-      {/* ---------------------------------------------------------------- */}
       <div className="mt-3 flex justify-between items-center">
         <div className="flex items-center space-x-2">
           <span className="text-xs bg-gray-100 rounded-full px-2 py-0.5 text-gray-700">
@@ -96,36 +124,3 @@ export const TaskCard: React.FC<TaskCardProps> = ({
     </div>
   );
 };
-
-/** --------------------------------------------------------------------
- * TaskColumn – без изменений, кроме проброса onDelete
- * --------------------------------------------------------------------- */
-interface TaskColumnProps {
-  title: string;
-  tasks: FullTask[];
-  userMap: Record<string, any>;
-  onClick: (t: FullTask) => void;
-  onDelete: (id: string) => void;
-}
-
-export const TaskColumn: React.FC<TaskColumnProps> = ({ title, tasks, userMap, onClick, onDelete }) => (
-  <div className="bg-white border border-gray-200 rounded-lg p-4">
-    <h2 className="text-lg font-semibold mb-4">{title}</h2>
-
-    {tasks.length === 0 && <p className="text-gray-500 text-center py-4">Нет задач</p>}
-
-    <div className="space-y-3">
-      {tasks.map(t => (
-        <TaskCard
-          key={t.id}
-          task={t}
-          authorName={userMap[t.author_id]?.name ?? t.author_id}
-          assigneeName={t.assigned_to ? userMap[t.assigned_to]?.name : undefined}
-          onClick={() => onClick(t)}
-          onDelete={() => onDelete(t.id)}
-          mode="column"
-        />
-      ))}
-    </div>
-  </div>
-);

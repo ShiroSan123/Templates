@@ -83,7 +83,7 @@ export interface Task {
   projectId?: string; // UUID, если используется связь с project
 }
 
-export type TaskStatus = 'active' | 'completed' | 'rejected' | 'incoming' | 'completedLate';
+export type TaskStatus = 'active' | 'completed' | 'rejected' | 'incoming' | 'completedLate' | 'assigned';
 
 export interface FullTask {
   id: string;
@@ -95,8 +95,68 @@ export interface FullTask {
   author_id: string;
   assigned_to: string | null;
   status: TaskStatus;
-  priority: 'low' | 'medium' | 'high';
+  priority: 'low' | 'medium' | 'high' | 'heroic' | 'celestial';
   is_personal: boolean;
+  __isOptimistic?: boolean; // Добавляем опциональное поле
+}
+
+export interface TasksDashboardProps {
+  tasks: FullTask[];
+}
+
+export interface WorkloadChartProps {
+  tasks: FullTask[];
+  users: Record<string, AppUser>;
+}
+
+export interface UserWorkload {
+  name: string;
+  active: number;
+  completed: number;
+}
+
+export interface ReportsModalProps {
+  onClose: () => void;
+  tasks: FullTask[];
+  users: Record<string, AppUser>;
+}
+
+// В вашем файле с типами (shared/types.ts)
+export interface TaskCardProps {
+  task: FullTask;
+  authorName: string;
+  assigneeName?: string;
+  onClick: () => void;
+  onDelete: () => Promise<void>;
+  mode?: 'list' | 'column' | 'grid';
+  onDragStart?: () => void;
+  onDragEnd?: () => void;
+  draggable?: boolean;
+  className?: string;
+  isDeleting?: boolean;
+  isOptimistic?: boolean; // Добавляем новое свойство
+}
+
+export interface TaskColumnProps {
+  title: string;
+  tasks: FullTask[];
+  userMap: Record<string, { id: string; name: string }>;
+  onClick: (task: FullTask) => void;
+  onDelete: (taskId: string) => Promise<void>; // Изменено на Promise<void>
+  onDragStart: (e: React.DragEvent<HTMLDivElement>, taskId: string, status: TaskStatus) => void;
+  onDragEnd: (e: React.DragEvent<HTMLDivElement>) => void; // Добавляем параметр события
+  onDrop: (e: React.DragEvent<HTMLDivElement>) => void; // Оставляем void
+  onDragOver: (e: React.DragEvent<HTMLDivElement>) => void;
+   onDragLeave: (e: React.DragEvent<HTMLDivElement>) => void;
+  status: TaskStatus;
+  isDraggingOver: boolean;
+  emptyMessage?: string;
+}
+export interface AssignModalProps {
+  isOpen: boolean;
+  users: Array<{ id: string; name: string }>;
+  onAssign: (userId: string) => void;
+  onClose: () => void;
 }
 
 export interface TasksContextType {
@@ -106,9 +166,13 @@ export interface TasksContextType {
   updateTaskStatus: (
     taskId: string,
     status: TaskStatus,
-    assignedTo?: string,
-    date_completed?: string
+    options?: {
+      assignedTo?: string;
+      isPersonal?: boolean;
+      dateCompleted?: string;
+    }
   ) => Promise<void>;
   deleteTask: (taskId: string) => Promise<void>;
   assignTask: (taskId: string, userId: string) => Promise<void>;
+  isLoading: boolean; // Add this line
 }

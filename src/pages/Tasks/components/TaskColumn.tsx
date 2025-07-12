@@ -1,33 +1,91 @@
 import React from 'react';
-import { FullTask } from '../../../shared/types';
 import { TaskCard } from './TaskCard';
+import { TaskColumnProps } from '../../../shared/types';
 
-interface Props {
-  title: string;
-  tasks: FullTask[];
-  userMap: Record<string, any>;
-  onClick: (t: FullTask) => void;
-  onDelete: (id: string) => void; // ← новая пропса
-}
+export const TaskColumn: React.FC<TaskColumnProps> = ({
+  title,
+  tasks,
+  userMap,
+  onClick,
+  onDelete,
+  onDragStart,
+  onDragEnd,
+  onDrop,
+  onDragOver,
+  onDragLeave,
+  status,
+  isDraggingOver,
+  emptyMessage = "Нет задач",
+}) => {
+  const handleDragOverInternal = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onDragOver?.(e);
+  };
 
-export const TaskColumn: React.FC<Props> = ({ title, tasks, userMap, onClick, onDelete }) => (
-  <div className="bg-white border border-gray-200 rounded-lg p-4">
-    <h2 className="text-lg font-semibold mb-4">{title}</h2>
+  const handleDropInternal = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onDrop?.(e);
+  };
 
-    {tasks.length === 0 && <p className="text-gray-500 text-center py-4">Нет задач</p>}
+  const handleDragLeaveInternal = (e: React.DragEvent<HTMLDivElement>) => {
+  e.preventDefault();
+  e.stopPropagation();
+  onDragLeave?.(e);
+};
 
-    <div className="space-y-3">
-      {tasks.map(t => (
-        <TaskCard
-          key={t.id}
-          task={t}
-          authorName={userMap[t.author_id]?.name ?? t.author_id}
-          assigneeName={t.assigned_to ? userMap[t.assigned_to]?.name : undefined}
-          onClick={() => onClick(t)}
-          onDelete={() => onDelete(t.id)}
-          mode="column"
-        />
-      ))}
+  return (
+    <div
+      className={`border-2 rounded-lg p-4 transition-colors duration-200 ${
+        isDraggingOver ? 'border-blue-500 bg-blue-50' : 'border-gray-200'
+      }`}
+      onDrop={handleDropInternal}
+      onDragOver={handleDragOverInternal}
+      onDragLeave={handleDragLeaveInternal}
+    >
+      <h2 className="text-lg font-semibold mb-3">{title}</h2>
+      <div className="space-y-3">
+        {tasks.length === 0 ? (
+          <div className="text-center py-4 text-gray-500">
+            {emptyMessage}
+          </div>
+        ) : (
+          tasks.map(task => (
+            <div
+              key={task.id}
+              draggable
+              onDragStart={(e) => {
+                e.dataTransfer.setData('taskId', task.id);
+                e.dataTransfer.setData('fromStatus', task.status);
+                e.dataTransfer.effectAllowed = 'move';
+                onDragStart?.(e, task.id, task.status);
+              }}
+              onDragEnd={(e) => {
+                e.preventDefault();
+                onDragEnd?.(e);
+              }}
+              className="cursor-grab active:cursor-grabbing transition-transform duration-100"
+              data-task-id={task.id}
+            >
+              <TaskCard
+                task={task}
+                authorName={userMap[task.author_id]?.name ?? task.author_id}
+                assigneeName={task.assigned_to ? userMap[task.assigned_to]?.name : undefined}
+                onClick={() => onClick?.(task)}
+                onDelete={async () => {
+                  try {
+                    await onDelete?.(task.id);
+                  } catch (error) {
+                    console.error("Failed to delete task:", error);
+                  }
+                }}
+                mode="list"
+              />
+            </div>
+          ))
+        )}
+      </div>
     </div>
-  </div>
-);
+  );
+};
