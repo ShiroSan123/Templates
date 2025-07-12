@@ -56,13 +56,6 @@ function filterSidebarPages(pages: unknown[]): Page[] {
 
 export const pages: Page[] = [
   {
-    name: 'Задачи',
-    path: '/Tasks',
-    components: [TasksPage],
-    tags: ['teal-accent'],
-    showInSidebar: true,
-  },
-  {
     name: 'Главная',
     path: '/',
     components: [Hero, OurProjectsMainPage, Top5],
@@ -79,41 +72,48 @@ export const pages: Page[] = [
           {
             name: 'Наша команда',
             path: '/about-us/team',
-        components: [OurTeam],
-        showInSidebar: true,
-        subPages: [
-          {
-            name: 'Профиль',
-            path: '/about-us/team/:id',
-            components: [Profile],
-            showInSidebar: false,
-          },
-        ],
-      },
-      {
-        name: 'Наш стэк',
-        path: '/about-us/stack',
-        components: [OurStack],
-        showInSidebar: true,
-      },
-    ],
+						components: [OurTeam],
+						showInSidebar: true,
+						subPages: [
+							{
+								name: 'Профиль',
+								path: '/about-us/team/:id',
+								components: [Profile],
+								showInSidebar: false,
+							},
+						],
+					},
+					{
+						name: 'Наш стэк',
+						path: '/about-us/stack',
+						components: [OurStack],
+						showInSidebar: true,
+					},
+				],
+			},
+			{
+				name: 'Наши проекты',
+				path: '/projects',
+				components: [OurProjects],
+				tags: ['teal-accent'],
+				showInSidebar: true,
+				subPages: [
+					{
+						name: 'Проект',
+						path: '/projects/:id',
+						components: [LoryDetailedProject],
+						showInSidebar: false,
+					},
+				],
+			},
+		],
   },
-  {
-    name: 'Наши проекты',
-    path: '/projects',
-    components: [OurProjects],
+	 {
+    name: 'Задачи',
+    path: '/Tasks',
+    components: [TasksPage],
     tags: ['teal-accent'],
     showInSidebar: true,
-    subPages: [
-      {
-        name: 'Проект',
-        path: '/projects/:id',
-        components: [LoryDetailedProject],
-        showInSidebar: false,
-      },
-    ],
-  },
-],
   },
   {
     name: 'Регистрация',
