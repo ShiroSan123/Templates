@@ -1,12 +1,12 @@
-import React from 'react';
-import { useLocation } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useSlidingPanels } from '../../hooks/useSlidingPanels';
-import { useEffect } from 'react';
 import Sidebar from './Siderbar';
 import Breadcrumbs from './Breadcrumbs';
 import ProfilePanel from '../../../widgets/ProfilePanel';
 import { MinusIcon, UserIcon } from '@heroicons/react/24/outline';
 import type { MainLayoutProps } from '../../types';
+import { useAuth } from '../../context/AuthContext';        // ⬅️  новое
 
 const MainLayout: React.FC<MainLayoutProps> = ({
   activeSection,
@@ -22,8 +22,11 @@ const MainLayout: React.FC<MainLayoutProps> = ({
     toggleProfile,
   } = useSlidingPanels();
 
-  const location = useLocation();
+  const { user } = useAuth();                               // ⬅️  текущее состояние авторизации
+  const navigate  = useNavigate();                          // ⬅️  роутинг
+  const location  = useLocation();
 
+  /* ------------------------------------------------------------ */
   useEffect(() => {
     const handler = () => {
       if (location.pathname === '/') setActiveSection('Главная');
@@ -32,6 +35,16 @@ const MainLayout: React.FC<MainLayoutProps> = ({
     return () => window.removeEventListener('updateActiveSection', handler);
   }, [location.pathname, setActiveSection]);
 
+  /* ------------------------------------------------------------ */
+  const handleUserIconClick = () => {                        // ⬅️  новый обработчик
+    if (user) {
+      navigate(`/profile/${user.id}`);
+    } else {
+      navigate('/login');
+    }
+  };
+
+  /* ------------------------------------------------------------ */
   return (
     <div className="min-h-screen bg-[--neutral-offwhite] flex flex-col md:flex-row">
       {/* Mobile Top Bar */}
@@ -39,8 +52,10 @@ const MainLayout: React.FC<MainLayoutProps> = ({
         <button onClick={toggleSidebar}>
           <MinusIcon className="h-6 w-6 text-[--neutral-darkgray]" />
         </button>
+
         <h1 className="text-xl font-bold text-[--neutral-teal]">Lory.co</h1>
-        <button onClick={toggleProfile}>
+
+        <button onClick={handleUserIconClick}>
           <UserIcon className="h-6 w-6 text-[--neutral-darkgray]" />
         </button>
       </div>
@@ -69,7 +84,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
         <div className="flex-1">{children}</div>
       </div>
 
-      {/* Profile Panel */}
+      {/* Profile Panel (остаётся как было) */}
       {isProfileVisible && !isSidebarVisible && (
         <div className="fixed inset-0 z-40 flex justify-end">
           <div className="absolute inset-0" onClick={toggleProfile}></div>
