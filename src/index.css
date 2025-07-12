@@ -6,6 +6,18 @@
 
 @custom-variant dark (&:is(.dark *));
 
+#edge-swipe-catcher {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 32px;              /* EDGE_ZONE – величина из хука */
+  z-index: 9999;
+  /* запрещаем браузеру горизонтальный пан */
+  touch-action: pan-y;       /* вертикальный скролл оставить можно */
+  pointer-events: auto;      /* важно! */
+}
+
 /* Нейтральная цветовая палитра */
 :root {
   --neutral-offwhite: #F8F9FA;

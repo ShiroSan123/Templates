@@ -1,17 +1,19 @@
 import { useState, useEffect } from 'react';
 
-export const useSlidingPanels = () => {
-  /* ------------------------------------------------------------------ */
-  /* базовое состояние                                                   */
-  /* ------------------------------------------------------------------ */
-  const [isSidebarOpen,      setSidebarOpen]   = useState(false);
-  const [isProfileOpen,      setProfileOpen]   = useState(false);
-  const [isSidebarVisible,   setSidebarVis]    = useState(false);
-  const [isProfileVisible,   setProfileVis]    = useState(false);
+/* настройте под себя */
+const EDGE_ZONE   = 32;
+const SWIPE_MIN_X = 70;
+const SWIPE_MAX_Y = 45;
+const ANIM_MS     = 300;
 
-  /* ------------------------------------------------------------------ */
-  /* helpers                                                            */
-  /* ------------------------------------------------------------------ */
+export const useSlidingPanels = () => {
+  /* ----------------- STATE ------------------------------------------ */
+  const [isSidebarOpen,    setSidebarOpen]  = useState(false);
+  const [isProfileOpen,    setProfileOpen]  = useState(false);
+  const [isSidebarVisible, setSidebarVis]   = useState(false);
+  const [isProfileVisible, setProfileVis]   = useState(false);
+
+  /* ----------------- HELPERS ---------------------------------------- */
   const openSidebar  = () => {
     if (isProfileOpen || isProfileVisible) return;
     setSidebarVis(true);
@@ -19,7 +21,7 @@ export const useSlidingPanels = () => {
   };
   const closeSidebar = () => {
     setSidebarOpen(false);
-    setTimeout(() => setSidebarVis(false), 300);
+    setTimeout(() => setSidebarVis(false), ANIM_MS);
   };
 
   const openProfile  = () => {
@@ -29,70 +31,77 @@ export const useSlidingPanels = () => {
   };
   const closeProfile = () => {
     setProfileOpen(false);
-    setTimeout(() => setProfileVis(false), 300);
+    setTimeout(() => setProfileVis(false), ANIM_MS);
   };
 
   const toggleSidebar = () => (isSidebarOpen ? closeSidebar() : openSidebar());
   const toggleProfile = () => (isProfileOpen ? closeProfile() : openProfile());
 
-  /* ------------------------------------------------------------------ */
-  /* swipe-логика                                                       */
-  /* ------------------------------------------------------------------ */
+  /* ----------------- SWIPE HANDLER ---------------------------------- */
   useEffect(() => {
-    /* настройки чувствительности */
-    const SWIPE_MIN_X = 70;   // минимум по горизонтали
-    const SWIPE_MAX_Y = 45;   // максимум по вертикали
-    const EDGE_ZONE   = 32;   // активируем жест только из этой «прибрежной» зоны
+    const catcher = document.getElementById('edge-swipe-catcher');
+    if (!catcher) return;
 
     let startX = 0;
     let startY = 0;
-    let swipeStarted = false;
+    let tracking = false;
 
-    const onStart = (e: TouchEvent) => {
-      const t = e.touches[0];
-      if (t.clientX <= EDGE_ZONE) {
-        startX = t.clientX;
-        startY = t.clientY;
-        swipeStarted = true;
-      }
+    /* pointer events лучше поддерживаются во всех браузерах */
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') return;
+      startX = e.clientX;
+      startY = e.clientY;
+      tracking = true;
+      /* запретим горизонтальный back-swipe у браузера */
+      e.preventDefault();
     };
 
-    const onEnd = (e: TouchEvent) => {
-      if (!swipeStarted) return;
-      const t  = e.changedTouches[0];
-      const dx = t.clientX - startX;
-      const dy = Math.abs(t.clientY - startY);
+    const onPointerMove = (e: PointerEvent) => {
+      if (!tracking) return;
+      const dx = e.clientX - startX;
+      const dy = Math.abs(e.clientY - startY);
 
-      // жёсткая проверка: горизонтальное движение достаточное,
-      // вертикальный уход в допуске
+      /* если пользователь ушёл вертикально – отменяем трек */
+      if (dy > SWIPE_MAX_Y) tracking = false;
+
+      /* при желании можно показывать «тянущуюся» панель здесь */
+    };
+
+    const onPointerUp = (e: PointerEvent) => {
+      if (!tracking) return;
+      const dx = e.clientX - startX;
+      const dy = Math.abs(e.clientY - startY);
+
       if (dx > SWIPE_MIN_X && dy < SWIPE_MAX_Y) {
-        /* свайп вправо ─ открываем сайдбар */
+        // свайп вправо – sidebar
         if (isProfileOpen || isProfileVisible) {
           closeProfile();
-          setTimeout(openSidebar, 300);
-        } else if (!isSidebarOpen && !isSidebarVisible) {
+          setTimeout(openSidebar, ANIM_MS);
+        } else {
           openSidebar();
         }
       } else if (dx < -SWIPE_MIN_X && dy < SWIPE_MAX_Y) {
-        /* свайп влево ─ открываем профиль */
+        // свайп влево – profile
         if (isSidebarOpen || isSidebarVisible) {
           closeSidebar();
-          setTimeout(openProfile, 300);
-        } else if (!isProfileOpen && !isProfileVisible) {
+          setTimeout(openProfile, ANIM_MS);
+        } else {
           openProfile();
         }
       }
-
-      swipeStarted = false;
-      startX = startY = 0;
+      tracking = false;
     };
 
-    window.addEventListener('touchstart', onStart, { passive: true });
-    window.addEventListener('touchend',   onEnd,   { passive: true });
+    catcher.addEventListener('pointerdown', onPointerDown, { passive: false });
+    catcher.addEventListener('pointermove', onPointerMove, { passive: false });
+    catcher.addEventListener('pointerup',   onPointerUp,   { passive: false });
+    catcher.addEventListener('pointercancel', () => (tracking = false));
 
     return () => {
-      window.removeEventListener('touchstart', onStart);
-      window.removeEventListener('touchend',   onEnd);
+      catcher.removeEventListener('pointerdown', onPointerDown);
+      catcher.removeEventListener('pointermove', onPointerMove);
+      catcher.removeEventListener('pointerup',   onPointerUp);
+      catcher.removeEventListener('pointercancel', () => (tracking = false));
     };
   }, [
     isSidebarOpen,
@@ -101,14 +110,12 @@ export const useSlidingPanels = () => {
     isProfileVisible,
   ]);
 
-  /* ------------------------------------------------------------------ */
+  /* ----------------- EXPORT ----------------------------------------- */
   return {
-    /* состояние */
     isSidebarOpen,
     isSidebarVisible,
     isProfileOpen,
     isProfileVisible,
-    /* методы */
     openSidebar,
     closeSidebar,
     toggleSidebar,
