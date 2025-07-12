@@ -160,12 +160,17 @@ const TasksPage: React.FC = () => {
     loadUsers();
   }, []);
 
+	const combinedTasks = useMemo(() => (tempTask ? [...tasks, tempTask] : tasks), [tasks, tempTask]);
+
   // Объединённый список задач (включая временные)
-  const combinedTasks = useMemo(() => (tempTask ? [...tasks, tempTask] : tasks), [tasks, tempTask]);
+	const cleanTasks = useMemo(
+		() => combinedTasks.filter((t): t is FullTask => !!t),
+		[combinedTasks]
+	);
 
   // Фильтрация задач по вкладкам, приоритету, времени и поиску
   const filteredTasks = useMemo(() => {
-    const filtered = combinedTasks
+    const filtered = cleanTasks
       .filter(t => {
         if (currentTab === 'all') return t.status === 'incoming';
         if (currentTab === 'completed') return ['completed', 'completedLate'].includes(t.status);
@@ -185,11 +190,11 @@ const TasksPage: React.FC = () => {
     }));
 
     return filtered;
-  }, [combinedTasks, filters, currentTab]);
+  }, [cleanTasks, filters, currentTab]);
 
   // Мои задачи и задачи, назначенные мной
-  const myTasks = useMemo(() => combinedTasks.filter(t => t.assigned_to === user?.id && t.status === 'active'), [combinedTasks, user?.id]);
-  const assignedByMe = useMemo(() => combinedTasks.filter(t => t.author_id === user?.id && t.assigned_to && t.assigned_to !== user?.id), [combinedTasks, user?.id]);
+  const myTasks = useMemo(() => cleanTasks.filter(t => t.assigned_to === user?.id && t.status === 'active'), [cleanTasks, user?.id]);
+  const assignedByMe = useMemo(() => cleanTasks.filter(t => t.author_id === user?.id && t.assigned_to && t.assigned_to !== user?.id), [cleanTasks, user?.id]);
 
   // Пагинация задач для отображения
   const paginatedTasks = useMemo(() => {
