@@ -10,6 +10,7 @@ import CompanyProfilePage from '../features/companyManagement/CompanyProfilePage
 import ProjectsPage from '../sections/Projects';
 import ProjectsDetailedPage from '../sections/ProjectDetailsPage';
 import ScrollToTop from '../shared/utils/scrollToTop';
+import NotFoundPage from '../pages/404';
 
 const App: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>('Главная');
