@@ -30,6 +30,7 @@ export interface AppUser {
   id: string; // UUID
   email: string | null;
   name: string;
+	avatar?: string;
 	role?: string; // добавлено
 }
 
@@ -54,9 +55,10 @@ export interface ProjectResults {
   feedback?: string;
 }
 
+// !!!! Поменять на string 
 export interface Project {
-  id: string; // UUID
-  user_id: string; // UUID
+  id: number; // UUID
+  user_id: number; // UUID
   title: string;
   short_description: string;
   description: string;
@@ -81,9 +83,32 @@ export interface Task {
   projectId?: string; // UUID, если используется связь с project
 }
 
-export type TaskStatus = 'active' | 'completed' | 'rejected' | 'incoming';
+export type TaskStatus = 'active' | 'completed' | 'rejected' | 'incoming' | 'completedLate';
 
-export type FullTask = Omit<Task, 'dueDate'> & {
-  dueDate?: string;
+export interface FullTask {
+  id: string;
+  title: string;
+  description: string;
+  due_date?: string;
+  date_received: string;
+  date_completed?: string;
+  author_id: string;
+  assigned_to: string | null;
   status: TaskStatus;
-};
+  priority: 'low' | 'medium' | 'high';
+  is_personal: boolean;
+}
+
+export interface TasksContextType {
+  tasks: FullTask[];
+  fetchTasks: () => Promise<void>;
+  createTask: (task: Omit<FullTask, 'id'>) => Promise<void>;
+  updateTaskStatus: (
+    taskId: string,
+    status: TaskStatus,
+    assignedTo?: string,
+    date_completed?: string
+  ) => Promise<void>;
+  deleteTask: (taskId: string) => Promise<void>;
+  assignTask: (taskId: string, userId: string) => Promise<void>;
+}

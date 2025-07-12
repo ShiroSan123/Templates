@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from '../shared/context/AuthContext';
+import { TasksProvider } from '../shared/context/TasksContext';
 import MainLayout from '../shared/components/layout/MainLayout';
 import DynamicPage from '../pages/DynamicPage';
 import { pages } from '../data/pages';
@@ -13,6 +14,7 @@ import NotFoundPage from '../pages/404';
 
 const App: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>('Главная');
+
   const renderRoutes = (pageList: typeof pages) =>
     pageList.map((page) => (
       <React.Fragment key={page.path}>
@@ -26,22 +28,23 @@ const App: React.FC = () => {
 
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <ScrollToTop />
-        <MainLayout activeSection={activeSection} setActiveSection={setActiveSection}>
-          <Routes>
-            <Route path="/companies" element={<CompaniesListPage />} />
-            <Route path="/companies/:companySlug" element={<CompanyProfilePage />} />
-            <Route path="/companies/:companySlug/projects" element={<ProjectsPage />} />
-            <Route path="/*" element={<NotFoundPage />} />
-            <Route
-              path="/companies/:companySlug/projects/:projectId"
-              element={<ProjectsDetailedPage />}
-            />
-            {renderRoutes(pages)}
-          </Routes>
-        </MainLayout>
-      </BrowserRouter>
+      <TasksProvider> {/* ✅ добавлено */}
+        <BrowserRouter>
+          <ScrollToTop />
+          <MainLayout activeSection={activeSection} setActiveSection={setActiveSection}>
+            <Routes>
+              <Route path="/companies" element={<CompaniesListPage />} />
+              <Route path="/companies/:companySlug" element={<CompanyProfilePage />} />
+              <Route path="/companies/:companySlug/projects" element={<ProjectsPage />} />
+              <Route
+                path="/companies/:companySlug/projects/:projectId"
+                element={<ProjectsDetailedPage />}
+              />
+              {renderRoutes(pages)}
+            </Routes>
+          </MainLayout>
+        </BrowserRouter>
+      </TasksProvider> {/* ✅ закрыто */}
     </AuthProvider>
   );
 };

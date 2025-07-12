@@ -26,15 +26,23 @@ export interface Education {
 
 export interface TeamMember {
 	id: number;
-	name: string;
-	position: string;
-	description: string;
-	image: string;
-	profilePath: string;
-	socialLinks: SocialLinks;
 	skills: Skill[];
 	experience: Experience[];
 	education: Education[];
+	name: string;
+	position: string;
+	role?: 'cto' | 'lead' | 'dev';
+	isActive?: boolean;
+	image: string;
+	profilePath: string;
+	description: string;
+	socialLinks: {
+    	telegram?: string;
+    	phone?: string;
+    	email?: string;
+    	instagram?: string;
+    	github?: string;
+  };
 }
 
 export const teamMembers: TeamMember[] = [

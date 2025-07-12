@@ -66,7 +66,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
 
       <div className="flex-1 flex flex-col md:ml-64">
         <Breadcrumbs activeSection={activeSection} currentPath={location.pathname} />
-        <div className="p-4 sm:p-6 flex-1">{children}</div>
+        <div className="flex-1">{children}</div>
       </div>
 
       {/* Profile Panel */}
