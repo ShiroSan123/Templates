@@ -19,6 +19,9 @@ import OurProjectsMainPage from '../sections/OurProjectsMainPage';
 import ResetPassword from '../features/auth/ResetPassword';
 import UpdatePassword from '../features/auth/UpdatePassword';
 import LoryDetailedProject from '../sections/LoryDetailedProject';
+import CalendarPage from '@/sections/Calendar';
+import Dashboard from '@/shared/components/layout/Dashboard';
+import NotificationsCenter from '@/shared/components/layout/Notification';
 
 export interface Page {
   name: string;
@@ -167,6 +170,27 @@ export const pages: Page[] = [
     components: [ProjectsDetailedPage],
     showInSidebar: false,
   },
+  {
+    name: 'Календарь',
+    path: '/Calendar',
+    components: [CalendarPage],
+    tags: ['teal-accent'],
+    showInSidebar: true,
+  },
+  {
+    name: 'Приборная панель',
+    path: '/Dashboard',
+    components: [Dashboard],
+    tags: ['teal-accent'],
+    showInSidebar: true,
+  },
+  {
+    name: 'Уведомления',
+    path: '/Notification',
+    components: [NotificationsCenter],
+    tags: ['teal-accent'],
+    showInSidebar: true,
+  }
 ];
 
 export const sidebarPages: Page[] = filterSidebarPages(pages);
