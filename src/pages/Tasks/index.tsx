@@ -5,6 +5,7 @@ import dayjs from 'dayjs';
 import localizedFormat from 'dayjs/plugin/localizedFormat';
 import ruLocale from 'dayjs/locale/ru';
 import clsx from 'clsx';
+import { Link } from 'react-router-dom';
 
 import { useTasks } from '../../shared/context/TasksContext';
 import { useAuth } from '../../shared/context/AuthContext';
@@ -514,15 +515,27 @@ const TasksPage: React.FC = () => {
 
   // Если пользователь не загрузился
   if (!user) {
-    return (
-      <div className="p-6">
-        <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-gray-200 rounded w-1/3"></div>
-          <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-        </div>
-      </div>
-    );
-  }
+		return (
+			<div className="flex flex-col items-center justify-center h-[60vh] p-6 space-y-6">
+				<h2 className="text-lg font-semibold text-gray-700">
+					Вы не авторизованы
+				</h2>
+
+				<p className="text-gray-500 text-center max-w-xs">
+					Чтобы просматривать или создавать задачи, войдите в систему.
+				</p>
+
+				<Link
+					to="/login"
+					className="px-5 py-2 rounded-2xl bg-[--neutral-teal] text-teal-500 text-xl animate-pulse
+										hover:bg-[--neutral-coral] transition-colors duration-300
+										focus:outline-none focus:ring-2 focus:ring-[--neutral-teal]/50"
+				>
+					Авторизоваться
+				</Link>
+			</div>
+		);
+	}
 
   return (
     <div className="min-h-screen bg-gray-50">
