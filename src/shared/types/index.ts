@@ -95,7 +95,7 @@ export interface FullTask {
   author_id: string;
   assigned_to: string | null;
   status: TaskStatus;
-  priority: 'low' | 'medium' | 'high';
+  priority: 'low' | 'medium' | 'high' | 'heroic' | 'celestial';
   is_personal: boolean;
   __isOptimistic?: boolean; // Добавляем опциональное поле
 }

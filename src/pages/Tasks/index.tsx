@@ -612,7 +612,7 @@ const TasksPage: React.FC = () => {
           )}
         </section>
 
-        <section className="lg:col-span-2 flex flex-col">
+        <section className="lg:col-span-2 flex flex-col gap-4">
           <TaskFilters
             filters={filters}
             dispatch={dispatchFilters}
@@ -621,7 +621,7 @@ const TasksPage: React.FC = () => {
           />
           
           <div 
-            className={`flex flex-col flex-grow bg-white border-2 rounded-lg transition-all duration-200 ${
+            className={`flex flex-col flex-grow bg-white border-2 rounded-2xl transition-all duration-200 ${
               dragOverStatus === 'incoming' ? 'border-blue-500 bg-blue-50' : 'border-gray-200'
             }`}
             style={{
@@ -637,7 +637,7 @@ const TasksPage: React.FC = () => {
           >
             <div className="pt-4 h-full">
               {filteredTasks.length === 0 ? (
-                <div className={`flex items-center justify-center h-full ${
+                <div className={`flex items-center h-full ${
                   dragOverStatus === 'incoming' ? 'bg-blue-100 text-blue-600' : 'text-gray-500'
                 }`}>
                   {dragOverStatus === 'incoming' ? 'Отпустите чтобы переместить сюда' : 'Нет задач'}
