@@ -30,8 +30,7 @@ export const TaskCreatorModal: React.FC<Props> = ({ onClose, onCreated, user, us
 		const payload: Omit<FullTask, 'id'> = {
 			...taskDraft,
 			status: taskDraft.is_personal ? 'active' : 'incoming',
-			// личная → назначаем себе; общая → NULL
-			assigned_to: taskDraft.is_personal ? null : user.id,
+			assigned_to: taskDraft.is_personal ? taskDraft.assigned_to : null,
 		};
 
 		await createTask(payload);
