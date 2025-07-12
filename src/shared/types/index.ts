@@ -125,11 +125,12 @@ export interface TaskCardProps {
   authorName: string;
   assigneeName?: string;
   onClick: () => void;
-  onDelete: () => void;
-  mode: 'list' | 'column';
-  onDragStart: () => void;
-  onDragEnd: () => void;
+  onDelete: () => Promise<void>;
+  mode?: 'list' | 'column' | 'grid'; // Сделано необязательным
+  onDragStart?: () => void; // Сделано необязательным
+  onDragEnd?: () => void; // Сделано необязательным
   draggable?: boolean;
+  className?: string; // Добавлено
 }
 
 export interface TaskColumnProps {
@@ -137,15 +138,21 @@ export interface TaskColumnProps {
   tasks: FullTask[];
   userMap: Record<string, { id: string; name: string }>;
   onClick: (task: FullTask) => void;
-  onDelete: (id: string) => Promise<void>;
-  onDragStart: (taskId: string, status: TaskStatus) => void;
-  onDragEnd: () => void;
-  onDrop: () => void;
+  onDelete: (taskId: string) => Promise<void>; // Изменено на Promise<void>
+  onDragStart: (e: React.DragEvent<HTMLDivElement>, taskId: string, status: TaskStatus) => void;
+  onDragEnd: (e: React.DragEvent<HTMLDivElement>) => void; // Добавляем параметр события
+  onDrop: (e: React.DragEvent<HTMLDivElement>) => void; // Оставляем void
   onDragOver: (e: React.DragEvent<HTMLDivElement>) => void;
-  onDragLeave: () => void;
-  status: TaskStatus | 'assigned';
+   onDragLeave: (e: React.DragEvent<HTMLDivElement>) => void;
+  status: TaskStatus;
   isDraggingOver: boolean;
   emptyMessage?: string;
+}
+export interface AssignModalProps {
+  isOpen: boolean;
+  users: Array<{ id: string; name: string }>;
+  onAssign: (userId: string) => void;
+  onClose: () => void;
 }
 
 export interface TasksContextType {

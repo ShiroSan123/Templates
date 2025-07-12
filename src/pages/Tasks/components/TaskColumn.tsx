@@ -1,8 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { TaskCard } from './TaskCard';
 import { TaskColumnProps } from '../../../shared/types';
-
-
 
 export const TaskColumn: React.FC<TaskColumnProps> = ({
   title,
@@ -19,14 +17,32 @@ export const TaskColumn: React.FC<TaskColumnProps> = ({
   isDraggingOver,
   emptyMessage = "Нет задач",
 }) => {
+  const handleDragOverInternal = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onDragOver?.(e);
+  };
+
+  const handleDropInternal = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onDrop?.(e);
+  };
+
+  const handleDragLeaveInternal = (e: React.DragEvent<HTMLDivElement>) => {
+  e.preventDefault();
+  e.stopPropagation();
+  onDragLeave?.(e);
+};
+
   return (
     <div
-      className={`border-2 rounded-lg p-4 transition-all duration-200 ${
-        isDraggingOver ? 'border-blue-400 bg-blue-50' : 'border-gray-200'
+      className={`border-2 rounded-lg p-4 transition-colors duration-200 ${
+        isDraggingOver ? 'border-blue-500 bg-blue-50' : 'border-gray-200'
       }`}
-      onDrop={onDrop}
-      onDragOver={onDragOver}
-      onDragLeave={onDragLeave}
+      onDrop={handleDropInternal}
+      onDragOver={handleDragOverInternal}
+      onDragLeave={handleDragLeaveInternal}
     >
       <h2 className="text-lg font-semibold mb-3">{title}</h2>
       <div className="space-y-3">
@@ -36,18 +52,37 @@ export const TaskColumn: React.FC<TaskColumnProps> = ({
           </div>
         ) : (
           tasks.map(task => (
-            <TaskCard
+            <div
               key={task.id}
-              task={task}
-              authorName={userMap[task.author_id]?.name ?? task.author_id}
-              assigneeName={task.assigned_to ? userMap[task.assigned_to]?.name : undefined}
-              onClick={() => onClick(task)}
-              onDelete={() => onDelete(task.id)}
-              mode="list"
-              onDragStart={() => onDragStart(task.id, task.status)}
-              onDragEnd={onDragEnd}
-              draggable={true}
-            />
+              draggable
+              onDragStart={(e) => {
+                e.dataTransfer.setData('taskId', task.id);
+                e.dataTransfer.setData('fromStatus', task.status);
+                e.dataTransfer.effectAllowed = 'move';
+                onDragStart?.(e, task.id, task.status);
+              }}
+              onDragEnd={(e) => {
+                e.preventDefault();
+                onDragEnd?.(e);
+              }}
+              className="cursor-grab active:cursor-grabbing transition-transform duration-100"
+              data-task-id={task.id}
+            >
+              <TaskCard
+                task={task}
+                authorName={userMap[task.author_id]?.name ?? task.author_id}
+                assigneeName={task.assigned_to ? userMap[task.assigned_to]?.name : undefined}
+                onClick={() => onClick?.(task)}
+                onDelete={async () => {
+                  try {
+                    await onDelete?.(task.id);
+                  } catch (error) {
+                    console.error("Failed to delete task:", error);
+                  }
+                }}
+                mode="list"
+              />
+            </div>
           ))
         )}
       </div>
