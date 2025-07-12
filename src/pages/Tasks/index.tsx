@@ -4,10 +4,11 @@ import AutoSizer from 'react-virtualized-auto-sizer';
 import dayjs from 'dayjs';
 import localizedFormat from 'dayjs/plugin/localizedFormat';
 import ruLocale from 'dayjs/locale/ru';
+import clsx from 'clsx';
 
 import { useTasks } from '../../shared/context/TasksContext';
 import { useAuth } from '../../shared/context/AuthContext';
-import { FullTask, TaskStatus, AppUser } from '../../shared/types';
+import { FullTask, TaskStatus } from '../../shared/types';
 import { supabase } from '../../shared/utils/supabaseClient';
 
 import { TaskColumn } from './components/TaskColumn';
@@ -21,7 +22,7 @@ import { isWithinTimeFilter, TimeFilter } from './utils/taskFilter';
 import { ReportsModal } from './components/ReportsModal';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { AssignModalProps } from '../../shared/types';
+import { AssignModalProps, AppUser } from '../../shared/types';
 
 dayjs.extend(localizedFormat);
 dayjs.locale(ruLocale);
@@ -117,6 +118,10 @@ const TasksPage: React.FC = () => {
     pageSize: 50,
     total: 0,
   });
+  const [tempTask, setTempTask] = useState<FullTask | null>(null);
+  const [isCreatingTask, setIsCreatingTask] = useState(false);
+  const [deletingTaskId, setDeletingTaskId] = useState<string | null>(null);
+  
   const listRef = useRef<List>(null);
   const dropTargetRef = useRef<HTMLDivElement | null>(null);
 
@@ -139,8 +144,12 @@ const TasksPage: React.FC = () => {
     loadUsers();
   }, []);
 
+  const combinedTasks = useMemo(() => {
+    return tempTask ? [...tasks, tempTask] : tasks;
+  }, [tasks, tempTask]);
+
   const filteredTasks = useMemo(() => {
-    const filtered = tasks
+    const filtered = combinedTasks
       .filter(t => {
         if (currentTab === 'all') return t.status === 'incoming';
         if (currentTab === 'completed') return ['completed', 'completedLate'].includes(t.status);
@@ -160,16 +169,16 @@ const TasksPage: React.FC = () => {
     }));
 
     return filtered;
-  }, [tasks, filters, currentTab]);
+  }, [combinedTasks, filters, currentTab]);
 
   const myTasks = useMemo(
-    () => tasks.filter(t => t.assigned_to === user?.id && t.status === 'active'),
-    [tasks, user?.id],
+    () => combinedTasks.filter(t => t.assigned_to === user?.id && t.status === 'active'),
+    [combinedTasks, user?.id],
   );
 
   const assignedByMe = useMemo(
-    () => tasks.filter(t => t.author_id === user?.id && t.assigned_to && t.assigned_to !== user?.id),
-    [tasks, user?.id],
+    () => combinedTasks.filter(t => t.author_id === user?.id && t.assigned_to && t.assigned_to !== user?.id),
+    [combinedTasks, user?.id],
   );
 
   const paginatedTasks = useMemo(() => {
@@ -177,6 +186,30 @@ const TasksPage: React.FC = () => {
     const end = start + pagination.pageSize;
     return filteredTasks.slice(start, end);
   }, [filteredTasks, pagination.page, pagination.pageSize]);
+
+  const handleOpenCreator = () => {
+    const newTempTask: FullTask = {
+      id: `temp-${Date.now()}`,
+      title: 'Новая задача...',
+      description: '',
+      due_date: '',
+      date_received: formatRuDate(new Date()),
+      author_id: user?.id || '',
+      status: 'incoming',
+      priority: 'medium',
+      is_personal: false,
+      assigned_to: null,
+      __isOptimistic: true
+    };
+    setTempTask(newTempTask);
+    setCreatorOpen(true);
+  };
+
+  const handleTaskCreated = async () => {
+    setIsCreatingTask(false);
+    setTempTask(null);
+    await fetchTasks();
+  };
 
   const handleDragStart = useCallback((e: React.DragEvent<HTMLDivElement>, taskId: string, fromStatus: TaskStatus) => {
     e.dataTransfer.setData('taskId', taskId);
@@ -371,33 +404,43 @@ const TasksPage: React.FC = () => {
   };
 
   const removeTask = async (id: string) => {
+    setDeletingTaskId(id);
     try {
-      await deleteTask(id);
-      await fetchTasks();
+      if (id.startsWith('temp-')) {
+        setTempTask(null);
+      } else {
+        await deleteTask(id);
+        await fetchTasks();
+      }
     } catch (error) {
       console.error('Failed to delete task:', error);
       toast.error('Ошибка при удалении задачи', {
         position: "top-center",
         autoClose: 3000,
       });
+    } finally {
+      setDeletingTaskId(null);
     }
   };
 
   const TaskRow = React.memo(({ index, style, data }: { index: number; style: React.CSSProperties; data: FullTask[] }) => {
     const task = data[index];
+    
+    if (deletingTaskId === task.id) return null;
+    
     return (
       <div 
         style={style}
         className="px-2 cursor-grab active:cursor-grabbing transition-all duration-200"
-        draggable
-        onDragStart={(e) => handleDragStart(e, task.id, task.status)}
+        draggable={!task.__isOptimistic}
+        onDragStart={!task.__isOptimistic ? (e) => handleDragStart(e, task.id, task.status) : undefined}
         onDragEnd={handleDragEnd}
       >
         <TaskCard
           task={task}
           authorName={users[task.author_id]?.name ?? task.author_id}
           assigneeName={task.assigned_to ? users[task.assigned_to]?.name : undefined}
-          onClick={() => openTask(task)}
+          onClick={() => !task.__isOptimistic && openTask(task)}
           onDelete={async () => {
             try {
               await removeTask(task.id);
@@ -406,6 +449,8 @@ const TasksPage: React.FC = () => {
             }
           }}
           mode="list"
+          isDeleting={deletingTaskId === task.id}
+          isOptimistic={task.__isOptimistic}
         />
       </div>
     );
@@ -474,7 +519,16 @@ const TasksPage: React.FC = () => {
     );
   };
 
-  if (!user) return <div className="p-6">Загрузка...</div>;
+  if (!user) {
+    return (
+      <div className="p-6">
+        <div className="animate-pulse space-y-4">
+          <div className="h-8 bg-gray-200 rounded w-1/3"></div>
+          <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -494,12 +548,22 @@ const TasksPage: React.FC = () => {
               <span className="text-sm hidden sm:inline">Отчеты</span>
             </button>
             <button
-              onClick={() => setCreatorOpen(true)}
+              onClick={handleOpenCreator}
               className="p-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition-colors flex items-center gap-1"
               title="Создать задачу"
+              disabled={isCreatingTask}
             >
-              <span className="text-lg">+</span>
-              <span className="text-sm hidden sm:inline">Новая задача</span>
+              {isCreatingTask ? (
+                <>
+                  <span className="text-lg animate-spin">⏳</span>
+                  <span className="text-sm hidden sm:inline">Создание...</span>
+                </>
+              ) : (
+                <>
+                  <span className="text-lg">+</span>
+                  <span className="text-sm hidden sm:inline">Новая задача</span>
+                </>
+              )}
             </button>
           </div>
         )}
@@ -507,20 +571,27 @@ const TasksPage: React.FC = () => {
 
       <main className="p-6 grid lg:grid-cols-3 gap-6">
         <section className="space-y-6">
-          <TaskColumn
-            title="Мои текущие задачи"
-            tasks={myTasks}
-            userMap={users}
-            onClick={openTask}
-            onDelete={removeTask}
-            onDragStart={handleDragStart}
-            onDragEnd={handleDragEnd}
-            onDrop={(e) => handleDrop(e, 'active')}
-            onDragOver={(e) => handleDragOver(e, 'active')}
-            onDragLeave={handleDragLeave}
-            status="active"
-            isDraggingOver={dragOverStatus === 'active'}
-          />
+          {myTasks.length === 0 ? (
+            <div className="space-y-4">
+              <h2 className="text-lg font-semibold text-gray-700">Мои текущие задачи</h2>
+              <div className="text-gray-500 text-center py-8">Нет текущих задач</div>
+            </div>
+          ) : (
+            <TaskColumn
+              title="Мои текущие задачи"
+              tasks={myTasks}
+              userMap={users}
+              onClick={openTask}
+              onDelete={removeTask}
+              onDragStart={handleDragStart}
+              onDragEnd={handleDragEnd}
+              onDrop={(e) => handleDrop(e, 'active')}
+              onDragOver={(e) => handleDragOver(e, 'active')}
+              onDragLeave={handleDragLeave}
+              status="active"
+              isDraggingOver={dragOverStatus === 'active'}
+            />
+          )}
 
           {user.role === 'cto' && (
             <TaskColumn
@@ -603,8 +674,11 @@ const TasksPage: React.FC = () => {
 
       {isCreatorOpen && (
         <TaskCreatorModal
-          onClose={() => setCreatorOpen(false)}
-          onCreated={fetchTasks}
+          onClose={() => {
+            setCreatorOpen(false);
+            setTempTask(null);
+          }}
+          onCreated={handleTaskCreated}
           user={user}
           users={users}
         />

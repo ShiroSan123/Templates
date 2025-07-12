@@ -97,6 +97,7 @@ export interface FullTask {
   status: TaskStatus;
   priority: 'low' | 'medium' | 'high';
   is_personal: boolean;
+  __isOptimistic?: boolean; // Добавляем опциональное поле
 }
 
 export interface TasksDashboardProps {
@@ -120,17 +121,20 @@ export interface ReportsModalProps {
   users: Record<string, AppUser>;
 }
 
+// В вашем файле с типами (shared/types.ts)
 export interface TaskCardProps {
   task: FullTask;
   authorName: string;
   assigneeName?: string;
   onClick: () => void;
   onDelete: () => Promise<void>;
-  mode?: 'list' | 'column' | 'grid'; // Сделано необязательным
-  onDragStart?: () => void; // Сделано необязательным
-  onDragEnd?: () => void; // Сделано необязательным
+  mode?: 'list' | 'column' | 'grid';
+  onDragStart?: () => void;
+  onDragEnd?: () => void;
   draggable?: boolean;
-  className?: string; // Добавлено
+  className?: string;
+  isDeleting?: boolean;
+  isOptimistic?: boolean; // Добавляем новое свойство
 }
 
 export interface TaskColumnProps {
@@ -162,9 +166,13 @@ export interface TasksContextType {
   updateTaskStatus: (
     taskId: string,
     status: TaskStatus,
-    assignedTo?: string,
-    date_completed?: string
+    options?: {
+      assignedTo?: string;
+      isPersonal?: boolean;
+      dateCompleted?: string;
+    }
   ) => Promise<void>;
   deleteTask: (taskId: string) => Promise<void>;
   assignTask: (taskId: string, userId: string) => Promise<void>;
+  isLoading: boolean; // Add this line
 }
