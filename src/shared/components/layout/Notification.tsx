@@ -60,7 +60,7 @@ const NotificationsCenter: React.FC = () => {
   const toggleNotifications = () => {
     setIsOpen(!isOpen);
     if (!isOpen) {
-      // Помечаем все как прочитанные при открытии
+      // Помечаем все как прочитанные при 
       setNotifications(notifs => notifs.map(n => ({ ...n, read: true })));
     }
   };
