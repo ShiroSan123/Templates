@@ -4,7 +4,9 @@ import duration from 'dayjs/plugin/duration';
 
 dayjs.extend(duration);
 
-interface Props { dueDate?: string; }
+interface Props { dueDate?: string; 
+  darkMode: boolean;  // Add this line
+}
 
 export const CountdownTimer: React.FC<Props> = ({ dueDate }) => {
   const [now, setNow] = useState<Date>(() => new Date());

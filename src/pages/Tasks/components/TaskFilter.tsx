@@ -17,22 +17,41 @@ interface Props {
   dispatch: React.Dispatch<FiltersAction>;
   currentTab: TabKey;
   setCurrentTab: React.Dispatch<React.SetStateAction<TabKey>>;
+  darkMode: boolean;
 }
 
-export const TaskFilters: React.FC<Props> = ({ filters, dispatch, currentTab, setCurrentTab }) => (
-  <div className="bg-white border border-gray-200 rounded-lg p-4 space-y-4">
+export const TaskFilters: React.FC<Props> = ({ 
+  filters, 
+  dispatch, 
+  currentTab, 
+  setCurrentTab,
+  darkMode 
+}) => (
+  <div className={`border rounded-lg p-4 space-y-4 ${
+    darkMode 
+      ? 'bg-gray-800 border-gray-700 text-white' 
+      : 'bg-white border-gray-200 text-gray-900'
+  }`}>
     <div className="flex flex-col sm:flex-row gap-3">
       <input
         type="text"
         placeholder="Поиск..."
         value={filters.search}
         onChange={e => dispatch({ type: 'SET_SEARCH', payload: e.target.value })}
-        className="flex-grow px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+        className={`flex-grow px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+          darkMode 
+            ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' 
+            : 'border-gray-300'
+        }`}
       />
       <select
         value={filters.priority}
         onChange={e => dispatch({ type: 'SET_PRIORITY', payload: e.target.value })}
-        className="px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+        className={`px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+          darkMode 
+            ? 'bg-gray-700 border-gray-600 text-white' 
+            : 'border-gray-300'
+        }`}
       >
         <option value="all">Все приоритеты</option>
         <option value="low">Низкий</option>
@@ -42,7 +61,11 @@ export const TaskFilters: React.FC<Props> = ({ filters, dispatch, currentTab, se
       <select
         value={filters.time}
         onChange={e => dispatch({ type: 'SET_TIME', payload: e.target.value })}
-        className="px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+        className={`px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+          darkMode 
+            ? 'bg-gray-700 border-gray-600 text-white' 
+            : 'border-gray-300'
+        }`}
       >
         <option value="all">Все задачи</option>
         <option value="today">Сегодня</option>
@@ -51,13 +74,19 @@ export const TaskFilters: React.FC<Props> = ({ filters, dispatch, currentTab, se
       </select>
     </div>
 
-    <div className="flex border-b border-gray-200 pt-2">
+    <div className={`flex border-b pt-2 ${
+      darkMode ? 'border-gray-700' : 'border-gray-200'
+    }`}>
       {(['all', 'completed', 'rejected'] as TabKey[]).map(tab => (
         <button
           key={tab}
           onClick={() => setCurrentTab(tab)}
           className={`px-4 py-2 text-sm font-medium mr-2 ${
-            currentTab === tab ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-600 hover:text-gray-800'
+            currentTab === tab 
+              ? 'text-blue-500 border-b-2 border-blue-500' 
+              : darkMode 
+                ? 'text-gray-400 hover:text-gray-300' 
+                : 'text-gray-600 hover:text-gray-800'
           }`}
         >
           {tab === 'all' && 'Все'}
@@ -68,4 +97,3 @@ export const TaskFilters: React.FC<Props> = ({ filters, dispatch, currentTab, se
     </div>
   </div>
 );
-

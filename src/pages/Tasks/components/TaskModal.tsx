@@ -11,6 +11,7 @@ interface Props {
   onReject: () => void;
   onComplete: () => void;
   onClose: () => void;
+  darkMode: boolean;  // Add this line
 }
 
 export const TaskModal: React.FC<Props> = ({

@@ -9,6 +9,7 @@ interface Props {
   onCreated: () => Promise<void>;
   user: { id: string };
   users: Record<string, { id: string; name: string }>;
+  darkMode: boolean;  // Add this line
 }
 
 export const TaskCreatorModal: React.FC<Props> = ({ onClose, onCreated, user, users }) => {

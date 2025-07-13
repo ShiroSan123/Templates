@@ -96,6 +96,7 @@ export interface FullTask {
   assigned_to: string | null;
   status: TaskStatus;
   priority: 'low' | 'medium' | 'high' | 'heroic' | 'celestial';
+  
   is_personal: boolean;
   __isOptimistic?: boolean; // Добавляем опциональное поле
 }
@@ -119,6 +120,7 @@ export interface ReportsModalProps {
   onClose: () => void;
   tasks: FullTask[];
   users: Record<string, AppUser>;
+  darkMode: boolean;  // Add this line
 }
 
 // В вашем файле с типами (shared/types.ts)
@@ -135,6 +137,7 @@ export interface TaskCardProps {
   className?: string;
   isDeleting?: boolean;
   isOptimistic?: boolean; // Добавляем новое свойство
+  darkMode: boolean;  // Add this line
 }
 
 export interface TaskColumnProps {
@@ -151,6 +154,7 @@ export interface TaskColumnProps {
   status: TaskStatus;
   isDraggingOver: boolean;
   emptyMessage?: string;
+  darkMode: boolean;  // Add this line
 }
 export interface AssignModalProps {
   isOpen: boolean;
