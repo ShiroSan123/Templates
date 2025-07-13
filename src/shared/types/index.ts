@@ -137,7 +137,7 @@ export interface TaskCardProps {
   className?: string;
   isDeleting?: boolean;
   isOptimistic?: boolean; // Добавляем новое свойство
-  darkMode: boolean;  // Add this line
+  darkMode?: boolean;  // Add this line
 }
 
 export interface TaskColumnProps {
