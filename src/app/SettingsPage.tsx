@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAppContext } from './AppContext';
 
 const SettingsPage: React.FC = () => {
@@ -23,9 +23,19 @@ const SettingsPage: React.FC = () => {
     payment: false
   });
 
+  // Текущая активная тема (не меняется до сохранения)
+  const [currentTheme, setCurrentTheme] = useState(settings.darkMode);
+
+  // Применяем тему при загрузке
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', currentTheme);
+  }, [currentTheme]);
+
   const handleSave = () => {
+    // Применяем изменения только при сохранении
     if (tempSettings.darkMode !== settings.darkMode) {
       toggleDarkMode();
+      setCurrentTheme(tempSettings.darkMode);
     }
     setLocale(tempSettings.locale);
     setWorkWeek(tempSettings.workWeek);
@@ -35,7 +45,7 @@ const SettingsPage: React.FC = () => {
 
   const handleReset = () => {
     setTempSettings({
-      darkMode: false,
+      darkMode: settings.darkMode, // Возвращаем текущую тему
       locale: 'ru',
       workWeek: 5,
       apiKeys: {
@@ -64,7 +74,7 @@ const SettingsPage: React.FC = () => {
   };
 
   return (
-    <section className={`py-20 ${tempSettings.darkMode ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}`}>
+    <section className={`py-20 ${currentTheme ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}`}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="text-4xl font-bold font-orbitron mb-10">
           Настройки приложения
@@ -72,31 +82,50 @@ const SettingsPage: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {/* Темная тема */}
-          <div className={`p-6 rounded-xl shadow-lg ${tempSettings.darkMode ? 'bg-gray-800' : 'bg-gray-50'}`}>
+          <div className={`p-6 rounded-xl shadow-lg ${currentTheme ? 'bg-gray-800' : 'bg-gray-50'}`}>
             <h3 className="text-2xl font-semibold mb-4">Тема оформления</h3>
             <div className="flex items-center space-x-4">
               <button
                 onClick={() => setTempSettings({...tempSettings, darkMode: false})}
-                className={`px-4 py-2 rounded-lg transition-colors ${!tempSettings.darkMode ? 'bg-blue-500 text-white' : 'bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600'}`}
+                className={`px-4 py-2 rounded-lg transition-colors ${
+                  !tempSettings.darkMode 
+                    ? 'bg-blue-500 text-white' 
+                    : currentTheme 
+                      ? 'bg-gray-700 hover:bg-gray-600 text-gray-300' 
+                      : 'bg-gray-200 hover:bg-gray-300 text-gray-800'
+                }`}
               >
                 Светлая
               </button>
               <button
                 onClick={() => setTempSettings({...tempSettings, darkMode: true})}
-                className={`px-4 py-2 rounded-lg transition-colors ${tempSettings.darkMode ? 'bg-blue-500 text-white' : 'bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600'}`}
+                className={`px-4 py-2 rounded-lg transition-colors ${
+                  tempSettings.darkMode 
+                    ? 'bg-blue-500 text-white' 
+                    : currentTheme 
+                      ? 'bg-gray-700 hover:bg-gray-600 text-gray-300' 
+                      : 'bg-gray-200 hover:bg-gray-300 text-gray-800'
+                }`}
               >
                 Тёмная
               </button>
             </div>
+            {tempSettings.darkMode !== settings.darkMode && (
+              <p className="mt-2 text-sm text-blue-500">
+                Изменение темы применится после сохранения настроек
+              </p>
+            )}
           </div>
 
           {/* Локализация */}
-          <div className={`p-6 rounded-xl shadow-lg ${tempSettings.darkMode ? 'bg-gray-800' : 'bg-gray-50'}`}>
+          <div className={`p-6 rounded-xl shadow-lg ${currentTheme ? 'bg-gray-800' : 'bg-gray-50'}`}>
             <h3 className="text-2xl font-semibold mb-4">Язык и регион</h3>
             <select
               value={tempSettings.locale}
               onChange={(e) => setTempSettings({...tempSettings, locale: e.target.value})}
-              className="w-full p-2 border rounded dark:bg-gray-700 dark:border-gray-600"
+              className={`w-full p-2 border rounded ${
+                currentTheme ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300 text-gray-800'
+              }`}
             >
               <option value="ru">Русский</option>
               <option value="en">English</option>
@@ -105,41 +134,53 @@ const SettingsPage: React.FC = () => {
               <option value="fr">Français</option>
               <option value="zh">中文</option>
             </select>
-            <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+            <p className={`mt-2 text-sm ${currentTheme ? 'text-gray-400' : 'text-gray-500'}`}>
               Выбранная локаль: {tempSettings.locale}
             </p>
           </div>
 
           {/* Рабочая неделя */}
-          <div className={`p-6 rounded-xl shadow-lg ${tempSettings.darkMode ? 'bg-gray-800' : 'bg-gray-50'}`}>
+          <div className={`p-6 rounded-xl shadow-lg ${currentTheme ? 'bg-gray-800' : 'bg-gray-50'}`}>
             <h3 className="text-2xl font-semibold mb-4">Рабочая неделя</h3>
             <div className="flex items-center space-x-4">
               <button
                 onClick={() => setTempSettings({...tempSettings, workWeek: 5})}
-                className={`px-4 py-2 rounded-lg transition-colors ${tempSettings.workWeek === 5 ? 'bg-blue-500 text-white' : 'bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600'}`}
+                className={`px-4 py-2 rounded-lg transition-colors ${
+                  tempSettings.workWeek === 5 
+                    ? 'bg-blue-500 text-white' 
+                    : currentTheme 
+                      ? 'bg-gray-700 hover:bg-gray-600 text-gray-300' 
+                      : 'bg-gray-200 hover:bg-gray-300 text-gray-800'
+                }`}
               >
                 5 дней
               </button>
               <button
                 onClick={() => setTempSettings({...tempSettings, workWeek: 6})}
-                className={`px-4 py-2 rounded-lg transition-colors ${tempSettings.workWeek === 6 ? 'bg-blue-500 text-white' : 'bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600'}`}
+                className={`px-4 py-2 rounded-lg transition-colors ${
+                  tempSettings.workWeek === 6 
+                    ? 'bg-blue-500 text-white' 
+                    : currentTheme 
+                      ? 'bg-gray-700 hover:bg-gray-600 text-gray-300' 
+                      : 'bg-gray-200 hover:bg-gray-300 text-gray-800'
+                }`}
               >
                 6 дней
               </button>
             </div>
-            <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+            <p className={`mt-2 text-sm ${currentTheme ? 'text-gray-400' : 'text-gray-500'}`}>
               Текущий формат: {tempSettings.workWeek === 5 ? 'Пн-Пт' : 'Пн-Сб'}
             </p>
           </div>
 
           {/* API Keys Section */}
-          <div className={`p-6 rounded-xl shadow-lg ${tempSettings.darkMode ? 'bg-gray-800' : 'bg-gray-50'} md:col-span-2`}>
+          <div className={`p-6 rounded-xl shadow-lg ${currentTheme ? 'bg-gray-800' : 'bg-gray-50'} md:col-span-2`}>
             <h3 className="text-2xl font-semibold mb-4">API Ключи</h3>
             
             <div className="space-y-6">
               {/* Weather API Key */}
               <div>
-                <label htmlFor="weather-api" className="block mb-2 text-sm font-medium">
+                <label htmlFor="weather-api" className={`block mb-2 text-sm font-medium ${currentTheme ? 'text-gray-300' : 'text-gray-700'}`}>
                   Погодный API
                 </label>
                 <div className="relative">
@@ -148,13 +189,15 @@ const SettingsPage: React.FC = () => {
                     type={showApiKey.weather ? "text" : "password"}
                     value={tempSettings.apiKeys.weather}
                     onChange={(e) => handleApiKeyChange('weather', e.target.value)}
-                    className="w-full p-2 pr-10 border rounded dark:bg-gray-700 dark:border-gray-600"
+                    className={`w-full p-2 pr-10 border rounded ${
+                      currentTheme ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300'
+                    }`}
                     placeholder="Введите ключ API для погоды"
                   />
                   <button
                     type="button"
                     onClick={() => toggleApiKeyVisibility('weather')}
-                    className="absolute right-2 top-2 text-gray-500 dark:text-gray-400"
+                    className={`absolute right-2 top-2 ${currentTheme ? 'text-gray-400' : 'text-gray-500'}`}
                   >
                     {showApiKey.weather ? (
                       <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -173,7 +216,7 @@ const SettingsPage: React.FC = () => {
 
               {/* Maps API Key */}
               <div>
-                <label htmlFor="maps-api" className="block mb-2 text-sm font-medium">
+                <label htmlFor="maps-api" className={`block mb-2 text-sm font-medium ${currentTheme ? 'text-gray-300' : 'text-gray-700'}`}>
                   Картографический API
                 </label>
                 <div className="relative">
@@ -182,13 +225,15 @@ const SettingsPage: React.FC = () => {
                     type={showApiKey.maps ? "text" : "password"}
                     value={tempSettings.apiKeys.maps}
                     onChange={(e) => handleApiKeyChange('maps', e.target.value)}
-                    className="w-full p-2 pr-10 border rounded dark:bg-gray-700 dark:border-gray-600"
+                    className={`w-full p-2 pr-10 border rounded ${
+                      currentTheme ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300'
+                    }`}
                     placeholder="Введите ключ API для карт"
                   />
                   <button
                     type="button"
                     onClick={() => toggleApiKeyVisibility('maps')}
-                    className="absolute right-2 top-2 text-gray-500 dark:text-gray-400"
+                    className={`absolute right-2 top-2 ${currentTheme ? 'text-gray-400' : 'text-gray-500'}`}
                   >
                     {showApiKey.maps ? (
                       <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -207,7 +252,7 @@ const SettingsPage: React.FC = () => {
 
               {/* Payment API Key */}
               <div>
-                <label htmlFor="payment-api" className="block mb-2 text-sm font-medium">
+                <label htmlFor="payment-api" className={`block mb-2 text-sm font-medium ${currentTheme ? 'text-gray-300' : 'text-gray-700'}`}>
                   Платежный API
                 </label>
                 <div className="relative">
@@ -216,13 +261,15 @@ const SettingsPage: React.FC = () => {
                     type={showApiKey.payment ? "text" : "password"}
                     value={tempSettings.apiKeys.payment}
                     onChange={(e) => handleApiKeyChange('payment', e.target.value)}
-                    className="w-full p-2 pr-10 border rounded dark:bg-gray-700 dark:border-gray-600"
+                    className={`w-full p-2 pr-10 border rounded ${
+                      currentTheme ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-300'
+                    }`}
                     placeholder="Введите ключ API для платежей"
                   />
                   <button
                     type="button"
                     onClick={() => toggleApiKeyVisibility('payment')}
-                    className="absolute right-2 top-2 text-gray-500 dark:text-gray-400"
+                    className={`absolute right-2 top-2 ${currentTheme ? 'text-gray-400' : 'text-gray-500'}`}
                   >
                     {showApiKey.payment ? (
                       <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -242,11 +289,15 @@ const SettingsPage: React.FC = () => {
           </div>
 
           {/* Кнопки управления */}
-          <div className={`p-6 rounded-xl shadow-lg ${tempSettings.darkMode ? 'bg-gray-800' : 'bg-gray-50'} md:col-span-2`}>
+          <div className={`p-6 rounded-xl shadow-lg ${currentTheme ? 'bg-gray-800' : 'bg-gray-50'} md:col-span-2`}>
             <div className="flex justify-end space-x-4">
               <button
                 onClick={handleReset}
-                className="px-6 py-3 bg-gray-200 dark:bg-gray-700 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors font-medium"
+                className={`px-6 py-3 rounded-lg transition-colors font-medium ${
+                  currentTheme 
+                    ? 'bg-gray-700 hover:bg-gray-600 text-gray-300' 
+                    : 'bg-gray-200 hover:bg-gray-300 text-gray-800'
+                }`}
               >
                 Сбросить
               </button>

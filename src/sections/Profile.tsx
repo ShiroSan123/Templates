@@ -29,7 +29,70 @@ const Profile: React.FC = () => {
     setEditedData(member ? { ...member } : null);
   }, [member]);
 
-  // ... (keep all your existing handler functions unchanged)
+	const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+		const { name, value } = e.target;
+		setEditedData(prev => {
+			if (!prev) return null;
+			return { ...prev, [name]: value };
+		});
+	};
+
+	const handleSocialLinkChange = (key: string, value: string) => {
+		setEditedData(prev => {
+			if (!prev) return null;
+			return {
+				...prev,
+				socialLinks: {
+					...prev.socialLinks,
+					[key]: value
+				}
+			};
+		});
+	};
+
+	const handleSkillChange = (index: number, field: string, value: string) => {
+		setEditedData(prev => {
+			if (!prev || !prev.skills) return null;
+			const newSkills = [...prev.skills];
+			newSkills[index] = {
+				...newSkills[index],
+				[field]: field === 'level' ? parseInt(value) : value
+			};
+			return { ...prev, skills: newSkills };
+		});
+	};
+
+	const handleExperienceChange = (index: number, field: string, value: string) => {
+		setEditedData(prev => {
+			if (!prev || !prev.experience) return null;
+			const newExperience = [...prev.experience];
+			newExperience[index] = {
+				...newExperience[index],
+				[field]: value
+			};
+			return { ...prev, experience: newExperience };
+		});
+	};
+
+	const handleEducationChange = (index: number, field: string, value: string) => {
+		setEditedData(prev => {
+			if (!prev || !prev.education) return null;
+			const newEducation = [...prev.education];
+			newEducation[index] = {
+				...newEducation[index],
+				[field]: value
+			};
+			return { ...prev, education: newEducation };
+		});
+	};
+
+	const handleSaveChanges = () => {
+		if (editedData) {
+			setProfileData(editedData);
+			// Here you would typically make an API call to save the changes to your backend
+			setIsEditModalOpen(false);
+		}
+	};
 
   if (!profileData) {
     return (
@@ -166,7 +229,7 @@ const Profile: React.FC = () => {
 
       {/* Edit Profile Modal */}
       {isEditModalOpen && editedData && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
+        <div className="fixed inset-0 bg-opacity-50 flex items-center justify-center p-4 z-50 backdrop-blur-sm">
           <div className={`rounded-xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto ${settings.darkMode ? 'bg-gray-800' : 'bg-white'}`}>
             <div className="p-6">
               <div className="flex justify-between items-center mb-6">

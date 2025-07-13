@@ -103,6 +103,7 @@ export interface FullTask {
 
 export interface TasksDashboardProps {
   tasks: FullTask[];
+  darkMode?: boolean;  // Add this line
 }
 
 export interface WorkloadChartProps {
