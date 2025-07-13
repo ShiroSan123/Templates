@@ -156,6 +156,7 @@ export interface TaskColumnProps {
   isDraggingOver: boolean;
   emptyMessage?: string;
   darkMode: boolean;  // Add this line
+  noBorder?: boolean;
 }
 export interface AssignModalProps {
   isOpen: boolean;

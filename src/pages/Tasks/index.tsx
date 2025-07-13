@@ -438,8 +438,8 @@ const TasksPage: React.FC = () => {
   });
 
   const containerClasses = clsx(
-    'flex flex-col flex-grow border-2 rounded-2xl transition-all duration-200',
-    darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200',
+    'flex flex-col flex-grow rounded-2xl transition-all duration-200',
+    darkMode ? 'bg-gray-800' : 'bg-white',
     dragOverStatus === 'incoming' ? (darkMode ? 'border-blue-500 bg-blue-900/30' : 'border-blue-500 bg-blue-50') : ''
   );
 
@@ -591,28 +591,55 @@ const TasksPage: React.FC = () => {
 
       <main className="p-6 grid lg:grid-cols-3 gap-6">
         <section className="space-y-6">
-          {myTasks.length === 0 ? (
-            <div className={`space-y-4 p-4 rounded-xl shadow-lg ${darkMode ? 'bg-gray-800' : 'bg-gray-50'}`}>
-              <h2 className={`text-lg font-semibold ${darkMode ? 'text-white' : 'text-gray-900'}`}>Мои текущие задачи</h2>
-              <div className={`text-center py-8 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>Нет текущих задач</div>
+          {/* Обновленный блок "Мои текущие задачи" */}
+          <div className={`rounded-xl shadow-lg p-4 ${
+            darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
+          } ${
+            dragOverStatus === 'active' ? (darkMode ? 'border-blue-500 bg-blue-900/30' : 'border-blue-500 bg-blue-50') : ''
+          }`}
+            onDrop={(e) => handleDrop(e, 'active')}
+            onDragOver={(e) => handleDragOver(e, 'active')}
+            onDragLeave={handleDragLeave}
+          >
+            <h2 className={`text-lg font-semibold mb-3 ${darkMode ? 'text-white' : 'text-gray-900'}`}>Мои текущие задачи</h2>
+            <div className="space-y-3">
+              {myTasks.length === 0 ? (
+                <div className={`text-center py-8 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>Нет текущих задач</div>
+              ) : (
+                myTasks.map(task => (
+                  <div
+                    key={task.id}
+                    draggable
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData('taskId', task.id);
+                      e.dataTransfer.setData('fromStatus', task.status);
+                      e.dataTransfer.effectAllowed = 'move';
+                      handleDragStart(e, task.id, task.status);
+                    }}
+                    onDragEnd={handleDragEnd}
+                    className="cursor-grab active:cursor-grabbing transition-transform duration-100"
+                    data-task-id={task.id}
+                  >
+                    <TaskCard
+                      task={task}
+                      authorName={users[task.author_id]?.name ?? task.author_id}
+                      assigneeName={task.assigned_to ? users[task.assigned_to]?.name : undefined}
+                      onClick={() => openTask(task)}
+                      onDelete={async () => {
+                        try {
+                          await removeTask(task.id);
+                        } catch (error) {
+                          console.error("Failed to delete task:", error);
+                        }
+                      }}
+                      mode="list"
+                      darkMode={darkMode}
+                    />
+                  </div>
+                ))
+              )}
             </div>
-          ) : (
-            <TaskColumn
-              title="Мои текущие задачи"
-              tasks={myTasks}
-              userMap={users}
-              onClick={openTask}
-              onDelete={removeTask}
-              onDragStart={handleDragStart}
-              onDragEnd={handleDragEnd}
-              onDrop={(e) => handleDrop(e, 'active')}
-              onDragOver={(e) => handleDragOver(e, 'active')}
-              onDragLeave={handleDragLeave}
-              status="active"
-              isDraggingOver={dragOverStatus === 'active'}
-              darkMode={darkMode}
-            />
-          )}
+          </div>
 
           {user.role === 'cto' && (
             <TaskColumn

@@ -1,6 +1,7 @@
 import React from 'react';
 import { TaskCard } from './TaskCard';
 import { TaskColumnProps } from '../../../shared/types';
+import clsx from 'clsx';
 
 export const TaskColumn: React.FC<TaskColumnProps> = ({
   title,
@@ -16,6 +17,7 @@ export const TaskColumn: React.FC<TaskColumnProps> = ({
   status,
   isDraggingOver,
   emptyMessage = "Нет задач",
+  darkMode = false,
 }) => {
   const handleDragOverInternal = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -30,24 +32,40 @@ export const TaskColumn: React.FC<TaskColumnProps> = ({
   };
 
   const handleDragLeaveInternal = (e: React.DragEvent<HTMLDivElement>) => {
-  e.preventDefault();
-  e.stopPropagation();
-  onDragLeave?.(e);
-};
+    e.preventDefault();
+    e.stopPropagation();
+    onDragLeave?.(e);
+  };
+
+  const columnClasses = clsx(
+    'rounded-lg p-4 transition-colors duration-200',
+    {
+      'border-blue-500 bg-blue-50': isDraggingOver && !darkMode,
+      'border-blue-500 bg-blue-900/30': isDraggingOver && darkMode,
+      'border-gray-200': !isDraggingOver && !darkMode,
+      'border-gray-700': !isDraggingOver && darkMode,
+    }
+  );
 
   return (
     <div
-      className={`border-2 rounded-lg p-4 transition-colors duration-200 ${
-        isDraggingOver ? 'border-blue-500 bg-blue-50' : 'border-gray-200'
-      }`}
+      className={columnClasses}
       onDrop={handleDropInternal}
       onDragOver={handleDragOverInternal}
       onDragLeave={handleDragLeaveInternal}
     >
-      <h2 className="text-lg font-semibold mb-3">{title}</h2>
+      <h2 className={clsx(
+        "text-lg font-semibold mb-3",
+        darkMode ? "text-white" : "text-gray-900"
+      )}>
+        {title}
+      </h2>
       <div className="space-y-3">
         {tasks.length === 0 ? (
-          <div className="text-center py-4 text-gray-500">
+          <div className={clsx(
+            "text-center py-4",
+            darkMode ? "text-gray-400" : "text-gray-500"
+          )}>
             {emptyMessage}
           </div>
         ) : (
@@ -81,6 +99,7 @@ export const TaskColumn: React.FC<TaskColumnProps> = ({
                   }
                 }}
                 mode="list"
+                darkMode={darkMode}
               />
             </div>
           ))
