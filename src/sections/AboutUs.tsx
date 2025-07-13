@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Code2, TrendingUp, Users } from "lucide-react";
 import { motion } from "framer-motion";
+import { useAppContext } from "@/app/AppContext";
 
 interface AboutUsProps {
   /**
@@ -52,23 +53,34 @@ const fadeInVariants = {
 };
 
 const AboutUs: React.FC<AboutUsProps> = ({ tags = [] }) => {
+  const { settings } = useAppContext();
+  const { darkMode } = settings;
+
+  // Colors for dark/light modes
+  const bgColor = darkMode ? 'bg-gray-900' : 'bg-white';
+  const textColor = darkMode ? 'text-gray-100' : 'text-gray-900';
+  const secondaryTextColor = darkMode ? 'text-gray-300' : 'text-gray-600';
+  const cardBg = darkMode ? 'bg-gray-800' : 'bg-white';
+  const borderColor = darkMode ? 'border-gray-700' : 'border-gray-200';
+  const accentColor = 'text-[var(--accent-color)]'; // Сохраняем акцентный цвет как есть
+
   return (
-    <section className="relative isolate overflow-hidden bg-white py-24 sm:py-32">
+    <section className={`relative isolate overflow-hidden py-24 sm:py-32 ${bgColor}`}>
       {/* Background gradient */}
       <div className="absolute inset-0 -z-10"></div>
 
       {/* Hero */}
-      <div className="mx-auto max-w-5xl px-6 text-center lg:px-8">
+      <div className={`mx-auto max-w-5xl px-6 text-center lg:px-8 ${textColor}`}>
         <motion.h2
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5 }}
-          className="font-orbitron text-4xl sm:text-5xl font-extrabold text-[var(--accent-color)] mb-6"
+          className={`font-orbitron text-4xl sm:text-5xl font-extrabold ${accentColor} mb-6`}
         >
           🤩 Добро пожаловать в Lory.Lab
         </motion.h2>
 
-        <p className="mx-auto mt-4 max-w-3xl text-lg text-[--neutral-darkgray]">
+        <p className={`mx-auto mt-4 max-w-3xl text-lg ${secondaryTextColor}`}>
           Мы — команда энтузиастов, создающая современные веб‑ и мобильные приложения, сервисы и цифровые продукты
           для бизнеса. Нас отличают внимание к деталям, экспертиза и любовь к технологиям.
         </p>
@@ -84,21 +96,21 @@ const AboutUs: React.FC<AboutUsProps> = ({ tags = [] }) => {
             whileInView="visible"
             viewport={{ once: true, amount: 0.4 }}
             custom={idx}
-            className="flex flex-col items-center rounded-2xl bg-white/60 p-4 shadow-md backdrop-blur-lg"
+            className={`flex flex-col items-center rounded-2xl p-4 shadow-md backdrop-blur-lg ${darkMode ? 'bg-gray-800/60' : 'bg-white/60'}`}
           >
-            <div className="mb-2 text-[var(--accent-color)]">{stat.icon}</div>
-            <span className="text-2xl font-bold text-gray-900">{stat.value}</span>
-            <span className="text-sm text-gray-600">{stat.label}</span>
+            <div className={`mb-2 ${accentColor}`}>{stat.icon}</div>
+            <span className={`text-2xl font-bold ${textColor}`}>{stat.value}</span>
+            <span className={`text-sm ${secondaryTextColor}`}>{stat.label}</span>
           </motion.div>
         ))}
       </div>
 
       {/* What you'll learn */}
-      <div className="mx-auto mt-20 max-w-4xl px-6 lg:px-8">
-        <h3 className="font-orbitron text-2xl font-semibold text-[var(--accent-color)] mb-6">
+      <div className={`mx-auto mt-20 max-w-4xl px-6 lg:px-8 ${textColor}`}>
+        <h3 className={`font-orbitron text-2xl font-semibold ${accentColor} mb-6`}>
           Здесь вы сможете узнать:
         </h3>
-        <ul className="space-y-4 text-lg text-[--neutral-darkgray]">
+        <ul className={`space-y-4 text-lg ${secondaryTextColor}`}>
           <li className="flex items-start">
             <span className="mr-2">✅</span>
             <span>о наших последних проектах,</span>
@@ -119,8 +131,8 @@ const AboutUs: React.FC<AboutUsProps> = ({ tags = [] }) => {
       </div>
 
       {/* Values */}
-      <div className="mx-auto mt-20 max-w-6xl px-6 lg:px-8">
-        <h3 className="font-orbitron text-2xl font-semibold text-[var(--accent-color)] mb-8 text-center">
+      <div className={`mx-auto mt-20 max-w-6xl px-6 lg:px-8 ${textColor}`}>
+        <h3 className={`font-orbitron text-2xl font-semibold ${accentColor} mb-8 text-center`}>
           Наши ценности
         </h3>
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -133,10 +145,10 @@ const AboutUs: React.FC<AboutUsProps> = ({ tags = [] }) => {
               viewport={{ once: true, amount: 0.2 }}
               custom={idx}
             >
-              <Card className="h-full">
+              <Card className={`h-full ${cardBg} ${borderColor}`}>
                 <CardContent className="p-6">
-                  <h4 className="text-xl font-semibold mb-2 text-gray-900">{value.title}</h4>
-                  <p className="text-sm text-gray-700 leading-relaxed">{value.text}</p>
+                  <h4 className={`text-xl font-semibold mb-2 ${textColor}`}>{value.title}</h4>
+                  <p className={`text-sm ${secondaryTextColor} leading-relaxed`}>{value.text}</p>
                 </CardContent>
               </Card>
             </motion.div>
@@ -145,11 +157,11 @@ const AboutUs: React.FC<AboutUsProps> = ({ tags = [] }) => {
       </div>
 
       {/* Timeline */}
-      <div className="mx-auto mt-20 max-w-4xl px-6 lg:px-8">
-        <h3 className="font-orbitron text-2xl font-semibold text-[var(--accent-color)] mb-8 text-center">
+      <div className={`mx-auto mt-20 max-w-4xl px-6 lg:px-8 ${textColor}`}>
+        <h3 className={`font-orbitron text-2xl font-semibold ${accentColor} mb-8 text-center`}>
           Наш путь
         </h3>
-        <ol className="relative border-l border-gray-200 dark:border-gray-700">
+        <ol className={`relative border-l ${borderColor}`}>
           {milestones.map((item, idx) => (
             <li key={item.year} className="mb-10 ml-6">
               <motion.span
@@ -166,7 +178,7 @@ const AboutUs: React.FC<AboutUsProps> = ({ tags = [] }) => {
                 whileInView="visible"
                 viewport={{ once: true, amount: 0.3 }}
                 custom={idx}
-                className="text-lg font-semibold text-gray-900"
+                className={`text-lg font-semibold ${textColor}`}
               >
                 {item.year} — {item.title}
               </motion.h4>
@@ -176,7 +188,7 @@ const AboutUs: React.FC<AboutUsProps> = ({ tags = [] }) => {
                 whileInView="visible"
                 viewport={{ once: true, amount: 0.3 }}
                 custom={idx}
-                className="mt-2 text-base text-gray-700"
+                className={`mt-2 text-base ${secondaryTextColor}`}
               >
                 {item.description}
               </motion.p>
@@ -187,8 +199,8 @@ const AboutUs: React.FC<AboutUsProps> = ({ tags = [] }) => {
 
       {/* Tags cloud */}
       {tags.length > 0 && (
-        <div className="mx-auto mt-20 max-w-5xl px-6 lg:px-8 text-center">
-          <h3 className="font-orbitron text-2xl font-semibold text-[var(--accent-color)] mb-6">
+        <div className={`mx-auto mt-20 max-w-5xl px-6 lg:px-8 text-center ${textColor}`}>
+          <h3 className={`font-orbitron text-2xl font-semibold ${accentColor} mb-6`}>
             Наш технологический стек
           </h3>
           <div className="flex flex-wrap justify-center gap-2">
@@ -200,7 +212,7 @@ const AboutUs: React.FC<AboutUsProps> = ({ tags = [] }) => {
                 whileInView="visible"
                 viewport={{ once: true, amount: 0.3 }}
                 custom={idx}
-                className="rounded-full border border-[var(--accent-color)] px-4 py-1 text-sm text-[var(--accent-color)]"
+                className={`rounded-full border px-4 py-1 text-sm ${accentColor} ${borderColor}`}
               >
                 {tag}
               </motion.span>
@@ -214,7 +226,7 @@ const AboutUs: React.FC<AboutUsProps> = ({ tags = [] }) => {
         <Button asChild size="lg" className="btn-neutral">
           <Link to="/about-us/team">О нашей команде</Link>
         </Button>
-        <Button asChild variant="outline" size="lg">
+        <Button asChild variant="outline" size="lg" className={darkMode ? 'bg-gray-800 hover:bg-gray-700' : ''}>
           <Link to="/about-us/stack">О нашем стеке</Link>
         </Button>
       </div>

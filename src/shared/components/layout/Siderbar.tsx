@@ -1,36 +1,27 @@
 import React, { useContext, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDownIcon, ChevronUpIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import { ChevronDownIcon, ChevronUpIcon, MagnifyingGlassIcon, BellIcon } from '@heroicons/react/24/outline';
 import { AuthContext } from '../../context/AuthContext';
+import { useAppContext } from '@/app/AppContext';
 import type { SidebarProps } from '../../types';
 import { sidebarPages, isPage, Page } from '../../../data/pages';
 import NotificationsCenter from './Notification';
 
-const getRelevanceScore = (text: string, query: string): number => {
-  const textLower = text.toLowerCase();
-  const queryLower = query.toLowerCase();
-
-  if (textLower.startsWith(queryLower)) return 0;
-  if (textLower.includes(queryLower)) return 1;
-
-  let minDistance = Infinity;
-  for (let i = 0; i <= textLower.length - queryLower.length; i++) {
-    let distance = 0;
-    for (let j = 0; j < queryLower.length; j++) {
-      if (textLower[i + j] !== queryLower[j]) distance++;
-    }
-    if (distance < minDistance) minDistance = distance;
-  }
-
-  return 2 + minDistance / queryLower.length;
-};
-
-const PageItem: React.FC<{
+interface PageItemProps {
   page: unknown;
   setActiveSection: (section: string) => void;
   depth?: number;
   searchQuery?: string;
-}> = ({ page, setActiveSection, depth = 0, searchQuery = '' }) => {
+  darkMode?: boolean;
+}
+
+const PageItem: React.FC<PageItemProps> = ({ 
+  page, 
+  setActiveSection, 
+  depth = 0, 
+  searchQuery = '',
+  darkMode = false 
+}) => {
   const [openSubMenus, setOpenSubMenus] = useState<{ [key: string]: boolean }>({});
 
   if (!isPage(page)) return null;
@@ -51,7 +42,7 @@ const PageItem: React.FC<{
     return (
       <>
         {text.substring(0, index)}
-        <span className="bg-yellow-200">
+        <span className={darkMode ? "bg-yellow-600 text-white" : "bg-yellow-200"}>
           {text.substring(index, index + query.length)}
         </span>
         {text.substring(index + query.length)}
@@ -64,14 +55,22 @@ const PageItem: React.FC<{
       <div className="flex items-center justify-between">
         <Link
           to={page.pathSidebar || page.path}
-          className={`block py-2 px-3 text-[--neutral-darkgray] hover:text-[--neutral-teal] hover:bg-white rounded-2xl subtle-glow transition-colors duration-300 flex-1 ${depth > 0 ? 'text-sm ml-4' : ''}`}
+          className={`block py-2 px-3 ${
+            darkMode 
+              ? 'text-gray-300 hover:text-white hover:bg-gray-700' 
+              : 'text-gray-700 hover:text-[--neutral-teal] hover:bg-gray-100'
+          } rounded-2xl transition-colors duration-300 flex-1 ${
+            depth > 0 ? 'text-sm ml-4' : ''
+          }`}
           onClick={() => setActiveSection(page.name)}
         >
           {searchQuery ? highlightMatch(page.name, searchQuery) : page.name}
         </Link>
         {page.subPages && page.subPages.length > 0 && (
           <button
-            className="px-2 py-2 text-[--neutral-darkgray] hover:text-[--neutral-teal] transition-colors duration-300"
+            className={`px-2 py-2 ${
+              darkMode ? 'text-gray-400 hover:text-white' : 'text-gray-500 hover:text-[--neutral-teal]'
+            } transition-colors duration-300`}
             onClick={() => toggleSubMenu(page.name)}
           >
             {openSubMenus[page.name] ? (
@@ -91,6 +90,7 @@ const PageItem: React.FC<{
               setActiveSection={setActiveSection}
               depth={depth + 1}
               searchQuery={searchQuery}
+              darkMode={darkMode}
             />
           ))}
         </div>
@@ -99,11 +99,17 @@ const PageItem: React.FC<{
   );
 };
 
-const Sidebar: React.FC<SidebarProps> = ({ setActiveSection, toggleProfile }) => {
+const Sidebar: React.FC<SidebarProps> = ({ 
+  setActiveSection, 
+  toggleProfile,
+  darkMode = false 
+}) => {
   const authContext = useContext(AuthContext);
+  const { settings } = useAppContext();
   const isAuthenticated = !!authContext?.user;
   const userName = authContext?.user?.name || '';
   const [searchQuery, setSearchQuery] = useState('');
+  const [showNotifications, setShowNotifications] = useState(false);
 
   const filteredPages = useMemo(() => {
     if (!searchQuery) return sidebarPages;
@@ -123,21 +129,40 @@ const Sidebar: React.FC<SidebarProps> = ({ setActiveSection, toggleProfile }) =>
     };
 
     return filterPages(sidebarPages);
-  }, [searchQuery, sidebarPages]);
+  }, [searchQuery]);
+
+  const toggleNotifications = () => {
+    setShowNotifications(!showNotifications);
+  };
+
+  // Use the darkMode prop or fall back to settings.darkMode
+  const currentDarkMode = darkMode ?? settings.darkMode;
 
   return (
-    <div className="w-full bg-neutral-200 md:bg-white md:w-64 text-[--neutral-darkgray] h-full md:fixed md:h-screen shadow-lg border-r border-gray-300 flex flex-col">
+    <div className={`w-full ${
+      currentDarkMode 
+        ? 'bg-gray-800 border-gray-700' 
+        : 'bg-white border-gray-300'
+    } md:w-64 h-full md:fixed md:h-screen shadow-lg border-r flex flex-col transition-colors duration-300`}>
       <div className="p-6">
-        <h1 className="text-2xl font-bold font-orbitron text-[--neutral-teal]">Lory.co</h1>
+        <h1 className={`text-2xl font-bold font-orbitron ${
+          currentDarkMode ? 'text-teal-400' : 'text-[--neutral-teal]'
+        }`}>Lory.co</h1>
 
         <div className="mt-4 relative">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <MagnifyingGlassIcon className="h-5 w-5 text-gray-400" />
+          <div className={`absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none ${
+            currentDarkMode ? 'text-gray-400' : 'text-gray-500'
+          }`}>
+            <MagnifyingGlassIcon className="h-5 w-5" />
           </div>
           <input
             type="text"
             placeholder="Поиск страниц..."
-            className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[--neutral-teal] focus:border-transparent"
+            className={`block w-full pl-10 pr-3 py-2 border ${
+              currentDarkMode 
+                ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400 focus:ring-teal-500' 
+                : 'border-gray-300 focus:ring-[--neutral-teal]'
+            } rounded-2xl focus:outline-none focus:ring-2 focus:border-transparent`}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -150,11 +175,14 @@ const Sidebar: React.FC<SidebarProps> = ({ setActiveSection, toggleProfile }) =>
               page={page}
               setActiveSection={setActiveSection}
               searchQuery={searchQuery}
+              darkMode={currentDarkMode}
             />
           ))}
 
           {filteredPages.length === 0 && (
-            <div className="text-center py-4 text-gray-500">
+            <div className={`text-center py-4 ${
+              currentDarkMode ? 'text-gray-400' : 'text-gray-500'
+            }`}>
               Ничего не найдено
             </div>
           )}
@@ -162,12 +190,29 @@ const Sidebar: React.FC<SidebarProps> = ({ setActiveSection, toggleProfile }) =>
       </div>
       
       <div className="mt-auto p-6">
-        <div className="flex items-center justify-between">
-          <NotificationsCenter />
+        <div className="flex items-center justify-between gap-2">
+          {isAuthenticated && (
+            <button
+              onClick={toggleNotifications}
+              className={`p-2 rounded-full ${
+                currentDarkMode 
+                  ? 'text-gray-300 hover:text-white hover:bg-gray-700' 
+                  : 'text-gray-600 hover:text-[--neutral-teal] hover:bg-gray-100'
+              } transition-colors duration-300 relative`}
+              aria-label="Уведомления"
+            >
+              <BellIcon className="h-5 w-5" />
+              <span className="absolute top-0 right-0 h-2 w-2 rounded-full bg-red-500"></span>
+            </button>
+          )}
           
           {isAuthenticated ? (
             <button
-              className="py-2 px-3 rounded-2xl text-[--neutral-darkgray] font-semibold font-inter hover:text-[--neutral-teal] subtle-glow transition-colors duration-300 text-left"
+              className={`py-2 px-3 rounded-2xl font-semibold font-inter ${
+                currentDarkMode
+                  ? 'text-gray-300 hover:text-white hover:bg-gray-700'
+                  : 'text-gray-700 hover:text-[--neutral-teal] hover:bg-gray-100'
+              } transition-colors duration-300 text-left flex-1`}
               onClick={toggleProfile}
             >
               Привет, {userName}!
@@ -175,7 +220,11 @@ const Sidebar: React.FC<SidebarProps> = ({ setActiveSection, toggleProfile }) =>
           ) : (
             <Link
               to="/login"
-              className="py-2 px-3 rounded-2xl text-center block transition-all duration-300"
+              className={`py-2 px-3 rounded-2xl text-center block transition-all duration-300 flex-1 ${
+                currentDarkMode
+                  ? 'bg-teal-600 hover:bg-teal-700 text-white'
+                  : 'bg-[--neutral-teal] hover:bg-teal-600 text-white'
+              }`}
               onClick={() => setActiveSection('Вход')}
             >
               Авторизоваться
@@ -183,6 +232,17 @@ const Sidebar: React.FC<SidebarProps> = ({ setActiveSection, toggleProfile }) =>
           )}
         </div>
       </div>
+
+      {/* Notifications Panel */}
+      {showNotifications && (
+        <div className={`absolute right-0 bottom-16 mb-2 mr-2 w-72 rounded-lg shadow-xl border z-10 ${
+          currentDarkMode 
+            ? 'bg-gray-800 border-gray-700' 
+            : 'bg-white border-gray-200'
+        }`}>
+          <NotificationsCenter darkMode={currentDarkMode} />
+        </div>
+      )}
     </div>
   );
 };

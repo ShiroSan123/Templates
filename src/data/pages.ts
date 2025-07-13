@@ -22,6 +22,7 @@ import LoryDetailedProject from '../sections/LoryDetailedProject';
 import CalendarPage from '@/sections/Calendar';
 import Dashboard from '@/shared/components/layout/Dashboard';
 import NotificationsCenter from '@/shared/components/layout/Notification';
+import SettingsPage from '@/app/SettingsPage';
 
 export interface Page {
   name: string;
@@ -188,6 +189,13 @@ export const pages: Page[] = [
     name: 'Уведомления',
     path: '/Notification',
     components: [NotificationsCenter],
+    tags: ['teal-accent'],
+    showInSidebar: false,
+  },
+  {
+    name: 'Настройки',
+    path: '/SettingsPage',
+    components: [SettingsPage],
     tags: ['teal-accent'],
     showInSidebar: true,
   }

@@ -59,6 +59,20 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
+.dark {
+  /* Тёмная тема */
+  --color-bg-base: theme('colors.cosmic.dark');
+  --color-bg-inverted: theme('colors.cosmic.light');
+  --color-bg-card: theme('colors.cosmic.navy');
+  --color-text-base: theme('colors.cosmic.light');
+  --color-text-inverted: theme('colors.cosmic.dark');
+  --color-text-muted: theme('colors.gray.400');
+  --color-primary: theme('colors.cosmic.neon');
+  --color-primary-dark: theme('colors.blue.400');
+  --color-accent: theme('colors.cosmic.purple');
+  --color-accent-dark: theme('colors.purple.600');
+}
+
 /* Основной фон */
 body {
   @apply bg-[--neutral-offwhite] text-[--neutral-darkgray];

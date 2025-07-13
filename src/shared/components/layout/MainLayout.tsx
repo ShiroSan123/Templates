@@ -6,7 +6,8 @@ import Breadcrumbs from './Breadcrumbs';
 import ProfilePanel from '../../../widgets/ProfilePanel';
 import { MinusIcon, UserIcon } from '@heroicons/react/24/outline';
 import type { MainLayoutProps } from '../../types';
-import { useAuth } from '../../context/AuthContext';        // ⬅️  новое
+import { useAuth } from '../../context/AuthContext';
+import { useAppContext } from '@/app/AppContext';
 
 const MainLayout: React.FC<MainLayoutProps> = ({
   activeSection,
@@ -22,11 +23,11 @@ const MainLayout: React.FC<MainLayoutProps> = ({
     toggleProfile,
   } = useSlidingPanels();
 
-  const { user } = useAuth();                               // ⬅️  текущее состояние авторизации
-  const navigate  = useNavigate();                          // ⬅️  роутинг
-  const location  = useLocation();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { settings } = useAppContext();
 
-  /* ------------------------------------------------------------ */
   useEffect(() => {
     const handler = () => {
       if (location.pathname === '/') setActiveSection('Главная');
@@ -35,8 +36,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
     return () => window.removeEventListener('updateActiveSection', handler);
   }, [location.pathname, setActiveSection]);
 
-  /* ------------------------------------------------------------ */
-  const handleUserIconClick = () => {                        // ⬅️  новый обработчик
+  const handleUserIconClick = () => {
     if (user) {
       navigate(`/profile/${user.id}`);
     } else {
@@ -44,25 +44,38 @@ const MainLayout: React.FC<MainLayoutProps> = ({
     }
   };
 
-  /* ------------------------------------------------------------ */
   return (
-    <div className="min-h-screen bg-[--neutral-offwhite] flex flex-col md:flex-row">
+    <div className={`min-h-screen flex flex-col md:flex-row ${
+      settings.darkMode ? 'dark bg-gray-900' : 'bg-[--neutral-offwhite]'
+    }`}>
       {/* Mobile Top Bar */}
-      <div className="md:hidden flex items-center justify-between p-4 bg-white shadow sticky top-0 z-20">
+      <div className={`md:hidden flex items-center justify-between p-4 ${
+        settings.darkMode ? 'bg-gray-800' : 'bg-white'
+      } shadow sticky top-0 z-20`}>
         <button onClick={toggleSidebar}>
-          <MinusIcon className="h-6 w-6 text-[--neutral-darkgray]" />
+          <MinusIcon className={`h-6 w-6 ${
+            settings.darkMode ? 'text-gray-300' : 'text-[--neutral-darkgray]'
+          }`} />
         </button>
 
-        <h1 className="text-xl font-bold text-[--neutral-teal]">Lory.co</h1>
+        <h1 className={`text-xl font-bold ${
+          settings.darkMode ? 'text-gray-100' : 'text-[--neutral-teal]'
+        }`}>Lory.co</h1>
 
         <button onClick={handleUserIconClick}>
-          <UserIcon className="h-6 w-6 text-[--neutral-darkgray]" />
+          <UserIcon className={`h-6 w-6 ${
+            settings.darkMode ? 'text-gray-300' : 'text-[--neutral-darkgray]'
+          }`} />
         </button>
       </div>
 
       {/* Sidebar Desktop */}
       <div className="hidden md:block">
-        <Sidebar setActiveSection={setActiveSection} toggleProfile={toggleProfile} />
+        <Sidebar 
+          setActiveSection={setActiveSection} 
+          toggleProfile={toggleProfile} 
+          darkMode={settings.darkMode}
+        />
       </div>
 
       {/* Sidebar Drawer Mobile */}
@@ -72,28 +85,42 @@ const MainLayout: React.FC<MainLayoutProps> = ({
           <div
             className={`relative w-4/5 max-w-xs h-full shadow-lg transform transition-transform duration-300 ${
               isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
-            }`}
+            } ${settings.darkMode ? 'bg-gray-800' : 'bg-white'}`}
           >
-            <Sidebar setActiveSection={setActiveSection} toggleProfile={toggleProfile} />
+            <Sidebar 
+              setActiveSection={setActiveSection} 
+              toggleProfile={toggleProfile} 
+              darkMode={settings.darkMode}
+            />
           </div>
         </div>
       )}
 
-      <div className="flex-1 flex flex-col md:ml-64">
-        <Breadcrumbs activeSection={activeSection} currentPath={location.pathname} />
+      <div className={`flex-1 flex flex-col md:ml-64 ${
+        settings.darkMode ? 'dark:bg-gray-900' : 'bg-[--neutral-offwhite]'
+      }`}>
+        <Breadcrumbs 
+          activeSection={activeSection} 
+          currentPath={location.pathname} 
+          darkMode={settings.darkMode}
+        />
         <div className="flex-1">{children}</div>
       </div>
 
-      {/* Profile Panel (остаётся как было) */}
+      {/* Profile Panel */}
       {isProfileVisible && !isSidebarVisible && (
         <div className="fixed inset-0 z-40 flex justify-end">
           <div className="absolute inset-0" onClick={toggleProfile}></div>
           <div
-            className={`w-4/5 sm:w-80 text-[--neutral-darkgray] h-screen flex flex-col transform transition-transform duration-300 ${
+            className={`w-4/5 sm:w-80 h-screen flex flex-col transform transition-transform duration-300 ${
               isProfileOpen ? 'translate-x-0' : 'translate-x-full'
-            }`}
+            } ${settings.darkMode ? 'bg-gray-800' : 'bg-white'}`}
           >
-            <ProfilePanel isOpen={isProfileOpen} toggleProfile={toggleProfile} />
+            <ProfilePanel 
+              isOpen={isProfileOpen} 
+              toggleProfile={toggleProfile} 
+              darkMode={settings.darkMode}
+            />
           </div>
         </div>
       )}

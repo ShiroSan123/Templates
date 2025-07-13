@@ -11,6 +11,8 @@ import ProjectsPage from '../sections/Projects';
 import ProjectsDetailedPage from '../sections/ProjectDetailsPage';
 import ScrollToTop from '../shared/utils/scrollToTop';
 import NotFoundPage from '../pages/404';
+import { AppProvider } from './AppContext';
+import { ThemeWrapper } from '@/components/ui/ThemeWrapper';
 
 const App: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>('Главная');
@@ -27,25 +29,30 @@ const App: React.FC = () => {
     ));
 
   return (
-    <AuthProvider>
-      <TasksProvider> {/* ✅ добавлено */}
-        <BrowserRouter>
-          <ScrollToTop />
-          <MainLayout activeSection={activeSection} setActiveSection={setActiveSection}>
-            <Routes>
-              <Route path="/companies" element={<CompaniesListPage />} />
-              <Route path="/companies/:companySlug" element={<CompanyProfilePage />} />
-              <Route path="/companies/:companySlug/projects" element={<ProjectsPage />} />
-              <Route
-                path="/companies/:companySlug/projects/:projectId"
-                element={<ProjectsDetailedPage />}
-              />
-              {renderRoutes(pages)}
-            </Routes>
-          </MainLayout>
-        </BrowserRouter>
-      </TasksProvider> {/* ✅ закрыто */}
-    </AuthProvider>
+    <AppProvider>
+      <AuthProvider>
+        <TasksProvider>
+          <BrowserRouter>
+            <ScrollToTop />
+            <ThemeWrapper>
+              <MainLayout activeSection={activeSection} setActiveSection={setActiveSection}>
+                <Routes>
+                  <Route path="/companies" element={<CompaniesListPage />} />
+                  <Route path="/companies/:companySlug" element={<CompanyProfilePage />} />
+                  <Route path="/companies/:companySlug/projects" element={<ProjectsPage />} />
+                  <Route
+                    path="/companies/:companySlug/projects/:projectId"
+                    element={<ProjectsDetailedPage />}
+                  />
+                  {renderRoutes(pages)}
+                  <Route path="*" element={<NotFoundPage />} />
+                </Routes>
+              </MainLayout>
+            </ThemeWrapper>
+          </BrowserRouter>
+        </TasksProvider>
+      </AuthProvider>
+    </AppProvider>
   );
 };
 

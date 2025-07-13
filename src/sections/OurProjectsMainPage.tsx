@@ -6,12 +6,15 @@ import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAppContext } from "@/app/AppContext";
 
 const CARD_GAP = 16; // px (Tailwind gap-4)
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 const OurProjectsSlider: React.FC = () => {
+  const { settings } = useAppContext();
+  const isDarkMode = settings.darkMode;
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -97,21 +100,21 @@ const OurProjectsSlider: React.FC = () => {
 
   if (loading) {
     return (
-      <section className="flex items-center justify-center py-24">
-        <Loader2 className="h-8 w-8 animate-spin text-[var(--accent-color)]" />
+      <section className={`flex items-center justify-center py-24 ${isDarkMode ? 'bg-gray-900' : 'bg-white'}`}>
+        <Loader2 className={`h-8 w-8 animate-spin ${isDarkMode ? 'text-blue-400' : 'text-[var(--accent-color)]'}`} />
       </section>
     );
   }
 
   return (
-    <section className="relative py-10">
-      <h2 className="mb-10 text-center font-orbitron text-4xl font-bold text-[var(--accent-color)]">
+    <section className={`relative py-10 ${isDarkMode ? 'bg-gray-900' : 'bg-white'}`}>
+      <h2 className={`mb-10 text-center font-orbitron text-4xl font-bold ${isDarkMode ? 'text-blue-400' : 'text-[var(--accent-color)]'}`}>
         <Link to="/projects" className="inline-block hover:underline">
           Наши проекты
         </Link>
       </h2>
 
-      {error && <p className="text-center text-[var(--accent-hover)]">{error}</p>}
+      {error && <p className={`text-center ${isDarkMode ? 'text-red-400' : 'text-[var(--accent-hover)]'}`}>{error}</p>}
 
       <div ref={containerRef} className="relative mx-auto max-w-6xl overflow-hidden px-4">
         {/* track */}
@@ -125,7 +128,7 @@ const OurProjectsSlider: React.FC = () => {
         >
           {projects.map((project) => (
             <div key={project.id} style={{ width: `${100 / projects.length}%` }} className="flex-shrink-0">
-              <ProjectCard project={project} />
+              <ProjectCard project={project} isDarkMode={isDarkMode} />
             </div>
           ))}
         </div>
@@ -133,8 +136,8 @@ const OurProjectsSlider: React.FC = () => {
         {/* arrows */}
         {projects.length > itemsPerView && (
           <>
-            <NavButton direction="prev" onClick={goPrev} disabled={index === 0} />
-            <NavButton direction="next" onClick={goNext} disabled={index === projects.length - itemsPerView} />
+            <NavButton direction="prev" onClick={goPrev} disabled={index === 0} isDarkMode={isDarkMode} />
+            <NavButton direction="next" onClick={goNext} disabled={index === projects.length - itemsPerView} isDarkMode={isDarkMode} />
           </>
         )}
       </div>
@@ -143,9 +146,12 @@ const OurProjectsSlider: React.FC = () => {
 };
 
 /* card */
-interface CardProps { project: Project; }
+interface CardProps { 
+  project: Project;
+  isDarkMode: boolean;
+}
 const cardVariants = { hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0 } };
-const ProjectCard: React.FC<CardProps> = ({ project }) => (
+const ProjectCard: React.FC<CardProps> = ({ project, isDarkMode }) => (
   <AnimatePresence initial={false}>
     <motion.div
       variants={cardVariants}
@@ -153,45 +159,87 @@ const ProjectCard: React.FC<CardProps> = ({ project }) => (
       whileInView="visible"
       viewport={{ once: true, amount: 0.3 }}
       transition={{ duration: 0.4 }}
-      className="h-full w-full rounded-2xl bg-white p-6 shadow-md transition-shadow hover:shadow-xl"
+      className={`h-full w-full rounded-2xl p-6 shadow-md transition-all hover:shadow-xl ${
+        isDarkMode 
+          ? 'bg-gray-800 hover:bg-gray-700 border border-gray-700' 
+          : 'bg-white hover:bg-gray-50'
+      }`}
     >
-        <div className="mb-2 flex items-start justify-between">
-					<Link to={`/projects/${project.id}`} className="flex h-full flex-col">
-          <h3 className="flex items-center gap-2 font-orbitron text-lg font-semibold text-[var(--accent-color)]">
+      <div className="mb-2 flex items-start justify-between">
+        <Link to={`/projects/${project.id}`} className="flex h-full flex-col">
+          <h3 className={`flex items-center gap-2 font-orbitron text-lg font-semibold ${
+            isDarkMode ? 'text-blue-400' : 'text-[var(--accent-color)]'
+          }`}>
             <span className="text-2xl">{project.icon}</span>
             {project.title}
           </h3>
-					</Link>
-          <span
-            className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium ${project.status === "completed" ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"}`}
-          >
-            {project.status === "completed" ? "Готов" : "В разработке"}
-          </span>
-        </div>
-        <p className="line-clamp-3 text-[--neutral-darkgray] leading-relaxed">{project.description}</p>
-        <div className="mt-4 flex-1">
-          <strong className="mb-1 block text-gray-800">Технологии:</strong>
-          <ul className="flex flex-wrap gap-1.5">
-            {project.technologies.map((tech) => (
-              <span key={tech.name} className="rounded-full bg-blue-50 px-3 py-1 text-xs text-blue-700">
-                {tech.name}
-              </span>
-            ))}
-          </ul>
-        </div>
-        <footer className="mt-4 flex items-center gap-2 text-xs text-gray-500">Команда: {project.team_name}</footer>
+        </Link>
+        <span
+          className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium ${
+            project.status === "completed" 
+              ? isDarkMode 
+                ? 'bg-green-900/50 text-green-300' 
+                : 'bg-green-100 text-green-700'
+              : isDarkMode 
+                ? 'bg-yellow-900/50 text-yellow-300' 
+                : 'bg-yellow-100 text-yellow-700'
+          }`}
+        >
+          {project.status === "completed" ? "Готов" : "В разработке"}
+        </span>
+      </div>
+      <p className={`line-clamp-3 leading-relaxed ${
+        isDarkMode ? 'text-gray-300' : 'text-[--neutral-darkgray]'
+      }`}>
+        {project.description}
+      </p>
+      <div className="mt-4 flex-1">
+        <strong className={`mb-1 block ${
+          isDarkMode ? 'text-gray-300' : 'text-gray-800'
+        }`}>
+          Технологии:
+        </strong>
+        <ul className="flex flex-wrap gap-1.5">
+          {project.technologies.map((tech) => (
+            <span 
+              key={tech.name} 
+              className={`rounded-full px-3 py-1 text-xs ${
+                isDarkMode 
+                  ? 'bg-blue-900/30 text-blue-300' 
+                  : 'bg-blue-50 text-blue-700'
+              }`}
+            >
+              {tech.name}
+            </span>
+          ))}
+        </ul>
+      </div>
+      <footer className={`mt-4 flex items-center gap-2 text-xs ${
+        isDarkMode ? 'text-gray-400' : 'text-gray-500'
+      }`}>
+        Команда: {project.team_name}
+      </footer>
     </motion.div>
   </AnimatePresence>
 );
 
 /* arrow button */
-interface NavButtonProps { direction: "prev" | "next"; onClick: () => void; disabled: boolean; }
-const NavButton: React.FC<NavButtonProps> = ({ direction, onClick, disabled }) => (
+interface NavButtonProps { 
+  direction: "prev" | "next"; 
+  onClick: () => void; 
+  disabled: boolean;
+  isDarkMode: boolean;
+}
+const NavButton: React.FC<NavButtonProps> = ({ direction, onClick, disabled, isDarkMode }) => (
   <Button
     size="icon"
     onClick={onClick}
     disabled={disabled}
-    className="absolute top-1/2 hidden -translate-y-1/2 bg-white shadow-md md:flex"
+    className={`absolute top-1/2 hidden -translate-y-1/2 shadow-md md:flex ${
+      isDarkMode 
+        ? 'bg-gray-700 hover:bg-gray-600 text-gray-300' 
+        : 'bg-white hover:bg-gray-100 text-gray-800'
+    }`}
     style={direction === "prev" ? { left: -24 } : { right: -24 }}
   >
     {direction === "prev" ? <ChevronLeft className="h-5 w-5" /> : <ChevronRight className="h-5 w-5" />}

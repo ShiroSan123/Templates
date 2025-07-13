@@ -2,22 +2,29 @@ import React from 'react';
 import { Link, useLocation, matchPath } from 'react-router-dom';
 import { pages } from '../../../data/pages';
 import { employers } from '../../../data/companies';
+import { useAppContext } from '@/app/AppContext';
 
 interface Breadcrumb {
   name: string;
   path: string;
 }
 
+interface BreadcrumbsProps {
+  activeSection: string;
+  currentPath: string;
+  darkMode?: boolean;
+}
+
 const findPageByPath = (path: string, pageList: typeof pages): Breadcrumb | undefined => {
   for (const page of pageList) {
     const match = matchPath(page.path, path);
     if (match) {
-      // Если путь содержит :companySlug
+      // Handle company slug paths
       if (page.path.includes(':companySlug')) {
         const slug = match.params.companySlug;
         const company = employers.find((e) => e.slug === slug);
         if (company) {
-          // Проверка на проекты компании
+          // Handle company projects
           if (page.path.includes('/projects/:projectId')) {
             const projectId = match.params.projectId;
             const project = company.projects.find((p) => p.id.toString() === projectId);
@@ -25,7 +32,7 @@ const findPageByPath = (path: string, pageList: typeof pages): Breadcrumb | unde
               return { name: project.name, path };
             }
           }
-          // Проверка на страницу проектов
+          // Handle projects page
           if (page.path.endsWith('/projects')) {
             return { name: 'Проекты', path };
           }
@@ -42,8 +49,6 @@ const findPageByPath = (path: string, pageList: typeof pages): Breadcrumb | unde
   return undefined;
 };
 
-
-
 const buildBreadcrumbTrail = (path: string, pageList: typeof pages): Breadcrumb[] => {
   const trail: Breadcrumb[] = [];
   const segments = path.split('/').filter(Boolean);
@@ -59,39 +64,70 @@ const buildBreadcrumbTrail = (path: string, pageList: typeof pages): Breadcrumb[
   return trail;
 };
 
-interface BreadcrumbsProps {
-  activeSection: string;
-  currentPath: string;
-}
-
-const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ activeSection, currentPath }) => {
+const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ 
+  activeSection, 
+  currentPath,
+  darkMode = false
+}) => {
+  const { settings } = useAppContext();
   const breadcrumbTrail = buildBreadcrumbTrail(currentPath, pages);
   const location = useLocation();
 
+  // Use the darkMode prop or fall back to settings.darkMode
+  const currentDarkMode = darkMode ?? settings.darkMode;
+
   return (
-    <div className="bg-[rgba(229,231,235,0.7)] p-4 border-b border-[rgba(79,209,197,0.5)] sticky top-0 z-10 backdrop-blur-sm">
+    <div className={`
+      p-4 border-b sticky top-0 z-10 backdrop-blur-sm
+      ${currentDarkMode 
+        ? 'bg-gray-800/70 border-gray-600' 
+        : 'bg-[rgba(229,231,235,0.7)] border-[rgba(79,209,197,0.5)]'
+      }
+    `}>
       <nav aria-label="Breadcrumb">
         <ol className="inline-flex items-center space-x-2 flex-wrap">
           <li className="inline-flex items-center">
             <Link
               to="/"
-              className="text-[--neutral-teal] hover:text-[--neutral-coral] transition-colors duration-300 text-sm md:text-base"
+              className={`
+                transition-colors duration-300 text-sm md:text-base
+                ${currentDarkMode 
+                  ? 'text-teal-400 hover:text-teal-300' 
+                  : 'text-[--neutral-teal] hover:text-[--neutral-coral]'
+                }
+              `}
             >
               Главная
             </Link>
           </li>
           {breadcrumbTrail.map((crumb, index) => (
             <React.Fragment key={crumb.path}>
-              <li><span className="text-[--neutral-darkgray] mx-2">/</span></li>
+              <li>
+                <span className={`
+                  mx-2
+                  ${currentDarkMode ? 'text-gray-400' : 'text-[--neutral-darkgray]'}
+                `}>
+                  /
+                </span>
+              </li>
               <li className="inline-flex items-center">
                 {index === breadcrumbTrail.length - 1 ? (
-                  <span className="text-[--neutral-darkgray] font-medium text-sm md:text-base">
+                  <span className={`
+                    font-medium text-sm md:text-base
+                    ${currentDarkMode ? 'text-gray-300' : 'text-[--neutral-darkgray]'}
+                  `}>
                     {crumb.name}
                   </span>
                 ) : (
                   <Link
                     to={crumb.path}
-                    className="text-[--neutral-teal] hover:text-[--neutral-coral] transition-colors duration-300 text-sm md:text-base"
+                    className={`
+                      transition-colors duration-300 text-sm md:text-base
+                      ${currentDarkMode 
+                        ? 'text-teal-400 hover:text-teal-300' 
+                        : 'text-[--neutral-teal] hover:text-[--neutral-coral]'
+                      }
+                    `}
                   >
                     {crumb.name}
                   </Link>

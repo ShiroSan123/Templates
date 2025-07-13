@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Employer, employers as initialEmployers } from '../../data/companies';
+import { useAppContext } from '@/app/AppContext';
 
 const CompaniesListPage: React.FC = () => {
+  const { settings } = useAppContext();
+  const { darkMode } = settings;
   const [employers, setEmployers] = useState<Employer[]>(initialEmployers);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [newCompany, setNewCompany] = useState<Omit<Employer, 'id' | 'slug' | 'projects'> & { id?: number, slug?: string }>({
@@ -41,7 +44,7 @@ const CompaniesListPage: React.FC = () => {
       ...newCompany,
       id: employers.length > 0 ? Math.max(...employers.map(c => c.id)) + 1 : 1,
       slug: generateSlug(newCompany.name),
-      projects: [] // Добавляем пустой массив проектов
+      projects: []
     };
 
     setEmployers([...employers, companyToAdd]);
@@ -60,11 +63,11 @@ const CompaniesListPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen py-12 px-6 relative">
+    <div className={`min-h-screen py-12 px-6 relative ${darkMode ? 'bg-gray-900 text-gray-100' : 'bg-gray-50 text-gray-900'}`}>
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-16">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">Наши работодатели</h1>
-          <p className="text-xl text-gray-600 mx-auto max-w-2xl">
+          <h1 className={`text-4xl font-bold mb-4 ${darkMode ? 'text-white' : 'text-gray-900'}`}>Наши работодатели</h1>
+          <p className={`text-xl mx-auto max-w-2xl ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>
             Компании-партнеры, предлагающие лучшие проекты для разработчиков
           </p>
         </div>
@@ -73,28 +76,43 @@ const CompaniesListPage: React.FC = () => {
           <div className="flex justify-center">
             <button
               type="button"
-              className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 w-full max-w-3xl flex flex-col items-center justify-center hover:bg-gray-50 transition-colors cursor-pointer"
+              className={`rounded-2xl shadow-lg p-8 w-full max-w-3xl flex flex-col items-center justify-center transition-colors cursor-pointer ${
+                darkMode 
+                  ? 'bg-gray-800 border border-gray-700 hover:bg-gray-700' 
+                  : 'bg-white border border-gray-200 hover:bg-gray-50'
+              }`}
               onClick={() => setIsModalOpen(true)}
             >
-              <div className="w-24 h-24 flex items-center justify-center border-2 border-dashed border-gray-300 rounded-xl mb-4">
-                <svg className="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className={`w-24 h-24 flex items-center justify-center rounded-xl mb-4 ${
+                darkMode 
+                  ? 'border-2 border-dashed border-gray-600' 
+                  : 'border-2 border-dashed border-gray-300'
+              }`}>
+                <svg className={`w-12 h-12 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                 </svg>
               </div>
-              <h2 className="text-2xl font-bold text-gray-800 mb-2">Добавить компанию</h2>
-              <p className="text-gray-600 text-lg">Нажмите, чтобы добавить новую компанию в список</p>
+              <h2 className={`text-2xl font-bold mb-2 ${darkMode ? 'text-white' : 'text-gray-800'}`}>Добавить компанию</h2>
+              <p className={`text-lg ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>Нажмите, чтобы добавить новую компанию в список</p>
             </button>
           </div>
 
           {employers.map((employer) => (
-            <div key={employer.id} className="bg-white rounded-2xl shadow-lg border border-gray-200">
+            <div 
+              key={employer.id} 
+              className={`rounded-2xl shadow-lg ${
+                darkMode 
+                  ? 'bg-gray-800 border border-gray-700' 
+                  : 'bg-white border border-gray-200'
+              }`}
+            >
               <div className="p-8">
                 <div className="flex flex-col sm:flex-row gap-8">
                   <div>
                     <img
-                      src={employer.logo || '/images/default-company-logo.png'} // Добавлено значение по умолчанию
+                      src={employer.logo || '/images/default-company-logo.png'}
                       alt={`Логотип ${employer.name}`}
-                      className="w-24 h-24 object-contain border border-gray-200 rounded-xl p-2"
+                      className="w-24 h-24 object-contain border rounded-xl p-2"
                       onError={(e) => {
                         (e.target as HTMLImageElement).src = '/images/default-company-logo.png';
                       }}
@@ -104,15 +122,19 @@ const CompaniesListPage: React.FC = () => {
                   <div className="flex-1">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-6">
                       <div>
-                        <h2 className="text-2xl font-bold text-gray-800">{employer.name}</h2>
-                        <p className="text-lg text-gray-500">{employer.industry}</p>
+                        <h2 className={`text-2xl font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>{employer.name}</h2>
+                        <p className={`text-lg ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>{employer.industry}</p>
                       </div>
-                      <span className="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+                      <span className={`inline-flex items-center px-4 py-1.5 rounded-full text-sm font-medium ${
+                        darkMode 
+                          ? 'bg-blue-900 text-blue-200' 
+                          : 'bg-blue-100 text-blue-800'
+                      }`}>
                         {employer.industry}
                       </span>
                     </div>
 
-                    <p className="text-gray-600 text-lg mb-6">{employer.description}</p>
+                    <p className={`text-lg mb-6 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}>{employer.description}</p>
 
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-base mb-6">
                       <div className="flex items-center">
@@ -138,12 +160,12 @@ const CompaniesListPage: React.FC = () => {
                             href={employer.website.startsWith('http') ? employer.website : `https://${employer.website}`}
                             target="_blank" 
                             rel="noopener noreferrer" 
-                            className="text-blue-600 hover:underline text-lg"
+                            className={`text-lg ${darkMode ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-800'} underline`}
                           >
                             Сайт компании
                           </a>
                         ) : (
-                          <span className="text-gray-500">Не указано</span>
+                          <span className={darkMode ? 'text-gray-500' : 'text-gray-400'}>Не указано</span>
                         )}
                       </div>
 
@@ -158,7 +180,7 @@ const CompaniesListPage: React.FC = () => {
                 </div>
 
                 <div className="mt-8 flex justify-between items-center">
-                  <div className="text-lg">
+                  <div className={`text-lg ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
                     <span className="font-medium">Проектов: </span>
                     <span>{employer.projects.length}</span>
                   </div>
@@ -179,14 +201,16 @@ const CompaniesListPage: React.FC = () => {
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 backdrop-blur-sm bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 backdrop-blur-sm bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className={`rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto ${
+            darkMode ? 'bg-gray-800 text-white' : 'bg-white text-gray-900'
+          }`}>
             <div className="p-6">
               <div className="flex justify-between items-center mb-6">
-                <h2 className="text-2xl font-bold text-gray-800">Добавить новую компанию</h2>
+                <h2 className={`text-2xl font-bold ${darkMode ? 'text-white' : 'text-gray-800'}`}>Добавить новую компанию</h2>
                 <button
                   onClick={() => setIsModalOpen(false)}
-                  className="text-gray-500 hover:text-gray-700"
+                  className={darkMode ? 'text-gray-400 hover:text-white' : 'text-gray-500 hover:text-gray-700'}
                 >
                   <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -197,7 +221,7 @@ const CompaniesListPage: React.FC = () => {
               <form onSubmit={handleSubmit}>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                   <div>
-                    <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
+                    <label htmlFor="name" className={`block text-sm font-medium mb-1 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
                       Название компании *
                     </label>
                     <input
@@ -206,13 +230,17 @@ const CompaniesListPage: React.FC = () => {
                       name="name"
                       value={newCompany.name}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                      className={`w-full px-4 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500 ${
+                        darkMode 
+                          ? 'bg-gray-700 border-gray-600 text-white' 
+                          : 'bg-white border-gray-300 text-gray-900'
+                      }`}
                       required
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="industry" className="block text-sm font-medium text-gray-700 mb-1">
+                    <label htmlFor="industry" className={`block text-sm font-medium mb-1 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
                       Отрасль *
                     </label>
                     <input
@@ -221,13 +249,17 @@ const CompaniesListPage: React.FC = () => {
                       name="industry"
                       value={newCompany.industry}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                      className={`w-full px-4 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500 ${
+                        darkMode 
+                          ? 'bg-gray-700 border-gray-600 text-white' 
+                          : 'bg-white border-gray-300 text-gray-900'
+                      }`}
                       required
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="website" className="block text-sm font-medium text-gray-700 mb-1">
+                    <label htmlFor="website" className={`block text-sm font-medium mb-1 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
                       Веб-сайт
                     </label>
                     <input
@@ -236,13 +268,17 @@ const CompaniesListPage: React.FC = () => {
                       name="website"
                       value={newCompany.website}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                      className={`w-full px-4 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500 ${
+                        darkMode 
+                          ? 'bg-gray-700 border-gray-600 text-white' 
+                          : 'bg-white border-gray-300 text-gray-900'
+                      }`}
                       placeholder="https://example.com"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="employees" className="block text-sm font-medium text-gray-700 mb-1">
+                    <label htmlFor="employees" className={`block text-sm font-medium mb-1 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
                       Количество сотрудников
                     </label>
                     <input
@@ -251,13 +287,17 @@ const CompaniesListPage: React.FC = () => {
                       name="employees"
                       value={newCompany.employees}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                      className={`w-full px-4 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500 ${
+                        darkMode 
+                          ? 'bg-gray-700 border-gray-600 text-white' 
+                          : 'bg-white border-gray-300 text-gray-900'
+                      }`}
                       placeholder="100+ сотрудников"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="founded" className="block text-sm font-medium text-gray-700 mb-1">
+                    <label htmlFor="founded" className={`block text-sm font-medium mb-1 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
                       Год основания
                     </label>
                     <input
@@ -266,13 +306,17 @@ const CompaniesListPage: React.FC = () => {
                       name="founded"
                       value={newCompany.founded}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                      className={`w-full px-4 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500 ${
+                        darkMode 
+                          ? 'bg-gray-700 border-gray-600 text-white' 
+                          : 'bg-white border-gray-300 text-gray-900'
+                      }`}
                       placeholder="2005 год"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="logo" className="block text-sm font-medium text-gray-700 mb-1">
+                    <label htmlFor="logo" className={`block text-sm font-medium mb-1 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
                       Ссылка на логотип
                     </label>
                     <input
@@ -281,13 +325,17 @@ const CompaniesListPage: React.FC = () => {
                       name="logo"
                       value={newCompany.logo}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                      className={`w-full px-4 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500 ${
+                        darkMode 
+                          ? 'bg-gray-700 border-gray-600 text-white' 
+                          : 'bg-white border-gray-300 text-gray-900'
+                      }`}
                       placeholder="https://example.com/logo.png"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+                    <label htmlFor="email" className={`block text-sm font-medium mb-1 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
                       Email
                     </label>
                     <input
@@ -296,13 +344,17 @@ const CompaniesListPage: React.FC = () => {
                       name="email"
                       value={newCompany.email}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                      className={`w-full px-4 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500 ${
+                        darkMode 
+                          ? 'bg-gray-700 border-gray-600 text-white' 
+                          : 'bg-white border-gray-300 text-gray-900'
+                      }`}
                       placeholder="contact@company.com"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">
+                    <label htmlFor="phone" className={`block text-sm font-medium mb-1 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
                       Телефон
                     </label>
                     <input
@@ -311,14 +363,18 @@ const CompaniesListPage: React.FC = () => {
                       name="phone"
                       value={newCompany.phone}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                      className={`w-full px-4 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500 ${
+                        darkMode 
+                          ? 'bg-gray-700 border-gray-600 text-white' 
+                          : 'bg-white border-gray-300 text-gray-900'
+                      }`}
                       placeholder="+7 (XXX) XXX-XXXX"
                     />
                   </div>
                 </div>
 
                 <div className="mb-6">
-                  <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label htmlFor="description" className={`block text-sm font-medium mb-1 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
                     Описание компании *
                   </label>
                   <textarea
@@ -327,7 +383,11 @@ const CompaniesListPage: React.FC = () => {
                     value={newCompany.description}
                     onChange={handleInputChange}
                     rows={4}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                    className={`w-full px-4 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500 ${
+                      darkMode 
+                        ? 'bg-gray-700 border-gray-600 text-white' 
+                        : 'bg-white border-gray-300 text-gray-900'
+                    }`}
                     required
                     placeholder="Подробное описание деятельности компании..."
                   />
@@ -337,7 +397,11 @@ const CompaniesListPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
-                    className="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+                    className={`px-6 py-2 border rounded-lg ${
+                      darkMode 
+                        ? 'border-gray-600 text-white hover:bg-gray-700' 
+                        : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                    }`}
                   >
                     Отмена
                   </button>

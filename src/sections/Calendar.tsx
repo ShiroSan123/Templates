@@ -1,13 +1,29 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calendar, Filter, User, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import { motion } from "framer-motion";
+import { useAppContext } from "@/app/AppContext";
 
 const CalendarPage: React.FC = () => {
+  const { settings } = useAppContext();
   const [viewMode, setViewMode] = useState<"day" | "week" | "month">("week");
   const [selectedUser, setSelectedUser] = useState<string | null>(null);
   const [currentDate, setCurrentDate] = useState(new Date());
+  
+  // Цвета для темной и светлой темы
+  const getThemeColors = () => ({
+    cardBg: settings.darkMode ? "bg-gray-800" : "bg-white",
+    cardBorder: settings.darkMode ? "border-gray-700" : "border-gray-200",
+    textPrimary: settings.darkMode ? "text-white" : "text-gray-900",
+    textSecondary: settings.darkMode ? "text-gray-300" : "text-gray-600",
+    hoverBg: settings.darkMode ? "hover:bg-gray-700" : "hover:bg-gray-50",
+    divider: settings.darkMode ? "divide-gray-700" : "divide-gray-200",
+    todayBg: settings.darkMode ? "bg-blue-900" : "bg-blue-100",
+    todayText: settings.darkMode ? "text-white" : "text-blue-900"
+  });
+
+  const colors = getThemeColors();
   
   // Mock data
   const users = [
@@ -24,7 +40,7 @@ const CalendarPage: React.FC = () => {
       end: "10:30",
       date: "2023-05-15",
       user: "1",
-      color: "bg-blue-100",
+      color: settings.darkMode ? "bg-blue-900/30" : "bg-blue-100",
       border: "border-l-blue-500",
     },
     {
@@ -34,7 +50,7 @@ const CalendarPage: React.FC = () => {
       end: "13:15",
       date: "2023-05-15",
       user: "2",
-      color: "bg-green-100",
+      color: settings.darkMode ? "bg-green-900/30" : "bg-green-100",
       border: "border-l-green-500",
     },
     {
@@ -44,7 +60,7 @@ const CalendarPage: React.FC = () => {
       end: "15:45",
       date: "2023-05-16",
       user: "3",
-      color: "bg-purple-100",
+      color: settings.darkMode ? "bg-purple-900/30" : "bg-purple-100",
       border: "border-l-purple-500",
     },
     {
@@ -54,7 +70,7 @@ const CalendarPage: React.FC = () => {
       end: "11:30",
       date: "2023-05-17",
       user: "1",
-      color: "bg-blue-100",
+      color: settings.darkMode ? "bg-blue-900/30" : "bg-blue-100",
       border: "border-l-blue-500",
     },
   ];
@@ -96,197 +112,199 @@ const CalendarPage: React.FC = () => {
   };
 
   return (
-    <div className="container mx-auto px-4 py-6 space-y-6">
-      {/* Верхняя часть - управление */}
-      <Card>
-        <CardHeader className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-3">
-          <div className="flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-primary" />
-            <h1 className="text-xl font-bold">Календарь событий</h1>
-          </div>
-          
-          <div className="flex flex-wrap gap-2">
-            <Button 
-              variant={viewMode === "day" ? "default" : "outline"}
-              onClick={() => setViewMode("day")}
-              size="sm"
-            >
-              День
-            </Button>
-            <Button 
-              variant={viewMode === "week" ? "default" : "outline"}
-              onClick={() => setViewMode("week")}
-              size="sm"
-            >
-              Неделя
-            </Button>
-            <Button 
-              variant={viewMode === "month" ? "default" : "outline"}
-              onClick={() => setViewMode("month")}
-              size="sm"
-            >
-              Месяц
-            </Button>
-          </div>
-        </CardHeader>
-        
-        <CardContent>
-          {/* Фильтр по исполнителю */}
-          <div className="mb-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+    <div className={`min-h-screen ${settings.darkMode ? 'bg-gray-900 text-white' : 'bg-gray-50 text-gray-900'} py-6`}>
+      <div className="container mx-auto px-4 space-y-6">
+        {/* Верхняя часть - управление */}
+        <Card className={`${colors.cardBg} ${colors.cardBorder}`}>
+          <CardHeader className={`flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-3 border-b ${colors.cardBorder}`}>
             <div className="flex items-center gap-2">
-              <Filter className="w-4 h-4" />
-              <span className="text-sm font-medium">Фильтр:</span>
+              <Calendar className="w-5 h-5 text-primary" />
+              <h1 className={`text-xl font-bold ${colors.textPrimary}`}>Календарь событий</h1>
             </div>
             
             <div className="flex flex-wrap gap-2">
-              <Button
-                variant={!selectedUser ? "default" : "outline"}
-                onClick={() => setSelectedUser(null)}
+              <Button 
+                variant={viewMode === "day" ? "default" : "outline"}
+                onClick={() => setViewMode("day")}
                 size="sm"
               >
-                Все
+                День
               </Button>
-              
-              {users.map(user => (
-                <Button
-                  key={user.id}
-                  variant={selectedUser === user.id ? "default" : "outline"}
-                  onClick={() => setSelectedUser(user.id)}
-                  className={`flex items-center gap-1 ${selectedUser === user.id ? user.color : ""}`}
-                  size="sm"
-                >
-                  <User className="w-4 h-4" />
-                  {user.name}
-                </Button>
-              ))}
+              <Button 
+                variant={viewMode === "week" ? "default" : "outline"}
+                onClick={() => setViewMode("week")}
+                size="sm"
+              >
+                Неделя
+              </Button>
+              <Button 
+                variant={viewMode === "month" ? "default" : "outline"}
+                onClick={() => setViewMode("month")}
+                size="sm"
+              >
+                Месяц
+              </Button>
             </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Центральная часть - список событий с датами и временем */}
-      <Card>
-        <CardContent className="p-0">
-          {Object.entries(eventsByDate).map(([date, dateEvents]) => (
-            <div key={date} className="border-b last:border-b-0">
-              <div className="sticky top-0 bg-white z-10 px-4 py-3 border-b">
-                <h3 className="font-medium text-gray-900">
-                  {formatDate(date)}
-                </h3>
+          </CardHeader>
+          
+          <CardContent className="pt-4">
+            {/* Фильтр по исполнителю */}
+            <div className="mb-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+              <div className="flex items-center gap-2">
+                <Filter className="w-4 h-4" />
+                <span className={`text-sm font-medium ${colors.textPrimary}`}>Фильтр:</span>
               </div>
               
-              <div className="divide-y">
-                {dateEvents.map(event => (
-                  <motion.div
-                    key={event.id}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className={`p-4 ${event.color} ${event.border} border-l-4`}
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant={!selectedUser ? "default" : "outline"}
+                  onClick={() => setSelectedUser(null)}
+                  size="sm"
+                >
+                  Все
+                </Button>
+                
+                {users.map(user => (
+                  <Button
+                    key={user.id}
+                    variant={selectedUser === user.id ? "default" : "outline"}
+                    onClick={() => setSelectedUser(user.id)}
+                    className={`flex items-center gap-1 ${selectedUser === user.id ? user.color : ""}`}
+                    size="sm"
                   >
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <h4 className="font-medium">{event.title}</h4>
-                        <div className="flex items-center gap-4 mt-2">
-                          <div className="flex items-center gap-1 text-sm text-gray-600">
-                            <Clock className="w-4 h-4" />
-                            <span>{event.start} - {event.end}</span>
-                          </div>
-                          <div className="flex items-center gap-1 text-sm text-gray-600">
-                            <User className="w-4 h-4" />
-                            <span>{users.find(u => u.id === event.user)?.name}</span>
-                          </div>
-                        </div>
-                      </div>
-                      <Button variant="ghost" size="sm">
-                        Подробнее
-                      </Button>
-                    </div>
-                  </motion.div>
+                    <User className="w-4 h-4" />
+                    {user.name}
+                  </Button>
                 ))}
               </div>
             </div>
-          ))}
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      {/* Нижняя часть - мини-календарь */}
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between p-4">
-          <div className="flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-primary" />
-            <h2 className="text-lg font-semibold">
-              {currentDate.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })}
-            </h2>
-          </div>
-          <div className="flex items-center gap-1">
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              onClick={() => navigateMonth('prev')}
-              className="p-1 h-8 w-8"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </Button>
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              onClick={() => navigateMonth('next')}
-              className="p-1 h-8 w-8"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent className="p-2">
-          <div className="grid grid-cols-7 gap-1 text-center">
-            {['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map(day => (
-              <div key={day} className="text-xs font-medium text-muted-foreground p-1">
-                {day}
+        {/* Центральная часть - список событий с датами и временем */}
+        <Card className={`${colors.cardBg} ${colors.cardBorder}`}>
+          <CardContent className="p-0">
+            {Object.entries(eventsByDate).map(([date, dateEvents]) => (
+              <div key={date} className={`border-b last:border-b-0 ${colors.cardBorder}`}>
+                <div className={`sticky top-0 z-10 px-4 py-3 border-b ${colors.cardBg} ${colors.cardBorder}`}>
+                  <h3 className={`font-medium ${colors.textPrimary}`}>
+                    {formatDate(date)}
+                  </h3>
+                </div>
+                
+                <div className={`divide-y ${colors.divider}`}>
+                  {dateEvents.map(event => (
+                    <motion.div
+                      key={event.id}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className={`p-4 ${event.color} ${event.border} border-l-4 ${colors.hoverBg}`}
+                    >
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <h4 className={`font-medium ${colors.textPrimary}`}>{event.title}</h4>
+                          <div className="flex items-center gap-4 mt-2">
+                            <div className={`flex items-center gap-1 text-sm ${colors.textSecondary}`}>
+                              <Clock className="w-4 h-4" />
+                              <span>{event.start} - {event.end}</span>
+                            </div>
+                            <div className={`flex items-center gap-1 text-sm ${colors.textSecondary}`}>
+                              <User className="w-4 h-4" />
+                              <span>{users.find(u => u.id === event.user)?.name}</span>
+                            </div>
+                          </div>
+                        </div>
+                        <Button variant="ghost" size="sm">
+                          Подробнее
+                        </Button>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
               </div>
             ))}
-            
-            {Array.from({ length: 35 }).map((_, i) => {
-              const day = i - new Date(currentDate.getFullYear(), currentDate.getMonth(), 1).getDay() + 2;
-              const isCurrentMonth = day > 0 && day <= new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate();
-              const isToday = isCurrentMonth && 
-                day === new Date().getDate() && 
-                currentDate.getMonth() === new Date().getMonth();
-              
-              // Создаем дату для проверки событий
-              const cellDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
-              const hasEvents = isCurrentMonth && hasEventsOnDate(cellDate);
+          </CardContent>
+        </Card>
 
-              return (
-                <div 
-                  key={i}
-                  className={`text-sm p-1 rounded-md h-10 flex flex-col items-center justify-center ${
-                    isToday ? 'bg-accent text-accent-foreground' : 
-                    isCurrentMonth ? 'hover:bg-accent/10' : 'opacity-30'
-                  }`}
-                >
-                  {isCurrentMonth ? day : ''}
-                  {hasEvents && (
-                    <div className="flex space-x-1 mt-1">
-                      {users.map(user => {
-                        const userHasEvents = filteredEvents.some(
-                          event => event.user === user.id && 
-                          event.date === cellDate.toISOString().split('T')[0]
-                        );
-                        return userHasEvents ? (
-                          <span 
-                            key={user.id} 
-                            className={`w-2 h-2 rounded-full ${user.color}`}
-                          />
-                        ) : null;
-                      })}
-                    </div>
-                  )}
+        {/* Нижняя часть - мини-календарь */}
+        <Card className={`${colors.cardBg} ${colors.cardBorder}`}>
+          <CardHeader className={`flex flex-row items-center justify-between p-4 border-b ${colors.cardBorder}`}>
+            <div className="flex items-center gap-2">
+              <Calendar className="w-5 h-5 text-primary" />
+              <h2 className={`text-lg font-semibold ${colors.textPrimary}`}>
+                {currentDate.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })}
+              </h2>
+            </div>
+            <div className="flex items-center gap-1">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => navigateMonth('prev')}
+                className="p-1 h-8 w-8"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => navigateMonth('next')}
+                className="p-1 h-8 w-8"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent className="p-2">
+            <div className="grid grid-cols-7 gap-1 text-center">
+              {['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map(day => (
+                <div key={day} className={`text-xs font-medium p-1 ${colors.textSecondary}`}>
+                  {day}
                 </div>
-              );
-            })}
-          </div>
-        </CardContent>
-      </Card>
+              ))}
+              
+              {Array.from({ length: 35 }).map((_, i) => {
+                const day = i - new Date(currentDate.getFullYear(), currentDate.getMonth(), 1).getDay() + 2;
+                const isCurrentMonth = day > 0 && day <= new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate();
+                const isToday = isCurrentMonth && 
+                  day === new Date().getDate() && 
+                  currentDate.getMonth() === new Date().getMonth();
+                
+                const cellDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
+                const hasEvents = isCurrentMonth && hasEventsOnDate(cellDate);
+
+                return (
+                  <div 
+                    key={i}
+                    className={`text-sm p-1 rounded-md h-10 flex flex-col items-center justify-center ${
+                      isToday ? `${colors.todayBg} ${colors.todayText}` : 
+                      isCurrentMonth ? `${settings.darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}` : 
+                      'opacity-30'
+                    }`}
+                  >
+                    {isCurrentMonth ? day : ''}
+                    {hasEvents && (
+                      <div className="flex space-x-1 mt-1">
+                        {users.map(user => {
+                          const userHasEvents = filteredEvents.some(
+                            event => event.user === user.id && 
+                            event.date === cellDate.toISOString().split('T')[0]
+                          );
+                          return userHasEvents ? (
+                            <span 
+                              key={user.id} 
+                              className={`w-2 h-2 rounded-full ${user.color}`}
+                            />
+                          ) : null;
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 };
