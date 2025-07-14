@@ -208,16 +208,28 @@ const TasksPage: React.FC = () => {
   }, [filteredTasks, pagination.page, pagination.pageSize]);
 
   /* ------------- callbacks ------------- */
+
+	const formatDateISO = (date: Date): string => {
+		return date.toISOString().split('T')[0]; // '2025-07-14'
+	};
+	
   const handleOpenCreator = () => {
-    const newTempTask: FullTask = {
-      id: `temp-${Date.now()}`, title: 'Новая задача...', description: '',
-      due_date: '', date_received: formatRuDate(new Date()),
-      author_id: user?.id || '', status: 'incoming', priority: 'medium',
-      is_personal: false, assigned_to: null, __isOptimistic: true,
-    };
-    setTempTask(newTempTask);
-    setCreatorOpen(true);
-  };
+		const newTempTask: FullTask = {
+			id: `temp-${Date.now()}`,
+			title: 'Новая задача...',
+			description: '',
+			due_date: '',
+			date_received: formatDateISO(new Date()), // ISO формат
+			author_id: user?.id || '',
+			status: 'incoming',
+			priority: 'medium',
+			is_personal: false,
+			assigned_to: null,
+			__isOptimistic: true,
+		};
+		setTempTask(newTempTask);
+		setCreatorOpen(true);
+	};
 
   const handleTaskCreated = async () => {
     setIsCreatingTask(false); setTempTask(null); await fetchTasks();
