@@ -19,7 +19,7 @@ export const TaskCreatorModal: React.FC<Props> = ({ onClose, onCreated, user, us
     title: '',
     description: '',
     due_date: '',
-    date_received: formatRuDate(new Date()),
+    date_received: new Date().toISOString().slice(0, 10),
     author_id: user.id,
     status: 'incoming',
     priority: 'medium',

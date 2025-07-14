@@ -37,26 +37,19 @@ export const TasksProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   };
 
-	const formatDateISO = (date: Date): string => {
-		return date.toISOString().split('T')[0]; // 'YYYY-MM-DD'
-	};
-
   const createTask = async (task: Omit<FullTask, 'id'>) => {
-		const safeTask = {
-			...task,
-			due_date: task.due_date ? formatDateISO(new Date(task.due_date)) : '',
-			date_received: task.date_received ? formatDateISO(new Date(task.date_received)) : '',
-			assigned_to: task.status === 'incoming' && task.assigned_to ? null : task.assigned_to,
-		};
+    if (task.status === 'incoming' && task.assigned_to) {
+      task = { ...task, assigned_to: null };
+    }
 
-		const { data, error } = await supabase
-			.from('tasks')
-			.insert([safeTask])
-			.select();
+    const { data, error } = await supabase
+      .from('tasks')
+      .insert([task])
+      .select();
 
-		if (error) throw error;
-		if (data) setTasks(prev => [data[0], ...prev]);
-	};
+    if (error) throw error;
+    if (data) setTasks(prev => [data[0], ...prev]);
+  };
 
   const updateTaskStatus = async (
     taskId: string,
