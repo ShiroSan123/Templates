@@ -592,7 +592,7 @@ const TasksPage: React.FC = () => {
       <main className="p-6 grid lg:grid-cols-3 gap-6">
         <section className="space-y-6">
           {/* Обновленный блок "Мои текущие задачи" */}
-          <div className={`rounded-xl shadow-lg p-4 ${
+          <div className={`rounded-xl p-4 ${
             darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
           } ${
             dragOverStatus === 'active' ? (darkMode ? 'border-blue-500 bg-blue-900/30' : 'border-blue-500 bg-blue-50') : ''
