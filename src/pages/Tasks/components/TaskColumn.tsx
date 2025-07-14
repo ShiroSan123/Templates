@@ -4,7 +4,7 @@ import { TaskColumnProps } from '../../../shared/types';
 import clsx from 'clsx';
 import { bg } from '@/data/theme';
 import { useAppContext } from '@/app/AppContext';
-import { cardBg, text, subtle } from '@/data/theme';
+import { cardBg, text } from '@/data/theme';
 
 export const TaskColumn: React.FC<TaskColumnProps> = ({
   title,

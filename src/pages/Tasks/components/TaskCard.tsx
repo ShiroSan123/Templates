@@ -7,7 +7,7 @@ import { useAuth } from '@/shared/context/AuthContext';
 import { TaskCardProps } from '../../../shared/types';
 import { useAppContext } from '@/app/AppContext';
 import clsx from 'clsx';
-import { cardBg, text, subtle } from '@/data/theme';
+import { cardBg, text, subtleText } from '@/data/theme';
 
 export const TaskCard: React.FC<TaskCardProps> = ({
   task,
@@ -87,16 +87,16 @@ export const TaskCard: React.FC<TaskCardProps> = ({
       `}
       draggable={draggable}
       onDragStart={(e) => {
-        if (draggable) {
-          setIsDragging(true);
-          e.dataTransfer.effectAllowed = 'move';
-          onDragStart();
-        }
-      }}
-      onDragEnd={() => {
-        setIsDragging(false);
-        onDragEnd();
-      }}
+				if (draggable) {
+					setIsDragging(true);
+					e.dataTransfer.effectAllowed = 'move';
+					onDragStart?.(e);          // ✅ передаём event
+				}
+			}}
+			onDragEnd={(e) => {
+				setIsDragging(false);
+				onDragEnd?.(e);             // ✅ передаём event
+			}}
       onDragOver={(e) => e.preventDefault()}
     >
       <div className="flex justify-between items-start gap-2">
@@ -132,18 +132,18 @@ export const TaskCard: React.FC<TaskCardProps> = ({
 
       <div className="mt-3 flex justify-between items-center">
         <div className="flex items-center space-x-2">
-          <span className={subtle(dark)}>
+          <span className={subtleText(dark)}>
             {authorName}
           </span>
           {assigneeName && (
-            <span className={subtle(dark)}>
+            <span className={subtleText(dark)}>
               {assigneeName}
             </span>
           )}
         </div>
 
         {['completed', 'completedLate'].includes(task.status) ? (
-          <span className={subtle(dark)}>
+          <span className={subtleText(dark)}>
             {getCompletionTime(task.date_received, task.date_completed)}
           </span>
         ) : (

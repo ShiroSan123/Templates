@@ -135,7 +135,7 @@ export interface TaskCardProps {
   mode?: 'list' | 'column' | 'grid';
   /** <- здесь меняем сигнатуру: */
   onDragStart?: (e: React.DragEvent<HTMLDivElement>) => void;
-  onDragEnd?: (e: React.DragEvent<HTMLDivElement>) => void;
+  onDragEnd?:   (e: React.DragEvent<HTMLDivElement>) => void;
   draggable?: boolean;
   className?: string;
   isDeleting?: boolean;

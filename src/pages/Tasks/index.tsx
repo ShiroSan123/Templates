@@ -419,7 +419,7 @@ const TasksPage: React.FC = () => {
     const endItem = Math.min(pagination.page * pagination.pageSize, pagination.total);
 
     return (
-      <div className={`border-t py-3 px-4 shadow-sm ${dark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
+      <div className={`border-t py-3 px-4 rounded-b-2xl shadow-sm ${dark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className={`text-sm whitespace-nowrap ${dark ? 'text-gray-300' : 'text-gray-600'}`}>
             Показано <span className="font-medium">{startItem}-{endItem}</span> из <span className="font-medium">{pagination.total}</span>
