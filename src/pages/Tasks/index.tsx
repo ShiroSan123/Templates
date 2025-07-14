@@ -408,7 +408,7 @@ const TasksPage: React.FC = () => {
     return (
       <div 
         style={style} 
-        className={`cursor-grab active:cursor-grabbing transition-all bg-red-300 duration-200 px-0 ${darkMode ? 'text-white' : 'text-gray-900'}`} 
+        className={`cursor-grab active:cursor-grabbing transition-all duration-200 px-0 ${darkMode ? 'text-white' : 'text-gray-900'}`} 
         draggable={!task.__isOptimistic}
         onDragStart={!task.__isOptimistic ? (e) => handleDragStart(e, task.id, task.status) : undefined}
         onDragEnd={handleDragEnd}
