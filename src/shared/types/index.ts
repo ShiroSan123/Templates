@@ -132,13 +132,14 @@ export interface TaskCardProps {
   onClick: () => void;
   onDelete: () => Promise<void>;
   mode?: 'list' | 'column' | 'grid';
-  onDragStart?: () => void;
-  onDragEnd?: () => void;
+  /** <- здесь меняем сигнатуру: */
+  onDragStart?: (e: React.DragEvent<HTMLDivElement>) => void;
+  onDragEnd?: (e: React.DragEvent<HTMLDivElement>) => void;
   draggable?: boolean;
   className?: string;
   isDeleting?: boolean;
-  isOptimistic?: boolean; // Добавляем новое свойство
-  darkMode?: boolean;  // Add this line
+	darkMode: boolean;
+  isOptimistic?: boolean;
 }
 
 export interface TaskColumnProps {

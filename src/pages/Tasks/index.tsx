@@ -408,7 +408,7 @@ const TasksPage: React.FC = () => {
     return (
       <div 
         style={style} 
-        className={`cursor-grab active:cursor-grabbing transition-all duration-200 px-0 ${darkMode ? 'text-white' : 'text-gray-900'}`} 
+        className={`cursor-grab active:cursor-grabbing transition-all bg-red-300 duration-200 px-0 ${darkMode ? 'text-white' : 'text-gray-900'}`} 
         draggable={!task.__isOptimistic}
         onDragStart={!task.__isOptimistic ? (e) => handleDragStart(e, task.id, task.status) : undefined}
         onDragEnd={handleDragEnd}
@@ -431,6 +431,9 @@ const TasksPage: React.FC = () => {
             isDeleting={deletingTaskId === task.id}
             isOptimistic={task.__isOptimistic}
             darkMode={darkMode}
+						draggable={!task.__isOptimistic}
+						onDragStart={(e) => handleDragStart(e, task.id, task.status)}
+						onDragEnd={handleDragEnd}
           />
         </div>
       </div>
@@ -438,7 +441,7 @@ const TasksPage: React.FC = () => {
   });
 
   const containerClasses = clsx(
-    'flex flex-col flex-grow rounded-2xl transition-all duration-200',
+    'flex flex-col flex-grow rounded-2xl transition-all duration-200 border',
     darkMode ? 'bg-gray-800' : 'bg-white',
     dragOverStatus === 'incoming' ? (darkMode ? 'border-blue-500 bg-blue-900/30' : 'border-blue-500 bg-blue-50') : ''
   );
@@ -634,6 +637,9 @@ const TasksPage: React.FC = () => {
                       }}
                       mode="list"
                       darkMode={darkMode}
+											draggable={!task.__isOptimistic}
+											onDragStart={(e) => handleDragStart(e, task.id, task.status)}
+											onDragEnd={handleDragEnd}
                     />
                   </div>
                 ))
