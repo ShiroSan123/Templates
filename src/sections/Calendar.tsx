@@ -4,79 +4,89 @@ import { Button } from "@/components/ui/button";
 import { Calendar, Filter, User, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import { motion } from "framer-motion";
 import { useAppContext } from "@/app/AppContext";
+import { useTasks } from "@/shared/context/TasksContext"; // <-- импорт
+import { useAuth } from "@/shared/context/AuthContext";   // <-- если нужен пользователь
+import { useEffect } from "react";
+import { supabase } from "@/shared/utils/supabaseClient";
 
 const CalendarPage: React.FC = () => {
   const { settings } = useAppContext();
+  const { tasks } = useTasks(); // <-- живые задачи
+  const { user } = useAuth();   // <-- текущий юзер (пригодится для фильтра)
+
   const [viewMode, setViewMode] = useState<"day" | "week" | "month">("week");
   const [selectedUser, setSelectedUser] = useState<string | null>(null);
   const [currentDate, setCurrentDate] = useState(new Date());
-  
-  // Цвета для темной и светлой темы
+
+  /* ---------- тема ---------- */
   const getThemeColors = () => ({
     cardBg: settings.darkMode ? "bg-gray-800" : "bg-white",
     cardBorder: settings.darkMode ? "border-gray-700" : "border-gray-200",
     textPrimary: settings.darkMode ? "text-white" : "text-gray-900",
-    textSecondary: settings.darkMode ? "text-gray-300" : "text-gray-600",
+    textSecondary: settings.darkMode ? "text-white" : "text-gray-600",
     hoverBg: settings.darkMode ? "hover:bg-gray-700" : "hover:bg-gray-50",
     divider: settings.darkMode ? "divide-gray-700" : "divide-gray-200",
     todayBg: settings.darkMode ? "bg-blue-900" : "bg-blue-100",
     todayText: settings.darkMode ? "text-white" : "text-blue-900"
   });
-
   const colors = getThemeColors();
-  
-  // Mock data
-  const users = [
-    { id: "1", name: "Иван Петров", color: "bg-blue-500" },
-    { id: "2", name: "Анна Сидорова", color: "bg-green-500" },
-    { id: "3", name: "Сергей Иванов", color: "bg-purple-500" },
-  ];
-  
-  const events = [
-    {
-      id: "1",
-      title: "Встреча с клиентом",
-      start: "09:00",
-      end: "10:30",
-      date: "2023-05-15",
-      user: "1",
-      color: settings.darkMode ? "bg-blue-900/30" : "bg-blue-100",
-      border: "border-l-blue-500",
-    },
-    {
-      id: "2",
-      title: "Разработка новой фичи",
-      start: "11:00",
-      end: "13:15",
-      date: "2023-05-15",
-      user: "2",
-      color: settings.darkMode ? "bg-green-900/30" : "bg-green-100",
-      border: "border-l-green-500",
-    },
-    {
-      id: "3",
-      title: "Ревью кода",
-      start: "14:30",
-      end: "15:45",
-      date: "2023-05-16",
-      user: "3",
-      color: settings.darkMode ? "bg-purple-900/30" : "bg-purple-100",
-      border: "border-l-purple-500",
-    },
-    {
-      id: "4",
-      title: "Планирование спринта",
-      start: "10:00",
-      end: "11:30",
-      date: "2023-05-17",
-      user: "1",
-      color: settings.darkMode ? "bg-blue-900/30" : "bg-blue-100",
-      border: "border-l-blue-500",
-    },
-  ];
 
-  const filteredEvents = selectedUser 
-    ? events.filter(event => event.user === selectedUser) 
+  const [nameMap, setNameMap] = useState<Record<string, string>>({});
+
+	useEffect(() => {
+		const loadNames = async () => {
+			const { data, error } = await supabase
+				.from("profiles")
+				.select("id, name");
+			if (error) return console.error(error);
+
+			const map: Record<string, string> = {};
+			data?.forEach(u => {
+				map[u.id] = u.name || "—";
+			});
+			setNameMap(map);
+		};
+		loadNames();
+	}, []);
+
+  /* ---------- мапа пользователей ---------- */
+  const userMap = React.useMemo(() => {
+		const map: Record<string, { id: string; name: string; color: string }> = {};
+		tasks.forEach(t => {
+			[t.author_id, t.assigned_to].filter(Boolean).forEach(id => {
+				if (id && !map[id]) {
+					map[id] = {
+						id,
+						name: nameMap[id] || "—",
+						color: id === user?.id ? "bg-blue-500" : "bg-teal-500"
+					};
+				}
+			});
+		});
+		return map;
+	}, [tasks, nameMap, user?.id]);
+
+  const users = Object.values(userMap);
+
+  /* ---------- события ---------- */
+  const events = React.useMemo(() => {
+		return tasks
+			.filter(t => t.due_date) // убираем undefined
+			.map(t => ({
+				id: t.id,
+				title: t.title,
+				start: "09:00",
+				end: "10:00",
+				date: t.due_date!, // точно string
+				user: t.assigned_to ?? t.author_id,
+				color: settings.darkMode ? "bg-gray-700/30" : "bg-gray-100",
+				border: "border-l-gray-500"
+			}));
+	}, [tasks, settings.darkMode]);
+
+  /* ---------- дальше ваш код без изменений ---------- */
+  const filteredEvents = selectedUser
+    ? events.filter(e => e.user === selectedUser)
     : events;
 
   // Группировка событий по дате
@@ -90,9 +100,9 @@ const CalendarPage: React.FC = () => {
 
   // Проверка наличия событий в день
   const hasEventsOnDate = (date: Date) => {
-    const dateStr = date.toISOString().split('T')[0];
-    return filteredEvents.some(event => event.date === dateStr);
-  };
+		const dateStr = date.toISOString().split('T')[0];
+		return filteredEvents.some(event => event.date === dateStr);
+	};
 
   // Форматирование даты
   const formatDate = (dateStr: string) => {
@@ -208,7 +218,7 @@ const CalendarPage: React.FC = () => {
                               <Clock className="w-4 h-4" />
                               <span>{event.start} - {event.end}</span>
                             </div>
-                            <div className={`flex items-center gap-1 text-sm ${colors.textSecondary}`}>
+                            <div className={`flex items-center gap-1 bg-teal-800 rounded-xl px-2 text-sm ${colors.textSecondary}`}>
                               <User className="w-4 h-4" />
                               <span>{users.find(u => u.id === event.user)?.name}</span>
                             </div>

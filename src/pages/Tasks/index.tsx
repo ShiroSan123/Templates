@@ -533,6 +533,7 @@ const TasksPage: React.FC = () => {
               onDragLeave={handleDragLeave}
               status="active"
               isDraggingOver={dragOverStatus === 'active'}
+							darkMode={settings.darkMode}
             />
           ) : (
             <div className={`${cardClasses(dark)}`}>
@@ -556,6 +557,7 @@ const TasksPage: React.FC = () => {
               status="assigned"
               isDraggingOver={dragOverStatus === 'assigned'}
               emptyMessage="Нет задач"
+							darkMode={settings.darkMode}
             />
           )}
         </section>

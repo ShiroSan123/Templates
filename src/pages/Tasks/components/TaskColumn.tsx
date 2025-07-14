@@ -2,6 +2,9 @@ import React from 'react';
 import { TaskCard } from './TaskCard';
 import { TaskColumnProps } from '../../../shared/types';
 import clsx from 'clsx';
+import { bg } from '@/data/theme';
+import { useAppContext } from '@/app/AppContext';
+import { cardBg, text, subtle } from '@/data/theme';
 
 export const TaskColumn: React.FC<TaskColumnProps> = ({
   title,
@@ -17,7 +20,7 @@ export const TaskColumn: React.FC<TaskColumnProps> = ({
   status,
   isDraggingOver,
   emptyMessage = "Нет задач",
-  darkMode = false,
+  darkMode = true,
 }) => {
   const handleDragOverInternal = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -37,15 +40,13 @@ export const TaskColumn: React.FC<TaskColumnProps> = ({
     onDragLeave?.(e);
   };
 
+	const dark = useAppContext().settings.darkMode;
+
   const columnClasses = clsx(
-    'rounded-lg p-4 transition-colors duration-200 border',
-    {
-      'border-blue-500 bg-blue-50': isDraggingOver && !darkMode,
-      'border-blue-500 bg-blue-900/30': isDraggingOver && darkMode,
-      'border-gray-200': !isDraggingOver && !darkMode,
-      'border-gray-700': !isDraggingOver && darkMode,
-    }
-  );
+		'rounded-lg p-4 transition-colors duration-200 border',
+		cardBg(dark),
+		isDraggingOver && (dark ? 'border-blue-500 bg-blue-900/30' : 'border-blue-500 bg-blue-50')
+	);
 
   return (
     <div
@@ -54,10 +55,8 @@ export const TaskColumn: React.FC<TaskColumnProps> = ({
       onDragOver={handleDragOverInternal}
       onDragLeave={handleDragLeaveInternal}
     >
-      <h2 className={clsx(
-        "text-lg font-semibold mb-3",
-        darkMode ? "text-white" : "text-gray-900"
-      )}>
+      
+			<h2 className={clsx(`text-xl mb-2`, text(dark))}>
         {title}
       </h2>
       <div className="space-y-3">

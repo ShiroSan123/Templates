@@ -6,6 +6,8 @@ import { Trash2 } from 'lucide-react';
 import { useAuth } from '@/shared/context/AuthContext';
 import { TaskCardProps } from '../../../shared/types';
 import { useAppContext } from '@/app/AppContext';
+import clsx from 'clsx';
+import { cardBg, text, subtle } from '@/data/theme';
 
 export const TaskCard: React.FC<TaskCardProps> = ({
   task,
@@ -58,6 +60,13 @@ export const TaskCard: React.FC<TaskCardProps> = ({
       shadow: settings.darkMode ? 'hover:shadow-lg' : 'hover:shadow-md'
     }
   };
+
+	const dark = useAppContext().settings.darkMode;
+
+	const cardClasses = clsx(
+		'p-4 rounded-lg shadow border-l-4',
+		cardBg(dark),
+	);
 
   const currentStatusClass = statusClasses[task.status] || 
     (settings.darkMode ? 'border-gray-600 hover:border-blue-500' : 'border-gray-200 hover:border-blue-300');
@@ -123,28 +132,18 @@ export const TaskCard: React.FC<TaskCardProps> = ({
 
       <div className="mt-3 flex justify-between items-center">
         <div className="flex items-center space-x-2">
-          <span className={`text-xs rounded-full px-2 py-0.5 ${
-            settings.darkMode 
-              ? 'bg-gray-700 text-gray-200' 
-              : 'bg-gray-100 text-gray-700'
-          }`}>
+          <span className={subtle(dark)}>
             {authorName}
           </span>
           {assigneeName && (
-            <span className={`text-xs rounded-full px-2 py-0.5 ${
-              settings.darkMode 
-                ? 'bg-blue-900/50 text-blue-200' 
-                : 'bg-blue-100 text-blue-700'
-            }`}>
+            <span className={subtle(dark)}>
               {assigneeName}
             </span>
           )}
         </div>
 
         {['completed', 'completedLate'].includes(task.status) ? (
-          <span className={`text-sm ${
-            settings.darkMode ? 'text-green-400' : 'text-green-600'
-          }`}>
+          <span className={subtle(dark)}>
             {getCompletionTime(task.date_received, task.date_completed)}
           </span>
         ) : (

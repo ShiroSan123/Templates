@@ -140,24 +140,26 @@ export interface TaskCardProps {
   className?: string;
   isDeleting?: boolean;
   isOptimistic?: boolean;
+	darkMode?: boolean;
 }
 
 export interface TaskColumnProps {
   title: string;
   tasks: FullTask[];
   userMap: Record<string, { id: string; name: string }>;
-  onClick: (task: FullTask) => void;
-  onDelete: (taskId: string) => Promise<void>; // Изменено на Promise<void>
-  onDragStart: (e: React.DragEvent<HTMLDivElement>, taskId: string, status: TaskStatus) => void;
-  onDragEnd: (e: React.DragEvent<HTMLDivElement>) => void; // Добавляем параметр события
-  onDrop: (e: React.DragEvent<HTMLDivElement>) => void; // Оставляем void
-  onDragOver: (e: React.DragEvent<HTMLDivElement>) => void;
-   onDragLeave: (e: React.DragEvent<HTMLDivElement>) => void;
+  onClick?: (task: FullTask) => void;
+  onDelete?: (id: string) => Promise<void>;
+  onDragStart?: (e: React.DragEvent<HTMLDivElement>, taskId: string, fromStatus: TaskStatus) => void;
+  onDragEnd?: (e: React.DragEvent<HTMLDivElement>) => void;
+  onDrop?: (e: React.DragEvent<HTMLDivElement>) => void;
+  onDragOver?: (e: React.DragEvent<HTMLDivElement>) => void;
+  onDragLeave?: (e: React.DragEvent<HTMLDivElement>) => void;
   status: TaskStatus;
-  isDraggingOver: boolean;
+  isDraggingOver?: boolean;
   emptyMessage?: string;
-  noBorder?: boolean;
+  darkMode?: boolean;  // <-- добавьте
 }
+
 export interface AssignModalProps {
   isOpen: boolean;
   users: Array<{ id: string; name: string }>;
