@@ -99,9 +99,9 @@ export interface FullTask {
   assigned_to: string | null;
   status: TaskStatus;
   priority: 'low' | 'medium' | 'high' | 'heroic' | 'celestial';
-  
   is_personal: boolean;
   __isOptimistic?: boolean; // Добавляем опциональное поле
+	created_at?: string;
 }
 
 export interface TasksDashboardProps {
