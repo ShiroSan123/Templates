@@ -88,10 +88,11 @@ const MainLayout: React.FC<MainLayoutProps> = ({
             } ${settings.darkMode ? 'bg-gray-800' : 'bg-white'}`}
           >
             <Sidebar 
-              setActiveSection={setActiveSection} 
-              toggleProfile={toggleProfile} 
-              darkMode={settings.darkMode}
-            />
+							setActiveSection={setActiveSection} 
+							toggleProfile={toggleProfile} 
+							darkMode={settings.darkMode}
+							onLinkClick={toggleSidebar}  // <-- добавлено
+						/>
           </div>
         </div>
       )}
@@ -116,11 +117,12 @@ const MainLayout: React.FC<MainLayoutProps> = ({
               isProfileOpen ? 'translate-x-0' : 'translate-x-full'
             } ${settings.darkMode ? 'bg-gray-800' : 'bg-white'}`}
           >
-            <ProfilePanel 
-              isOpen={isProfileOpen} 
-              toggleProfile={toggleProfile} 
-              darkMode={settings.darkMode}
-            />
+            <Sidebar 
+							setActiveSection={setActiveSection} 
+							toggleProfile={toggleProfile} 
+							darkMode={settings.darkMode}
+							onLinkClick={toggleSidebar}  // <-- добавлено
+						/>
           </div>
         </div>
       )}

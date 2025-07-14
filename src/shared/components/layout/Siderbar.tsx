@@ -13,6 +13,7 @@ interface PageItemProps {
   depth?: number;
   searchQuery?: string;
   darkMode?: boolean;
+  onLinkClick?: () => void;   // <-- добавлено
 }
 
 const PageItem: React.FC<PageItemProps> = ({ 
@@ -20,7 +21,8 @@ const PageItem: React.FC<PageItemProps> = ({
   setActiveSection, 
   depth = 0, 
   searchQuery = '',
-  darkMode = false 
+  darkMode = false, 
+	onLinkClick,
 }) => {
   const [openSubMenus, setOpenSubMenus] = useState<{ [key: string]: boolean }>({});
 
@@ -62,7 +64,10 @@ const PageItem: React.FC<PageItemProps> = ({
           } rounded-2xl transition-colors duration-300 flex-1 ${
             depth > 0 ? 'text-sm ml-4' : ''
           }`}
-          onClick={() => setActiveSection(page.name)}
+          onClick={() => {
+						setActiveSection(page.name);
+						if (onLinkClick) onLinkClick();
+					}}
         >
           {searchQuery ? highlightMatch(page.name, searchQuery) : page.name}
         </Link>
@@ -102,7 +107,8 @@ const PageItem: React.FC<PageItemProps> = ({
 const Sidebar: React.FC<SidebarProps> = ({ 
   setActiveSection, 
   toggleProfile,
-  darkMode = false 
+  darkMode = false,
+	onLinkClick 
 }) => {
   const authContext = useContext(AuthContext);
   const { settings } = useAppContext();
@@ -176,6 +182,7 @@ const Sidebar: React.FC<SidebarProps> = ({
               setActiveSection={setActiveSection}
               searchQuery={searchQuery}
               darkMode={currentDarkMode}
+							onLinkClick={onLinkClick}
             />
           ))}
 

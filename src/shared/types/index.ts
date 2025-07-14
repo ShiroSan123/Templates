@@ -1,6 +1,8 @@
-export interface SidebarProps {
+interface SidebarProps {
   setActiveSection: (section: string) => void;
   toggleProfile: () => void;
+  darkMode?: boolean;
+  onLinkClick?: () => void;   // <-- новая функция для кликов
 }
 
 export interface BreadcrumbsProps {
