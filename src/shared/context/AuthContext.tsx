@@ -1,157 +1,136 @@
-import React, { createContext, useState, useEffect, useContext } from 'react';
-import { supabase } from '../utils/supabaseClient';
-import type { AuthContextType, AppUser } from '../types';
-import type { User } from '@supabase/supabase-js';
+import React, {
+  createContext,
+  useState,
+  useEffect,
+  useContext,
+  ReactNode,
+} from 'react'
+import { supabase } from '../utils/supabaseClient'
+import type { AuthContextType, AppUser } from '../types'
+import type { User } from '@supabase/supabase-js'
 
-//--------------------------------------------------------------
-//  Auth context
-//--------------------------------------------------------------
+export const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
-export const AuthContext = createContext<AuthContextType | undefined>(undefined);
+interface Props {
+  children: ReactNode
+}
 
-/**
- * AuthProvider
- * ---------------------------------------------------------------------------
- * 1. Получает `role` из таблицы public.profiles, где `profiles.id` = `auth.users.id`.
- * 2. Заполняет объект `AppUser` (id-email-name-role) и сохраняет в состоянии.
- * 3. Поддерживает стандартные хелперы аутентификации: login, register, logout
- *    и т.д.
- * 4. При регистрации автоматически создаёт запись в `profiles` с базовой
- *    ролью **user**.
- */
+export const AuthProvider: React.FC<Props> = ({ children }) => {
+  const [user, setUser] = useState<AppUser | null>(null)
+  const [loading, setLoading] = useState(true)
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<AppUser | null>(null);
-
-  //------------------------------------------------------------
-  //  Вспомогательные функции
-  //------------------------------------------------------------
-
-  /**
-   * Обогащает объект пользователя данными из таблицы profiles. Если профиль
-   * отсутствует, заполняет ролью «user» и пытается взять имя из user_metadata.
-   */
   const enrichUser = async (supabaseUser: User | null) => {
     if (!supabaseUser) {
-      setUser(null);
-      return;
+      setUser(null)
+      return
     }
 
-    const { data: profile, error } = await supabase
+    const { data, error } = await supabase
       .from('profiles')
       .select('name, role')
       .eq('id', supabaseUser.id)
-      .single();
+      .single()
 
-    if (error) console.warn('[AuthProvider] profile fetch error', error.message);
+    if (error) console.warn('[AuthProvider] profile fetch error:', error.message)
 
     setUser({
       id: supabaseUser.id,
       email: supabaseUser.email ?? null,
-      name: profile?.name ?? (supabaseUser.user_metadata as any)?.name ?? '',
-      role: profile?.role ?? 'user',
-    });
-  };
-
-  //------------------------------------------------------------
-  //  Инициализация и подписка на изменение сессии
-  //------------------------------------------------------------
+      name: data?.name ?? (supabaseUser.user_metadata as any)?.name ?? '',
+      role: data?.role ?? 'user',
+    })
+  }
 
   useEffect(() => {
     const init = async () => {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      await enrichUser(session?.user ?? null);
-    };
+      try {
+        const { data: { session } } = await supabase.auth.getSession()
+        await enrichUser(session?.user ?? null)
+      } catch (err) {
+        console.error('[AuthProvider] init error:', (err as Error).message)
+      } finally {
+        setLoading(false)
+      }
+    }
 
-    init();
+    init()
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      enrichUser(session?.user ?? null);
-    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_, session) => {
+      setLoading(true)
+      enrichUser(session?.user ?? null)
+        .catch(err => console.error('[AuthProvider] enrich error:', (err as Error).message))
+        .finally(() => setLoading(false))
+    })
 
-    return () => subscription.unsubscribe();
-  }, []);
-
-  //------------------------------------------------------------
-  //  Auth helpers
-  //------------------------------------------------------------
+    return () => subscription.unsubscribe()
+  }, [])
 
   const login = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw error;
-  };
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) throw error
+  }
 
   const register = async (email: string, password: string, name: string) => {
-    const {
-      data: { user: newUser },
-      error,
-    } = await supabase.auth.signUp({
-      email,
-      password,
-    });
+    const { data: { user: newUser }, error: signUpError } =
+      await supabase.auth.signUp({ email, password })
 
-    if (error) throw error;
+    if (signUpError) throw signUpError
 
     if (newUser) {
-      const { error: profileError } = await supabase.from('profiles').insert({
-        id: newUser.id,
-        name,
-        role: 'user',
-      });
-      if (profileError) console.error('[AuthProvider] profile insert error', profileError.message);
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .insert({ id: newUser.id, name, role: 'user' })
+      if (profileError) console.error('[AuthProvider] profile insert error:', profileError.message)
     }
-  };
+  }
 
   const logout = async () => {
-    await supabase.auth.signOut();
-    setUser(null);
-  };
+    const { error } = await supabase.auth.signOut()
+    if (error) throw error
+    setUser(null)
+  }
 
   const updateEmail = async (newEmail: string) => {
-    const { error } = await supabase.auth.updateUser({ email: newEmail });
-    if (error) throw error;
-  };
+    const { error } = await supabase.auth.updateUser({ email: newEmail })
+    if (error) throw error
+  }
 
   const updateName = async (newName: string) => {
+    if (!user) throw new Error('No user to update')
     const { error } = await supabase
       .from('profiles')
       .update({ name: newName })
-      .eq('id', user?.id ?? '')
-      .single();
-    if (error) throw error;
-    setUser(prev => (prev ? { ...prev, name: newName } : prev));
-  };
+      .eq('id', user.id)
+      .single()
+    if (error) throw error
+    setUser(prev => prev && { ...prev, name: newName })
+  }
 
   const resetPassword = async (email: string) => {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: 'https://lory-x5l3.vercel.app/update-password',
-    });
-    if (error) throw error;
-  };
+      redirectTo: `${window.location.origin}/update-password`,
+    })
+    if (error) throw error
+  }
 
   const updatePassword = async (newPassword: string) => {
-    const { error } = await supabase.auth.updateUser({ password: newPassword });
-    if (error) throw error;
-  };
+    const { error } = await supabase.auth.updateUser({ password: newPassword })
+    if (error) throw error
+  }
 
   const loginWithMagicLink = async (email: string) => {
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: {
-        emailRedirectTo: 'https://lory-x5l3.vercel.app',
-      },
-    });
-    if (error) throw error;
-  };
+      options: { emailRedirectTo: window.location.origin },
+    })
+    if (error) throw error
+  }
 
   return (
     <AuthContext.Provider
       value={{
         user,
+        loading,
         login,
         register,
         logout,
@@ -164,11 +143,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     >
       {children}
     </AuthContext.Provider>
-  );
-};
+  )
+}
 
 export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) throw new Error('useAuth must be used within AuthProvider');
-  return context;
-};
+  const context = useContext(AuthContext)
+  if (!context) throw new Error('useAuth must be used within AuthProvider')
+  return context
+}

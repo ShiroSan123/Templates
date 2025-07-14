@@ -327,7 +327,7 @@ const TasksPage: React.FC = () => {
       const now = new Date();
       const isLate = selectedTask.due_date ? new Date(selectedTask.due_date) < now : false;
       const newStatus: TaskStatus = isLate ? 'completedLate' : 'completed';
-      await updateTaskStatus(selectedTask.id, newStatus, { dateCompleted: formatRuDate(now) });
+      await updateTaskStatus(selectedTask.id, newStatus, { dateCompleted: now.toISOString().split('T')[0] });
       await fetchTasks();
     } catch (err) {
       console.error(err);

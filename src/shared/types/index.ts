@@ -16,14 +16,15 @@ export interface MainLayoutProps {
 
 export interface AuthContextType {
   user: AppUser | null;
+  loading: boolean;          // <-- Добавьте это свойство
   login: (email: string, password: string) => Promise<void>;
-	loginWithMagicLink: (email: string) => Promise<void>; // ✅ добавлено
   register: (email: string, password: string, name: string) => Promise<void>;
   logout: () => Promise<void>;
-	updateEmail: (newEmail: string) => Promise<any>;
-	updateName: (newName: string) => Promise<any>;
-	updatePassword: (newPassword: string) => Promise<any>;
-	resetPassword: (email: string) => Promise<any>;
+  updateEmail: (newEmail: string) => Promise<void>;
+  updateName: (newName: string) => Promise<void>;
+  resetPassword: (email: string) => Promise<void>;
+  updatePassword: (newPassword: string) => Promise<void>;
+  loginWithMagicLink: (email: string) => Promise<void>;
 }
 
 export interface AppUser {
