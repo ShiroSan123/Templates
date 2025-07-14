@@ -103,7 +103,6 @@ export interface FullTask {
 
 export interface TasksDashboardProps {
   tasks: FullTask[];
-  darkMode?: boolean;  // Add this line
 }
 
 export interface WorkloadChartProps {
@@ -121,7 +120,6 @@ export interface ReportsModalProps {
   onClose: () => void;
   tasks: FullTask[];
   users: Record<string, AppUser>;
-  darkMode: boolean;  // Add this line
 }
 
 // В вашем файле с типами (shared/types.ts)
@@ -138,7 +136,6 @@ export interface TaskCardProps {
   draggable?: boolean;
   className?: string;
   isDeleting?: boolean;
-	darkMode: boolean;
   isOptimistic?: boolean;
 }
 
@@ -156,7 +153,6 @@ export interface TaskColumnProps {
   status: TaskStatus;
   isDraggingOver: boolean;
   emptyMessage?: string;
-  darkMode: boolean;  // Add this line
   noBorder?: boolean;
 }
 export interface AssignModalProps {

@@ -1,87 +1,46 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Sparkles, ArrowRight, Star } from "lucide-react";
-import { motion } from "framer-motion";
-import { useAppContext } from "@/app/AppContext";
+import React from 'react';
+import { motion } from 'framer-motion';
+import { useAppContext } from '@/app/AppContext';
+import { Star } from 'lucide-react';
+import { bg, text, cardBg, accentText, subtleText } from '@/data/theme';
 
-/** Shared animation preset */
-const fadeInVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: i * 0.12 },
-  }),
-};
-
-interface Top5Item {
-  title: string;
-  description: string;
-}
-
-interface Top5Props {
-  /** Список достижений; если не передан, выводится дефолтный */
-  items?: Top5Item[];
-}
-
-const defaultItems: Top5Item[] = [
-  {
-    title: "Высокая доступность 99,9%",
-    description: "Надёжная инфраструктура и DevOps‑культура.",
-  },
-  {
-    title: "60% быстрее time‑to‑market",
-    description: "Контейнеризация и CI/CD на каждый проект.",
-  },
-  {
-    title: "AI‑модули в проде",
-    description: "ML‑команда интегрирует GPT‑pipeline для клиентов.",
-  },
-  {
-    title: "UX‑награды 2024",
-    description: "Премия Awwwards за мобильный дизайн.",
-  },
-  {
-    title: "0 → 1 млн пользователей",
-    description: "Скейлинг SaaS‑продукта за 10 месяцев.",
-  },
+const defaultItems = [
+  { title: 'Высокая доступность 99,9%', description: 'Надёжная инфраструктура и DevOps-культура.' },
+  { title: '60% быстрее time-to-market', description: 'Контейнеризация и CI/CD на каждый проект.' },
+  { title: 'AI-модули в проде', description: 'ML-команда интегрирует GPT-pipeline для клиентов.' },
+  { title: 'UX-награды 2024', description: 'Премия Awwwards за мобильный дизайн.' },
+  { title: '0 → 1 млн пользователей', description: 'Скейлинг SaaS-продукта за 10 месяцев.' },
 ];
 
-const Top5: React.FC<Top5Props> = ({ items = defaultItems }) => {
-  const { settings } = useAppContext();
-  const isDarkMode = settings.darkMode;
-
+const Top5: React.FC = () => {
+  const dark = useAppContext().settings.darkMode;
   return (
-    <section className={`mx-auto max-w-6xl px-6 py-24 ${isDarkMode ? 'bg-gray-900' : 'bg-white'}`}>
+    <section className={`mx-auto max-w-6xl px-6 py-24 ${bg(dark)}`}>
       <motion.h2
         initial={{ opacity: 0, scale: 0.9 }}
         whileInView={{ opacity: 1, scale: 1 }}
         viewport={{ once: true, amount: 0.5 }}
         transition={{ duration: 0.5 }}
-        className={`mb-12 text-center font-orbitron text-4xl sm:text-5xl font-extrabold ${isDarkMode ? 'text-blue-400' : 'text-[var(--accent-color)]'}`}
+        className={`mb-12 text-center font-orbitron text-4xl font-bold ${accentText(dark)}`}
       >
-        Топ‑5 достижений
+        Топ-5 достижений
       </motion.h2>
 
       <ul className="grid gap-6 md:grid-cols-2">
-        {items.map((item, idx) => (
+        {defaultItems.map((item, idx) => (
           <motion.li
             key={idx}
-            variants={fadeInVariants}
-            initial="hidden"
-            whileInView="visible"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
-            custom={idx}
-            className={`relative overflow-hidden rounded-2xl p-6 shadow-md transition-all hover:shadow-xl ${isDarkMode ? 'bg-gray-800 hover:bg-gray-700 border border-gray-700' : 'bg-white hover:bg-gray-50'}`}
+            transition={{ delay: idx * 0.12 }}
+            className={`relative overflow-hidden rounded-2xl p-6 shadow-md hover:shadow-xl ${cardBg(dark)}`}
           >
-            {/* decorative star */}
-            <Star className={`pointer-events-none absolute -top-4 -left-4 h-16 w-16 rotate-12 ${isDarkMode ? 'text-blue-400/10' : 'text-[var(--accent-color)]/10'}`} />
-
-            <h3 className={`mb-2 flex items-center gap-3 font-orbitron text-lg font-semibold ${isDarkMode ? 'text-blue-400' : 'text-[var(--accent-color)]'}`}>
+            <Star className={`pointer-events-none absolute -top-4 -left-4 h-16 w-16 rotate-12 ${accentText(dark)} opacity-10`} />
+            <h3 className={`mb-2 flex items-center gap-3 font-orbitron text-lg font-semibold ${accentText(dark)}`}>
               <span className="text-2xl">{idx + 1}</span> {item.title}
             </h3>
-            <p className={isDarkMode ? 'text-gray-300' : 'text-[--neutral-darkgray]'}>{item.description}</p>
+            <p className={subtleText(dark)}>{item.description}</p>
           </motion.li>
         ))}
       </ul>
