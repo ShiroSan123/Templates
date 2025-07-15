@@ -24,6 +24,7 @@ import Dashboard from '@/shared/components/layout/Dashboard';
 import NotificationsCenter from '@/shared/components/layout/Notification';
 import SettingsPage from '@/app/SettingsPage';
 import { Profiler } from 'react';
+import ChatPageWithTheme from '@/AI/AIchatbot';
 
 export interface Page {
   name: string;
@@ -204,6 +205,13 @@ export const pages: Page[] = [
     name: 'Настройки',
     path: '/SettingsPage',
     components: [SettingsPage],
+    tags: ['teal-accent'],
+    showInSidebar: true,
+  },
+  {
+    name: 'Чат бот',
+    path: '/AIchatbot',
+    components: [ChatPageWithTheme],
     tags: ['teal-accent'],
     showInSidebar: true,
   }
