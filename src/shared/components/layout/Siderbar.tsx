@@ -214,22 +214,23 @@ const Sidebar: React.FC<SidebarProps> = ({
           )}
           
           {isAuthenticated ? (
-            <button
-              className={`py-2 px-3 rounded-2xl font-semibold font-inter ${
+            <Link
+              to="/profile"
+              className={`py-2 px-3 rounded-2xl text-center block transition-all duration-300 flex-1 ${
                 currentDarkMode
-                  ? 'text-gray-300 hover:text-white hover:bg-gray-700'
-                  : 'text-gray-700 hover:text-[--neutral-teal] hover:bg-gray-100'
-              } transition-colors duration-300 text-left flex-1`}
-              onClick={toggleProfile}
+                  ? 'text-black'
+                  : 'text-black'
+              }`}
+              onClick={() => setActiveSection('Вход')}
             >
               Привет, {userName}!
-            </button>
+            </Link>
           ) : (
             <Link
               to="/login"
               className={`py-2 px-3 rounded-2xl text-center block transition-all duration-300 flex-1 ${
                 currentDarkMode
-                  ? 'bg-teal-600 hover:bg-teal-700 text-white'
+                  ? 'text-black'
                   : 'bg-[--neutral-teal] hover:bg-teal-600 text-white'
               }`}
               onClick={() => setActiveSection('Вход')}

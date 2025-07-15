@@ -184,3 +184,27 @@ export interface TasksContextType {
   assignTask: (taskId: string, userId: string) => Promise<void>;
   isLoading: boolean; // Add this line
 }
+
+// shared/types.ts
+export interface Profile {
+  id: string;          // == auth.users.id
+  name: string;
+  email?: string;
+  role?: string;
+  position?: string;
+  image?: string;
+  description?: string;
+  skills: Array<{ name: string; level: number }>;
+  experience: Array<{
+    position: string;
+    company: string;
+    period: string;
+    description?: string;
+  }>;
+  education: Array<{
+    degree: string;
+    institution: string;
+    period: string;
+  }>;
+  social_links: Record<string, string>;
+}

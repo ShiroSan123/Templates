@@ -23,6 +23,7 @@ import CalendarPage from '@/sections/Calendar';
 import Dashboard from '@/shared/components/layout/Dashboard';
 import NotificationsCenter from '@/shared/components/layout/Notification';
 import SettingsPage from '@/app/SettingsPage';
+import { Profiler } from 'react';
 
 export interface Page {
   name: string;
@@ -130,6 +131,13 @@ export const pages: Page[] = [
     name: 'Вход',
     path: '/login',
     components: [Login],
+    tags: ['teal-accent'],
+    showInSidebar: false,
+  },
+	{
+    name: 'Профиль',
+    path: '/profile',
+    components: [Profile],
     tags: ['teal-accent'],
     showInSidebar: false,
   },
