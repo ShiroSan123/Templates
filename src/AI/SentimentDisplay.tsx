@@ -1,6 +1,6 @@
 // src/components/SentimentDisplay.tsx
 import React from 'react';
-import { SentimentData } from './types';
+import { SentimentData } from './lib/types';
 
 const SentimentDisplay = ({ sentiment }: { sentiment: SentimentData }) => {
   const getColor = () => {

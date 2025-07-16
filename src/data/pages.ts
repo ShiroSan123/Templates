@@ -24,8 +24,8 @@ import Dashboard from '@/shared/components/layout/Dashboard';
 import NotificationsCenter from '@/shared/components/layout/Notification';
 import SettingsPage from '@/app/SettingsPage';
 import { Profiler } from 'react';
-import ChatPage from '@/AI/ChatPage';
-import AISettingsPage from '@/AI/AISettingsPage';
+import ChatPage from '@/AI/components/ChatPage';
+import AISettingsPage from '@/AI/components/AISettingsPage';
 
 export interface Page {
   name: string;

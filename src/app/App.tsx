@@ -13,6 +13,9 @@ import ScrollToTop from '../shared/utils/scrollToTop';
 import NotFoundPage from '../pages/404';
 import { AppProvider } from './AppContext';
 import { ThemeWrapper } from '@/components/ui/ThemeWrapper';
+import { AIChatProvider } from '@/AI/hooks/UseAIChatContext';
+import AISettingsPage from '@/AI/components/AISettingsPage';
+import ChatPage from '@/AI/components/ChatPage';
 
 const App: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>('Главная');
@@ -44,6 +47,22 @@ const App: React.FC = () => {
                     path="/companies/:companySlug/projects/:projectId"
                     element={<ProjectsDetailedPage />}
                   />
+									<Route
+										path="/AIChatBot"
+										element={
+											<AIChatProvider>
+												<ChatPage />
+											</AIChatProvider>
+										}
+									/>
+									<Route
+										path="/AIChatBot/AIsettings"
+										element={
+											<AIChatProvider>
+												<AISettingsPage />
+											</AIChatProvider>
+										}
+									/>
                   {renderRoutes(pages)}
                   <Route path="*" element={<NotFoundPage />} />
                 </Routes>
