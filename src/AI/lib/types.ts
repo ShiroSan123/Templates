@@ -25,10 +25,26 @@ export interface ChatMessage {
   topics?: string[];
 }
 
+export type Language = 'en' | 'ru' | 'es' | 'fr' | 'de';
+export type CommunicationStyle = 
+  | 'friendly'
+  | 'professional'
+  | 'formal'
+  | 'academic'
+  | 'aggressive'
+  | 'sarcastic'
+  | 'poetic'
+  | 'pirate'
+  | 'yoda'
+  | 'shakespeare'
+  | 'robot';
+
 export interface GlobalState {
   messages: ChatMessage[];
   currentProvider: string;
   providers: ProviderConfig[];
   loading: boolean;
   error: string | null;
+  language?: Language;
+  style?: CommunicationStyle;
 }

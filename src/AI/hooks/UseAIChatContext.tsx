@@ -4,6 +4,8 @@ import { FREE_PROVIDERS } from '../lib/providers';
 import apiService from '../lib/apiService';
 import { encrypt, decrypt } from '../lib/crypto';
 import { analyzeSentiment, extractKeyTopics } from '../lib/nlpService';
+import { Language } from '../lib/types';
+import { CommunicationStyle } from '../lib/types';
 
 const initialState: GlobalState = {
   messages: [],
@@ -20,7 +22,9 @@ type Action =
   | { type: 'SET_LOADING'; payload: boolean }
   | { type: 'SET_ERROR'; payload: string | null }
   | { type: 'SET_PROVIDERS'; payload: ProviderConfig[] }
-  | { type: 'SET_CURRENT_PROVIDER'; payload: string };
+  | { type: 'SET_CURRENT_PROVIDER'; payload: string }
+  | { type: 'SET_LANGUAGE'; payload: Language }
+  | { type: 'SET_STYLE'; payload: CommunicationStyle };
 
 const reducer = (state: GlobalState, action: Action): GlobalState => {
   switch (action.type) {
@@ -32,9 +36,10 @@ const reducer = (state: GlobalState, action: Action): GlobalState => {
     case 'SET_ERROR': return { ...state, error: action.payload };
     case 'SET_PROVIDERS': return { ...state, providers: action.payload };
     case 'SET_CURRENT_PROVIDER': return { ...state, currentProvider: action.payload };
+    case 'SET_LANGUAGE': return { ...state, language: action.payload };
+    case 'SET_STYLE': return { ...state, style: action.payload };
   }
 };
-
 const ChatCtx = createContext<ReturnType<typeof useChat>>(null!);
 
 function useChat() {
@@ -54,6 +59,16 @@ function useChat() {
 
   const saveMessages = (msgs: ChatMessage[]) =>
     encrypt(JSON.stringify(msgs)).then(e => localStorage.setItem('messages', e));
+
+  const setLanguage = (language: Language) => {
+  dispatch({ type: 'SET_LANGUAGE', payload: language });
+};
+const setStyle = (style: CommunicationStyle) => {
+  dispatch({ type: 'SET_STYLE', payload: style });
+};
+
+
+
 
   const sendMessage = async (content: string) => {
     const userMsg: ChatMessage = { id: crypto.randomUUID(), content, role: 'user', provider: state.currentProvider, timestamp: new Date() };
@@ -89,7 +104,7 @@ function useChat() {
 		);
 	};
 
-  return { state, dispatch, sendMessage, updateProviders };
+  return { state, dispatch, sendMessage, setLanguage, setStyle, updateProviders };
 }
 
 export const AIChatProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -101,3 +116,4 @@ export const useAIChatContext = () => {
   if (!ctx) throw new Error('useAIChatContext must be inside AIChatProvider');
   return ctx;
 };
+
