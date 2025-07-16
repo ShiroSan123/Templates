@@ -7,6 +7,8 @@ const Login: React.FC = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+	const [isShow, setIsShow] = useState(true)
+	const [isActive,setIsActive] =useState(false)
   const authContext = useContext(AuthContext);
   const navigate = useNavigate();
 
@@ -52,14 +54,19 @@ const Login: React.FC = () => {
             className="w-full p-3 rounded-lg border border-[--neutral-lightgray] focus:border-[var(--accent-color)] focus:outline-none"
             required
           />
+					<div className={`flex flex-row gap-2 w-full rounded-lg border border-[--neutral-lightgray] ${isActive ? 'border-[var(--accent-color)] outline-none' : ""} `}>
+
           <input
-            type="password"
+						onFocus={()=>setIsActive(true)}
+            type={isShow ?"password" : "text"}
             placeholder="Пароль"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full p-3 rounded-lg border border-[--neutral-lightgray] focus:border-[var(--accent-color)] focus:outline-none"
             required
-          />
+						className='p-3 border-none focus:border-none outline-none'
+						/>
+						<button onClick={()=>setIsShow(!isShow)}>глазик</button>
+						</div>
           <button
             type="submit"
             className="btn-neutral w-full transition-all duration-300"
