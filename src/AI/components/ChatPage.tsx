@@ -18,27 +18,21 @@ export default function ChatPage() {
 
     if (!input.trim() || state.loading) return;
     
-    // Создаем сообщение с явным указанием языка ответа
-    const messageForAI = JSON.stringify({
+    // Создаем скрытое сообщение с техническими параметрами
+    const messageData = {
       content: input,
       language: state.language || 'ru',
       style: state.style || 'friendly',
-      // Добавляем строгое указание отвечать на выбранном языке
       strictLanguage: true
-    });
+    };
     
-    sendMessage(messageForAI);
+    // Отправляем как строку JSON, но пользователь видит только текст
+    sendMessage(JSON.stringify(messageData));
     setInput('');
   };
 
   const handleProviderChange = (providerId: string) => {
     dispatch({ type: 'SET_CURRENT_PROVIDER', payload: providerId });
-  };
-
-  // Формируем префикс для ответа на нужном языке
-  const getLanguagePrefix = () => {
-    const lang = state.language?.toUpperCase() || 'EN';
-    return `[Ответь строго на ${lang} языке, независимо от языка запроса] `;
   };
 
   const availableLanguages = [
@@ -143,14 +137,27 @@ export default function ChatPage() {
       {/* Chat messages */}
       <main className="flex-1 overflow-y-auto p-4">
         <div className="max-w-3xl mx-auto space-y-4">
-          {state.messages.map((m, i) => (
-            <ChatBubble 
-              key={i} 
-              message={m} 
-              currentProvider={state.providers.find(p => p.id === m.provider)}
-              currentStyle={state.style}
-            />
-          ))}
+          {state.messages.map((m, i) => {
+            // Парсим сообщение, но показываем только content пользователю
+            let messageContent = m.content;
+            try {
+              const parsed = JSON.parse(m.content);
+              if (parsed.content) {
+                messageContent = parsed.content;
+              }
+            } catch (e) {
+              // Если не JSON, оставляем как есть
+            }
+            
+            return (
+              <ChatBubble 
+                key={i} 
+                message={{ ...m, content: messageContent }} 
+                currentProvider={state.providers.find(p => p.id === m.provider)}
+                currentStyle={state.style}
+              />
+            );
+          })}
           <div ref={endRef} />
         </div>
       </main>
@@ -178,7 +185,6 @@ export default function ChatPage() {
   );
 }
 
-// Функция для генерации плейсхолдера с учетом языка и стиля
 function getPlaceholder(language?: string, style?: string) {
   const styleInstructions: Record<string, string> = {
     friendly: 'AI will reply friendly 😊',
