@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '@/shared/utils/supabaseClient';
 import { useAppContext } from '@/app/AppContext';
 import type { Profile } from '@/shared/types';
+import { useAuth } from '@/shared/context/AuthContext';
 
 const emptyProfile = (): Profile => ({
   id: '',
@@ -14,9 +15,10 @@ const emptyProfile = (): Profile => ({
 });
 
 const Profile: React.FC = () => {
-  const { settings } = useAppContext();
-  const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
+	const { settings } = useAppContext();
+	const { logout } = useAuth();
+	const navigate = useNavigate();
 
   /* ---------------- state ---------------- */
   const [profile, setProfile]   = useState<Profile | null>(null);
@@ -26,38 +28,49 @@ const Profile: React.FC = () => {
 
   /* ---------------- fetch ---------------- */
   const fetchProfile = async () => {
-    setLoading(true);
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', id!)
-      .single();
+		setLoading(true);
 
-    if (!error && data) {
-      setProfile({
-        ...data,
-        skills: data.skills || [],
-        experience: data.experience || [],
-        education: data.education || [],
-        social_links: data.social_links || {},
-      });
-      setEdit({
-        ...data,
-        skills: data.skills || [],
-        experience: data.experience || [],
-        education: data.education || [],
-        social_links: data.social_links || {},
-      });
-      /* Check if current user owns this profile */
-      const { data: user } = await supabase.auth.getUser();
-      setIsOwn(user?.user?.id === data.id);
-    }
-    setLoading(false);
-  };
+		/* 1. Получаем текущего пользователя */
+		const { data: user } = await supabase.auth.getUser();
+		const uid = id || user?.user?.id;
+		if (!uid) return;
+
+		/* 2. Смотрим профиль */
+		let { data, error } = await supabase
+			.from('profiles')
+			.select('*')
+			.eq('id', uid)
+			.single();
+
+		/* 3. Если профиля нет – создаём пустой */
+		if (!data) {
+			const empty = emptyProfile();
+			empty.id = uid;
+			await supabase.from('profiles').insert(empty);
+			data = empty;
+		}
+
+		if (error) {
+			console.error(error);
+			setLoading(false);
+			return;
+		}
+
+		setProfile({
+			...data,
+			skills: data.skills || [],
+			experience: data.experience || [],
+			education: data.education || [],
+			social_links: data.social_links || {},
+		});
+		setEdit({ ...data });
+		setIsOwn(user?.user?.id === data.id);
+		setLoading(false);
+	};
 
   useEffect(() => {
-    if (id) fetchProfile();
-  }, [id]);
+		fetchProfile();
+	}, [id]);
 
   /* -------------- handlers -------------- */
   const handleSave = async () => {
@@ -81,14 +94,23 @@ const Profile: React.FC = () => {
     }
   };
 
+	const handleLogout = async () => {
+		try {
+			await logout();
+			navigate('/login');
+		} catch (err) {
+			console.error('Logout failed', err);
+		}
+	};
+
   /* -------------- render -------------- */
-  if (loading)  return <div className="p-8 text-center">Загрузка…</div>;
-  if (!profile) return (
-    <div className="p-8 text-center">
-      Профиль не найден
-      <button onClick={() => navigate('/team')}>← Назад</button>
-    </div>
-  );
+  if (loading) return <div className="p-8 text-center">Загрузка…</div>;
+	if (!profile) return (
+		<div className="p-8 text-center">
+			Профиль не найден
+			<button onClick={() => navigate('/team')}>← Назад</button>
+		</div>
+	);
 
   /* -------------- helpers -------------- */
   const dark = settings.darkMode;
@@ -116,18 +138,29 @@ const Profile: React.FC = () => {
     <div className={`min-h-screen ${dark ? 'bg-gray-900' : 'bg-gray-50'} pt-2 px-4 sm:px-6 lg:px-8`}>
       {/* верхняя панель */}
       <div className="max-w-6xl mx-auto flex justify-between items-center mb-4">
-        <button onClick={() => navigate('/team')} className="text-[var(--accent-color)] hover:underline">
-          ← Назад к команде
-        </button>
-        {isOwn && (
-          <button
-            onClick={() => setEdit(editing ? null : { ...profile })}
-            className="bg-[var(--accent-color)] text-white px-4 py-2 rounded-lg"
-          >
-            {editing ? 'Отмена' : 'Редактировать'}
-          </button>
-        )}
-      </div>
+				<button onClick={() => navigate('/team')} className="text-[var(--accent-color)] hover:underline">
+					← Назад к команде
+				</button>
+
+				<div className="flex gap-3">
+					{isOwn && (
+						<>
+							<button
+								onClick={handleLogout}
+								className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg"
+							>
+								Выйти
+							</button>
+							<button
+								onClick={() => setEdit(editing ? null : { ...profile })}
+								className="bg-[var(--accent-color)] text-white px-4 py-2 rounded-lg"
+							>
+								{editing ? 'Отмена' : 'Редактировать'}
+							</button>
+						</>
+					)}
+				</div>
+			</div>
 
       {/* карточка профиля */}
       <div className={`rounded-xl shadow-lg overflow-hidden ${dark ? 'bg-gray-800' : 'bg-white'}`}>
