@@ -104,6 +104,17 @@ export interface FullTask {
 	created_at?: string;
 }
 
+export interface Comment {
+  user: string;
+  text: string;
+  date: string;
+}
+
+export interface ChecklistItem {
+  text: string;
+  completed: boolean;
+}
+
 export interface TasksDashboardProps {
   tasks: FullTask[];
 }

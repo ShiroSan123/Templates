@@ -1,8 +1,6 @@
 import React from 'react';
 import { useTasks } from '../../../shared/context/TasksContext';
 import { FullTask } from '../../../shared/types';
-import { formatRuDate } from '../utils/date';
-import { Priority } from './PriorityBadge';
 
 interface Props {
   onClose: () => void;
@@ -12,14 +10,20 @@ interface Props {
   darkMode: boolean;
 }
 
-export const TaskCreatorModal: React.FC<Props> = ({ onClose, onCreated, user, users, darkMode }) => {
+export const TaskCreatorModal: React.FC<Props> = ({ 
+  onClose, 
+  onCreated, 
+  user, 
+  users, 
+  darkMode 
+}) => {
   const { createTask } = useTasks();
 
   const [taskDraft, setTaskDraft] = React.useState<Omit<FullTask, 'id'>>({
     title: '',
     description: '',
     due_date: '',
-    date_received: new Date().toISOString().slice(0, 10),
+    date_received: new Date().toISOString(),
     author_id: user.id,
     status: 'incoming',
     priority: 'medium',
@@ -27,9 +31,36 @@ export const TaskCreatorModal: React.FC<Props> = ({ onClose, onCreated, user, us
     assigned_to: null,
   });
 
+  const [checklistItems, setChecklistItems] = React.useState<string[]>(['']);
+  const [activeTab, setActiveTab] = React.useState<'checklist' | 'description'>('checklist');
+
+  const handleAddChecklistItem = () => {
+    setChecklistItems([...checklistItems, '']);
+  };
+
+  const handleChecklistItemChange = (index: number, value: string) => {
+    const updatedItems = [...checklistItems];
+    updatedItems[index] = value;
+    setChecklistItems(updatedItems);
+  };
+
+  const handleRemoveChecklistItem = (index: number) => {
+    if (checklistItems.length > 1) {
+      setChecklistItems(checklistItems.filter((_, i) => i !== index));
+    }
+  };
+
   const handleCreate = async () => {
+    const description = activeTab === 'checklist'
+      ? checklistItems
+          .filter(item => item.trim())
+          .map((item, index) => `[ ] ${index + 1}. ${item.trim()}`)
+          .join('; ')
+      : taskDraft.description;
+
     const payload: Omit<FullTask, 'id'> = {
       ...taskDraft,
+      description,
       status: taskDraft.is_personal ? 'active' : 'incoming',
       assigned_to: taskDraft.is_personal ? taskDraft.assigned_to : null,
     };
@@ -42,14 +73,15 @@ export const TaskCreatorModal: React.FC<Props> = ({ onClose, onCreated, user, us
   const isDisabled = !taskDraft.title || (taskDraft.is_personal && !taskDraft.assigned_to);
 
   return (
-    <div className={`fixed inset-0 flex items-center justify-center backdrop-blur-sm p-4 z-50 ${darkMode ? 'bg-black/30' : 'bg-black/30'}`}>
-      <div className={`rounded-xl shadow-xl max-w-md w-full p-6 space-y-6 ${darkMode ? 'bg-gray-800 text-white' : 'bg-white text-gray-900'}`}>
+    <div className={`fixed inset-0 flex items-center justify-center ${
+      darkMode ? 'bg-black/30' : 'bg-black/30'
+    } backdrop-blur-sm p-4 z-50`}>
+      <div className={`rounded-xl shadow-xl max-w-md w-full p-6 space-y-6 ${
+        darkMode ? 'bg-gray-800 text-white' : 'bg-white text-gray-900'
+      }`}>
         <header className="flex justify-between items-start">
           <h2 className="text-xl font-bold">Новая задача</h2>
-          <button 
-            onClick={onClose} 
-            className={`hover:text-gray-600 ${darkMode ? 'hover:text-gray-300' : ''}`}
-          >
+          <button onClick={onClose} className="hover:text-gray-600 dark:hover:text-gray-300">
             ✕
           </button>
         </header>
@@ -59,39 +91,91 @@ export const TaskCreatorModal: React.FC<Props> = ({ onClose, onCreated, user, us
             type="text"
             placeholder="Название"
             value={taskDraft.title}
-            onChange={e => setTaskDraft(prev => ({ ...prev, title: e.target.value }))}
-            className={`w-full px-3 py-2 border rounded-md ${darkMode ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' : 'border-gray-300'}`}
+            onChange={e => setTaskDraft({ ...taskDraft, title: e.target.value })}
+            className={`w-full px-3 py-2 border rounded-md ${
+              darkMode ? 'bg-gray-700 border-gray-600 text-white' : 'border-gray-300'
+            }`}
           />
 
-          <textarea
-            placeholder="Описание"
-            value={taskDraft.description}
-            onChange={e => setTaskDraft(prev => ({ ...prev, description: e.target.value }))}
-            rows={3}
-            className={`w-full px-3 py-2 border rounded-md ${darkMode ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' : 'border-gray-300'}`}
-          />
+          <div className="flex border-b">
+            <button
+              className={`px-4 py-2 ${
+                activeTab === 'checklist' ? 'border-b-2 border-blue-500' : ''
+              }`}
+              onClick={() => setActiveTab('checklist')}
+            >
+              Чек-лист
+            </button>
+            <button
+              className={`px-4 py-2 ${
+                activeTab === 'description' ? 'border-b-2 border-blue-500' : ''
+              }`}
+              onClick={() => setActiveTab('description')}
+            >
+              Описание
+            </button>
+          </div>
 
-          {/* Тип задачи */}
+          {activeTab === 'checklist' ? (
+            <div className="space-y-2">
+              {checklistItems.map((item, index) => (
+                <div key={index} className="flex items-center gap-2">
+                  <span>{index + 1}.</span>
+                  <input
+                    type="text"
+                    placeholder={`Пункт ${index + 1}`}
+                    value={item}
+                    onChange={(e) => handleChecklistItemChange(index, e.target.value)}
+                    className={`flex-1 px-3 py-2 border rounded-md ${
+                      darkMode ? 'bg-gray-700 border-gray-600 text-white' : 'border-gray-300'
+                    }`}
+                  />
+                  <button
+                    onClick={() => handleRemoveChecklistItem(index)}
+                    className={`p-1 rounded-full ${
+                      darkMode ? 'hover:bg-gray-700 text-gray-300' : 'hover:bg-gray-200 text-gray-600'
+                    }`}
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
+              <button
+                onClick={handleAddChecklistItem}
+                className={`mt-2 px-3 py-1 text-sm rounded-md ${
+                  darkMode ? 'bg-gray-700 hover:bg-gray-600' : 'bg-gray-200 hover:bg-gray-300'
+                }`}
+              >
+                + Добавить пункт
+              </button>
+            </div>
+          ) : (
+            <textarea
+              placeholder="Описание задачи"
+              value={taskDraft.description}
+              onChange={e => setTaskDraft({ ...taskDraft, description: e.target.value })}
+              rows={3}
+              className={`w-full px-3 py-2 border rounded-md ${
+                darkMode ? 'bg-gray-700 border-gray-600 text-white' : 'border-gray-300'
+              }`}
+            />
+          )}
+
           <div className="flex gap-4">
-            {/* ЛИЧНАЯ */}
             <label className="flex items-center gap-2">
               <input
                 type="radio"
-                name="taskType"
                 checked={taskDraft.is_personal}
-                onChange={() => setTaskDraft(prev => ({ ...prev, is_personal: true }))}
+                onChange={() => setTaskDraft({ ...taskDraft, is_personal: true })}
                 className={darkMode ? 'accent-blue-500' : ''}
               />
               Личная
             </label>
-
-            {/* ОБЩАЯ */}
             <label className="flex items-center gap-2">
               <input
                 type="radio"
-                name="taskType"
                 checked={!taskDraft.is_personal}
-                onChange={() => setTaskDraft(prev => ({ ...prev, is_personal: false }))}
+                onChange={() => setTaskDraft({ ...taskDraft, is_personal: false })}
                 className={darkMode ? 'accent-blue-500' : ''}
               />
               Общая
@@ -100,26 +184,27 @@ export const TaskCreatorModal: React.FC<Props> = ({ onClose, onCreated, user, us
 
           {taskDraft.is_personal && (
             <select
-              value={taskDraft.assigned_to ?? ''}
-              onChange={e => setTaskDraft(prev => ({ ...prev, assigned_to: e.target.value }))}
-              className={`w-full px-3 py-2 border rounded-md ${darkMode ? 'bg-gray-700 border-gray-600 text-white' : 'border-gray-300'}`}
+              value={taskDraft.assigned_to || ''}
+              onChange={e => setTaskDraft({ ...taskDraft, assigned_to: e.target.value })}
+              className={`w-full px-3 py-2 border rounded-md ${
+                darkMode ? 'bg-gray-700 border-gray-600 text-white' : 'border-gray-300'
+              }`}
             >
               <option value="">Выберите исполнителя</option>
               {Object.values(users)
                 .filter(u => u.id !== user.id)
                 .map(u => (
-                  <option key={u.id} value={u.id}>
-                    {u.name}
-                  </option>
+                  <option key={u.id} value={u.id}>{u.name}</option>
                 ))}
             </select>
           )}
 
-          {/* Приоритет */}
           <select
             value={taskDraft.priority}
-            onChange={e => setTaskDraft(prev => ({ ...prev, priority: e.target.value as Priority }))}
-            className={`w-full px-3 py-2 border rounded-md ${darkMode ? 'bg-gray-700 border-gray-600 text-white' : 'border-gray-300'}`}
+            onChange={e => setTaskDraft({ ...taskDraft, priority: e.target.value as FullTask['priority'] })}
+            className={`w-full px-3 py-2 border rounded-md ${
+              darkMode ? 'bg-gray-700 border-gray-600 text-white' : 'border-gray-300'
+            }`}
           >
             <option value="low">Низкий</option>
             <option value="medium">Средний</option>
@@ -128,28 +213,33 @@ export const TaskCreatorModal: React.FC<Props> = ({ onClose, onCreated, user, us
             <option value="celestial">Небесный</option>
           </select>
 
-          {/* Срок */}
           <input
             type="date"
             value={taskDraft.due_date}
-            onChange={e => setTaskDraft(prev => ({ ...prev, due_date: e.target.value }))}
-            className={`w-full px-3 py-2 border rounded-md ${darkMode ? 'bg-gray-700 border-gray-600 text-white' : 'border-gray-300'}`}
+            onChange={e => setTaskDraft({ ...taskDraft, due_date: e.target.value })}
+            className={`w-full px-3 py-2 border rounded-md ${
+              darkMode ? 'bg-gray-700 border-gray-600 text-white' : 'border-gray-300'
+            }`}
           />
         </div>
 
         <footer className="flex justify-end gap-3">
-          <button 
-            onClick={onClose} 
-            className={`px-4 py-2 border rounded-md ${darkMode ? 'border-gray-600 hover:bg-gray-700' : 'border-gray-300 hover:bg-gray-50'}`}
+          <button
+            onClick={onClose}
+            className={`px-4 py-2 border rounded-md ${
+              darkMode ? 'border-gray-600 hover:bg-gray-700' : 'border-gray-300 hover:bg-gray-50'
+            }`}
           >
             Отмена
           </button>
           <button
-            disabled={isDisabled}
             onClick={handleCreate}
-            className={`px-4 py-2 rounded-md text-white ${isDisabled 
-              ? 'bg-blue-300' 
-              : 'bg-blue-600 hover:bg-blue-700'} ${darkMode ? 'disabled:bg-blue-900' : ''}`}
+            disabled={isDisabled}
+            className={`px-4 py-2 rounded-md text-white ${
+              isDisabled
+                ? darkMode ? 'bg-blue-900' : 'bg-blue-300'
+                : darkMode ? 'bg-blue-600 hover:bg-blue-700' : 'bg-blue-500 hover:bg-blue-600'
+            }`}
           >
             Создать
           </button>
