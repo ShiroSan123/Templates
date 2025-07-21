@@ -44,6 +44,7 @@ export const TaskModal: React.FC<Props> = React.memo(
     const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>([]);
     const [comments, setComments] = useState<Comment[]>([]);
     const [newComment, setNewComment] = useState('');
+		const [saving, setSaving] = useState(false);
 
     const { updateTaskDescription } = useTasks();
 
@@ -101,8 +102,6 @@ export const TaskModal: React.FC<Props> = React.memo(
 
     /** SAVE CHECKLIST TO DB WHENEVER IT CHANGES */
     useEffect(() => {
-      if (checklistItems.length === 0) return;
-
       const descriptionToSave: RichDescription = {
         description: descriptionText,
         checklist: checklistItems,
@@ -110,7 +109,7 @@ export const TaskModal: React.FC<Props> = React.memo(
       };
 
       updateTaskDescription(task.id, JSON.stringify(descriptionToSave));
-    }, [checklistItems]);
+    }, [checklistItems, comments, descriptionText, task.id, updateTaskDescription]);
 
     /** HELPERS */
     const formatDate = (date?: string) =>
@@ -141,8 +140,9 @@ export const TaskModal: React.FC<Props> = React.memo(
       [task.status]
     );
 
-    const addComment = useCallback(() => {
+    const addComment = useCallback(async () => {
       if (!newComment.trim()) return;
+			setSaving(true);
 
       const comment: Comment = {
         user: userMap[userId]?.name || 'Вы',
@@ -150,9 +150,16 @@ export const TaskModal: React.FC<Props> = React.memo(
         date: new Date().toISOString(),
       };
 
-      setComments((prev) => [...prev, comment]);
+      const newComments = [...comments, comment];
+	    setComments(newComments);
       setNewComment('');
-    }, [newComment, userId, userMap]);
+   		await updateTaskDescription(
+				task.id,	
+				JSON.stringify({ description: descriptionText, checklist: checklistItems, comments: newComments })
+    	);
+
+			setSaving(false);
+		}, [newComment, userId, userMap, comments, descriptionText, checklistItems, task.id, updateTaskDescription]);
 
     /** RENDER */
     return (
@@ -259,14 +266,14 @@ export const TaskModal: React.FC<Props> = React.memo(
                 />
                 <button
                   onClick={addComment}
-                  disabled={!newComment.trim()}
+                  disabled={!newComment.trim() || saving}
                   className={`mt-2 px-3 py-1 rounded-md ${
                     darkMode
                       ? 'bg-blue-600 hover:bg-blue-700 disabled:bg-blue-900'
                       : 'bg-blue-500 hover:bg-blue-600 disabled:bg-blue-300'
                   } text-white`}
                 >
-                  Отправить
+                  {saving ? 'Сохранение…' : 'Отправить'}
                 </button>
               </div>
             </section>
