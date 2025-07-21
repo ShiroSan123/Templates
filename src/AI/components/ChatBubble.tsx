@@ -46,6 +46,7 @@ export default function ChatBubble({
   const isAI = message.role === 'assistant';
   const isLoading = message.status === 'loading';
   const isError = message.status === 'error';
+	const displayText = message.content;
 
   return (
     <div className={`flex ${isAI ? 'justify-start' : 'justify-end'}`}>
@@ -71,15 +72,14 @@ export default function ChatBubble({
           </div>
         )}
         
-        <div className={`whitespace-pre-wrap ${
-          currentStyle === 'aggressive' ? 'font-bold' : ''
-        } ${
-          isLoading ? 'opacity-70 italic' : ''
-        } ${
-          isError ? 'text-red-500' : ''
-        }`}>
-          {isLoading ? 'Thinking...' : isError ? `Error: ${message.content}` : message.content}
-        </div>
+        <div className="whitespace-pre-wrap …">
+					{isLoading
+						? 'Thinking…'
+						: isError
+							? `Error: ${displayText}`
+							: displayText
+					}
+				</div>
         
         {message.sentiment && (
           <div className="text-xs mt-1 opacity-70">

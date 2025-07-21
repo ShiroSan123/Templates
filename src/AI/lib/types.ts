@@ -1,3 +1,4 @@
+
 export type ProviderConfig = {
   id: string;
   name: string;
@@ -7,6 +8,13 @@ export type ProviderConfig = {
   maxTokens?: number;
   temperature?: number;
 };
+
+export interface SendRequestArgs {
+  content: string;
+  language?: string;
+  style?: string;
+  strictLanguage?: boolean;
+}
 
 export type ChatMessageStatus = 'loading' | 'completed' | 'error';
 
@@ -26,7 +34,7 @@ export interface ChatMessage {
 }
 
 export type Language = 'en' | 'ru' | 'es' | 'fr' | 'de';
-export type CommunicationStyle = 
+export type CommunicationStyle =
   | 'friendly'
   | 'professional'
   | 'formal'
@@ -38,6 +46,7 @@ export type CommunicationStyle =
   | 'yoda'
   | 'shakespeare'
   | 'robot';
+
 
 export interface GlobalState {
   messages: ChatMessage[];
