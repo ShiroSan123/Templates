@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useSlidingPanels } from '../../hooks/useSlidingPanels';
 import Sidebar from './Siderbar';
@@ -28,6 +28,8 @@ const MainLayout: React.FC<MainLayoutProps> = ({
   const location = useLocation();
   const { settings } = useAppContext();
 
+  const [isSidebarExpanded, setIsSidebarExpanded] = useState(true);
+
   useEffect(() => {
     const handler = () => {
       if (location.pathname === '/') setActiveSection('Главная');
@@ -45,36 +47,51 @@ const MainLayout: React.FC<MainLayoutProps> = ({
   };
 
   return (
-    <div className={`min-h-screen flex flex-col md:flex-row ${
-      settings.darkMode ? 'dark bg-gray-900' : 'bg-[--neutral-offwhite]'
-    }`}>
+    <div
+      className={`min-h-screen flex flex-col md:flex-row ${
+        settings.darkMode ? 'dark bg-gray-900' : 'bg-[--neutral-offwhite]'
+      }`}
+    >
       {/* Mobile Top Bar */}
-      <div className={`md:hidden flex items-center justify-between p-4 ${
-        settings.darkMode ? 'bg-gray-800' : 'bg-white'
-      } shadow sticky top-0 z-20`}>
+      <div
+        className={`md:hidden flex items-center justify-between p-4 ${
+          settings.darkMode ? 'bg-gray-800' : 'bg-white'
+        } shadow sticky top-0 z-20`}
+      >
         <button onClick={toggleSidebar}>
-          <MinusIcon className={`h-6 w-6 ${
-            settings.darkMode ? 'text-gray-300' : 'text-[--neutral-darkgray]'
-          }`} />
+          <MinusIcon
+            className={`h-6 w-6 ${
+              settings.darkMode ? 'text-gray-300' : 'text-[--neutral-darkgray]'
+            }`}
+          />
         </button>
 
-        <h1 className={`text-xl font-bold ${
-          settings.darkMode ? 'text-gray-100' : 'text-[--neutral-teal]'
-        }`}>Lory.co</h1>
+        <h1
+          className={`text-xl font-bold ${
+            settings.darkMode ? 'text-gray-100' : 'text-[--neutral-teal]'
+          }`}
+        >
+          Lory.co
+        </h1>
 
         <button onClick={handleUserIconClick}>
-          <UserIcon className={`h-6 w-6 ${
-            settings.darkMode ? 'text-gray-300' : 'text-[--neutral-darkgray]'
-          }`} />
+          <UserIcon
+            className={`h-6 w-6 ${
+              settings.darkMode ? 'text-gray-300' : 'text-[--neutral-darkgray]'
+            }`}
+          />
         </button>
       </div>
 
       {/* Sidebar Desktop */}
-      <div className="hidden md:block">
-        <Sidebar 
-          setActiveSection={setActiveSection} 
-          toggleProfile={toggleProfile} 
+      <div className="hidden md:block fixed">
+        <Sidebar
+          setActiveSection={setActiveSection}
+          toggleProfile={toggleProfile}
           darkMode={settings.darkMode}
+          isExpanded={isSidebarExpanded}
+          setIsExpanded={setIsSidebarExpanded}
+          onLinkClick={toggleSidebar}
         />
       </div>
 
@@ -87,22 +104,26 @@ const MainLayout: React.FC<MainLayoutProps> = ({
               isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
             } ${settings.darkMode ? 'bg-gray-800' : 'bg-white'}`}
           >
-            <Sidebar 
-							setActiveSection={setActiveSection} 
-							toggleProfile={toggleProfile} 
-							darkMode={settings.darkMode}
-							onLinkClick={toggleSidebar}  // <-- добавлено
-						/>
+            <Sidebar
+              setActiveSection={setActiveSection}
+              toggleProfile={toggleProfile}
+              darkMode={settings.darkMode}
+              onLinkClick={toggleSidebar}
+              isExpanded
+              setIsExpanded={() => {}}
+            />
           </div>
         </div>
       )}
 
-      <div className={`flex-1 flex flex-col md:ml-64 ${
-        settings.darkMode ? 'dark:bg-gray-900' : 'bg-[--neutral-offwhite]'
-      }`}>
-        <Breadcrumbs 
-          activeSection={activeSection} 
-          currentPath={location.pathname} 
+      <div
+        className={`flex-1 flex flex-col transition-all duration-300 ease-in-out ${
+          isSidebarExpanded ? 'md:ml-72' : 'md:ml-20'
+        } ${settings.darkMode ? 'dark:bg-gray-900' : 'bg-[--neutral-offwhite]'}`}
+      >
+        <Breadcrumbs
+          activeSection={activeSection}
+          currentPath={location.pathname}
           darkMode={settings.darkMode}
         />
         <div className="flex-1">{children}</div>
@@ -117,12 +138,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
               isProfileOpen ? 'translate-x-0' : 'translate-x-full'
             } ${settings.darkMode ? 'bg-gray-800' : 'bg-white'}`}
           >
-            <Sidebar 
-							setActiveSection={setActiveSection} 
-							toggleProfile={toggleProfile} 
-							darkMode={settings.darkMode}
-							onLinkClick={toggleSidebar}  // <-- добавлено
-						/>
+            <ProfilePanel darkMode={settings.darkMode} />
           </div>
         </div>
       )}

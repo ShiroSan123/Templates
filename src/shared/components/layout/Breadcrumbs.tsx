@@ -78,7 +78,7 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
 
   return (
     <div className={`
-      p-4 border-b sticky top-0 z-10 backdrop-blur-sm
+      p-4 border-b sticky top-0 z-50 backdrop-blur-sm
       ${currentDarkMode 
         ? 'bg-gray-800/70 border-gray-600' 
         : 'bg-[rgba(229,231,235,0.7)] border-[rgba(79,209,197,0.5)]'
