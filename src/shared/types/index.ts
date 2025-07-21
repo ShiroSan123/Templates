@@ -1,14 +1,17 @@
-interface SidebarProps {
+export interface SidebarProps {
   setActiveSection: (section: string) => void;
   toggleProfile: () => void;
   darkMode?: boolean;
   onLinkClick?: () => void;   // <-- новая функция для кликов
+  isExpanded?: boolean;
+  setIsExpanded?: (value: boolean) => void;
 }
 
 export interface BreadcrumbsProps {
   activeSection: string;
   currentPath: string;
 }
+
 
 export interface MainLayoutProps {
   activeSection: string;
