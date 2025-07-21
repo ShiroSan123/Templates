@@ -1,7 +1,9 @@
 import React from 'react';
 import dayjs from 'dayjs';
-import { FullTask, Comment, ChecklistItem, TaskStatus } from '../../../shared/types';
+import { FullTask, TaskStatus } from '../../../shared/types';
 import { PriorityBadge } from './PriorityBadge';
+import { RichDescription, ChecklistItem, Comment } from '../../../shared/types/rich';
+import { useTasks } from '@/shared/context/TasksContext';
 
 interface Props {
   task: FullTask;
@@ -34,37 +36,44 @@ export const TaskModal: React.FC<Props> = ({
   }, [task.description]);
 
   const parseTaskDescription = () => {
-    if (!task.description) {
-      setComments([{
-        user: userMap[task.author_id]?.name || 'Автор',
-        text: 'Описание отсутствует',
-        date: task.created_at || new Date().toISOString()
-      }]);
-      setChecklistItems([]);
-      setIsChecklistMode(false);
-      return;
-    }
+		if (!task.description) {
+			setComments([]);
+			setChecklistItems([]);
+			setIsChecklistMode(false);
+			return;
+		}
 
-    // Проверяем формат чеклиста
-    const checklistPattern = /\[(x| )\] (.*?)(?=(; \[(x| )\]|$))/g;
-    const matches = [...task.description.matchAll(checklistPattern)];
+		try {
+			const parsed = JSON.parse(task.description) as RichDescription;
 
-    if (matches.length > 0) {
-      const items = matches.map(match => ({
-        text: match[2].trim(),
-        completed: match[1] === 'x'
-      }));
-      setChecklistItems(items);
-      setIsChecklistMode(true);
-    } else {
-      setComments([{
-        user: userMap[task.author_id]?.name || 'Автор',
-        text: task.description,
-        date: task.created_at || new Date().toISOString()
-      }]);
-      setIsChecklistMode(false);
-    }
-  };
+			// Если хоть что-то есть в description или checklist – используем JSON
+			const hasDescription = typeof parsed.description === 'string' && parsed.description.trim().length > 0;
+			const hasChecklist   = Array.isArray(parsed.checklist) && parsed.checklist.length > 0;
+
+			setChecklistItems(parsed.checklist ?? []);
+   		setComments(parsed.comments ?? []);
+			setIsChecklistMode(hasChecklist);
+			return;
+		} catch {
+			/* не JSON – считаем описание plain-text */
+		}
+
+		setChecklistItems([]);
+		setComments([]);
+		setIsChecklistMode(false);
+	};
+
+	React.useEffect(() => {
+		return () => {
+			saveChecklistToDb(); // Сохраняем при размонтировании
+		};
+	}, [checklistItems, isChecklistMode]);
+
+	React.useEffect(() => {
+		if (isChecklistMode) {
+			saveChecklistToDb();
+		}
+	}, [checklistItems]);
 
   const formatDate = (date?: string) => {
     return date ? dayjs(date).format('DD.MM.YYYY HH:mm') : 'Не указано';
@@ -75,12 +84,12 @@ export const TaskModal: React.FC<Props> = ({
     : false;
 
   const toggleChecklistItem = (index: number) => {
-    if (task.status !== 'active') return;
-    
-    const updatedItems = [...checklistItems];
-    updatedItems[index].completed = !updatedItems[index].completed;
-    setChecklistItems(updatedItems);
-  };
+		if (task.status !== 'active') return;
+
+		const updated = [...checklistItems];
+		updated[index].completed = !updated[index].completed;
+		setChecklistItems(updated);
+	};
 
   const addComment = () => {
     if (!newComment.trim()) return;
@@ -94,6 +103,18 @@ export const TaskModal: React.FC<Props> = ({
     setComments([...comments, comment]);
     setNewComment('');
   };
+
+	const { updateTaskDescription } = useTasks();
+
+	const saveChecklistToDb = async () => {
+		if (!isChecklistMode) return;
+
+		const updatedDescription = checklistItems
+			.map((item, index) => `[${item.completed ? 'x' : ' '}] ${index + 1}. ${item.text}`)
+			.join('; ');
+
+		await updateTaskDescription(task.id, updatedDescription);
+	};
 
   return (
     <div className={`fixed inset-0 flex items-center justify-center ${
@@ -118,38 +139,42 @@ export const TaskModal: React.FC<Props> = ({
         </header>
 
         <div className="flex-grow overflow-y-auto pr-2">
-          {isChecklistMode && task.status === 'active' && (
-            <div className="mb-6">
-              <h3 className="font-medium mb-2">Чек-лист:</h3>
-              <div className="space-y-2">
-                {checklistItems.map((item, index) => (
-                  <div key={index} className="flex items-start">
-                    <input
-                      type="checkbox"
-                      checked={item.completed}
-                      onChange={() => toggleChecklistItem(index)}
-                      className={`mt-1 mr-2 ${darkMode ? 'accent-blue-500' : ''}`}
-                    />
-                    <span className={item.completed ? 'line-through opacity-70' : ''}>
-                      {item.text}
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                Прогресс: {checklistItems.filter(i => i.completed).length} / {checklistItems.length}
-              </div>
-            </div>
-          )}
+          {(() => {
+						let parsed: RichDescription = { description: '', checklist: [], comments: [] };
+						try {
+							parsed = JSON.parse(task.description || '{}');
+						} catch {
+							parsed.description = task.description || '';
+						}
 
-          {(!isChecklistMode || task.status !== 'active') && (
-            <div className="mb-6">
-              <h3 className="font-medium mb-2">Описание:</h3>
-              <p className={`whitespace-pre-line ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
-                {task.description || 'Описание отсутствует'}
-              </p>
-            </div>
-          )}
+						return (
+							<>
+								{/* Описание */}
+								{parsed.description && (
+									<div className="mb-4">
+										<h3 className="font-medium mb-1">Описание:</h3>
+										<p className={`whitespace-pre-line ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+											{parsed.description}
+										</p>
+									</div>
+								)}
+
+								{/* Чек-лист без чекбоксов */}
+								{parsed.checklist && parsed.checklist.length > 0 && (
+									<div className="mb-4">
+										<h3 className="font-medium mb-1">Чек-лист:</h3>
+										<ul className="space-y-1">
+											{parsed.checklist.map((item, idx) => (
+												<li key={idx} className={item.completed ? 'line-through opacity-70' : ''}>
+													{item.completed ? '✓' : '○'} {item.text}
+												</li>
+											))}
+										</ul>
+									</div>
+								)}
+							</>
+						);
+					})()}
 
           <div className="mb-6">
             <h3 className="font-medium mb-2">Комментарии:</h3>

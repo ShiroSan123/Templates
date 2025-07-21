@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTasks } from '../../../shared/context/TasksContext';
 import { FullTask } from '../../../shared/types';
+import { RichDescription, ChecklistItem, Comment } from '../../../shared/types/rich';
 
 interface Props {
   onClose: () => void;
@@ -50,25 +51,38 @@ export const TaskCreatorModal: React.FC<Props> = ({
     }
   };
 
+	const [rich, setRich] = React.useState<RichDescription>({
+		description: '',
+		checklist: [{ text: '', completed: false }],
+		comments: [],
+	});
+
   const handleCreate = async () => {
-    const description = activeTab === 'checklist'
-      ? checklistItems
-          .filter(item => item.trim())
-          .map((item, index) => `[ ] ${index + 1}. ${item.trim()}`)
-          .join('; ')
-      : taskDraft.description;
+		const rich: RichDescription = {
+			description: activeTab === 'description' ? taskDraft.description.trim() : '',
+			checklist:
+				activeTab === 'checklist'
+					? checklistItems
+							.filter(t => t.trim())
+							.map(t => ({ text: t.trim(), completed: false }))
+					: [],
+			comments: [],
+		};
 
-    const payload: Omit<FullTask, 'id'> = {
-      ...taskDraft,
-      description,
-      status: taskDraft.is_personal ? 'active' : 'incoming',
-      assigned_to: taskDraft.is_personal ? taskDraft.assigned_to : null,
-    };
+		// 1. Prepare payload
+		const payload: Omit<FullTask, 'id'> = {
+			...taskDraft,
+			description: JSON.stringify(rich),
+			// 2. Fix dates
+			due_date: taskDraft.due_date ? taskDraft.due_date : null,
+			// 3. Ensure assigned_to is null when not personal
+			assigned_to: taskDraft.is_personal ? taskDraft.assigned_to : null,
+		};
 
-    await createTask(payload);
-    await onCreated();
-    onClose();
-  };
+		await createTask(payload);
+		await onCreated();
+		onClose();
+	};
 
   const isDisabled = !taskDraft.title || (taskDraft.is_personal && !taskDraft.assigned_to);
 
@@ -215,7 +229,7 @@ export const TaskCreatorModal: React.FC<Props> = ({
 
           <input
             type="date"
-            value={taskDraft.due_date}
+            value={taskDraft.due_date ?? ''}
             onChange={e => setTaskDraft({ ...taskDraft, due_date: e.target.value })}
             className={`w-full px-3 py-2 border rounded-md ${
               darkMode ? 'bg-gray-700 border-gray-600 text-white' : 'border-gray-300'

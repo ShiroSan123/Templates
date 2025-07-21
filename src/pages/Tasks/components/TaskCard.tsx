@@ -7,6 +7,7 @@ import { useAuth } from '@/shared/context/AuthContext';
 import { TaskCardProps } from '../../../shared/types';
 import { useAppContext } from '@/app/AppContext';
 import clsx from 'clsx';
+import CompactDescription from './CompactDescriptions';
 import { cardBg, text, subtleText } from '@/data/theme';
 
 export const TaskCard: React.FC<TaskCardProps> = ({
@@ -79,7 +80,11 @@ export const TaskCard: React.FC<TaskCardProps> = ({
         ${currentModeStyle.base}
         ${currentModeStyle.shadow}
         border rounded-lg transition-all duration-200
-        ${isDragging ? 'opacity-60 scale-95 shadow-lg' : 'opacity-100'}
+        ${clsx(
+					'border-2',
+					isDragging && 'border-blue-500',
+					isDragging && 'bg-blue-50'
+				)}
         ${currentStatusClass}
         cursor-pointer
         ${settings.darkMode ? 'text-gray-100' : 'text-gray-800'}
@@ -124,11 +129,11 @@ export const TaskCard: React.FC<TaskCardProps> = ({
         </div>
       </div>
 
-      <p className={`text-sm mt-1 line-clamp-2 break-all ${
+      <div className={`mt-1"> ${
         settings.darkMode ? 'text-gray-300' : 'text-gray-600'
       }`}>
-        {task.description}
-      </p>
+        <CompactDescription raw={task.description} />
+      </div>
 
       <div className="mt-3 flex justify-between items-center">
         <div className="flex items-center space-x-2">
@@ -147,7 +152,10 @@ export const TaskCard: React.FC<TaskCardProps> = ({
             {getCompletionTime(task.date_received, task.date_completed)}
           </span>
         ) : (
-          <CountdownTimer dueDate={task.due_date} darkMode={settings.darkMode} />
+          <CountdownTimer
+						dueDate={task.due_date ?? undefined}
+						darkMode={settings.darkMode}
+					/>
         )}
       </div>
     </div>

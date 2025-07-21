@@ -92,7 +92,7 @@ export interface FullTask {
   id: string;
   title: string;
   description: string;
-  due_date?: string;
+  due_date?: string | null;
   date_received: string;
   date_completed?: string;
   author_id: string;
@@ -102,17 +102,6 @@ export interface FullTask {
   is_personal: boolean;
   __isOptimistic?: boolean; // Добавляем опциональное поле
 	created_at?: string;
-}
-
-export interface Comment {
-  user: string;
-  text: string;
-  date: string;
-}
-
-export interface ChecklistItem {
-  text: string;
-  completed: boolean;
 }
 
 export interface TasksDashboardProps {
@@ -192,7 +181,8 @@ export interface TasksContextType {
     }
   ) => Promise<void>;
   deleteTask: (taskId: string) => Promise<void>;
-  assignTask: (taskId: string, userId: string) => Promise<void>;
+	updateTaskDescription: (taskId: string, description: string) => Promise<void>; 
+  assignTask: (taskId: string, userId: string) => Promise<void>; // ✅
   isLoading: boolean; // Add this line
 }
 

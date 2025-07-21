@@ -1,27 +1,35 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
 import { supabase } from '../utils/supabaseClient';
-import { FullTask, TaskStatus } from '../types';
-
-interface TasksContextType {
-  tasks: FullTask[];
-  fetchTasks: () => Promise<void>;
-  createTask: (task: Omit<FullTask, 'id'>) => Promise<void>;
-  updateTaskStatus: (
-    taskId: string,
-    status: TaskStatus,
-    options?: {
-      assignedTo?: string | null;
-      dateCompleted?: string;
-      isPersonal?: boolean;
-    }
-  ) => Promise<void>;
-  deleteTask: (taskId: string) => Promise<void>;
-}
+import { FullTask, TaskStatus, TasksContextType } from '../types';
 
 const TasksContext = createContext<TasksContextType | undefined>(undefined);
 
 export const TasksProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [tasks, setTasks] = useState<FullTask[]>([]);
+
+	const updateTaskDescription = async (taskId: string, description: string) => {
+		const { data, error } = await supabase
+			.from('tasks')
+			.update({ description })
+			.eq('id', taskId)
+			.select();
+
+		if (error) throw error;
+		if (data) {
+			setTasks(prev => prev.map(t => (t.id === taskId ? data[0] : t)));
+		}
+	};
+
+	const [isLoading, setIsLoading] = useState(false);
+
+	const assignTask = async (taskId: string, userId: string) => {
+		setIsLoading(true);
+		try {
+			await updateTaskStatus(taskId, 'active', { assignedTo: userId });
+		} finally {
+			setIsLoading(false);
+		}
+	};
 
   const fetchTasks = async () => {
     try {
@@ -111,7 +119,18 @@ export const TasksProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, []);
 
   return (
-    <TasksContext.Provider value={{ tasks, fetchTasks, createTask, updateTaskStatus, deleteTask }}>
+    <TasksContext.Provider
+			value={{
+				tasks,
+				fetchTasks,
+				createTask,
+				updateTaskStatus,
+				updateTaskDescription,
+				deleteTask,
+				assignTask,
+				isLoading,
+			}}
+		>
       {children}
     </TasksContext.Provider>
   );
