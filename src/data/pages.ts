@@ -1,7 +1,7 @@
 // Sections
-import Hero from '../sections/Hero';
+import Hero from '../pages/Home/components/Hero';
 import OurProjects from '../sections/OurProjects';
-import Top5 from '../sections/Top5';
+import Top5 from '../pages/Home/components/Top5';
 import AboutUs from '../sections/AboutUs';
 import OurStack from '../sections/OurStack';
 import OurTeam from '../sections/OurTeam';
@@ -15,7 +15,7 @@ import TasksPage from '../pages/Tasks';
 import CompaniesListPage from '../features/companyManagement/CompaniesListPage';
 import CompanyProfilePage from '../features/companyManagement/CompanyProfilePage';
 import ProjectsPage from '../sections/Projects';
-import OurProjectsMainPage from '../sections/OurProjectsMainPage';
+import OurProjectsMainPage from '../pages/Home/components/OurProjectsMainPage';
 import ResetPassword from '../features/auth/ResetPassword';
 import UpdatePassword from '../features/auth/UpdatePassword';
 import LoryDetailedProject from '../sections/LoryDetailedProject';

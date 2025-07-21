@@ -5,8 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAppContext } from '@/app/AppContext';
-import type { Project } from '../shared/types';
-import { DBourProjects } from '../data/OurProjects';
+import type { Project } from '../../../shared/types';
+import { DBourProjects } from '../../../data/OurProjects';
 import { bg, text, cardBg, accentText, subtleText } from '@/data/theme';
 import clsx from 'clsx';
 

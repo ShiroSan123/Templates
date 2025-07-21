@@ -1,9 +1,9 @@
 import React from 'react';
 import { useAppContext } from '@/app/AppContext';
 // Sections
-import Hero from '@/sections/Hero';
-import OurProjectsMainPage from '@/sections/OurProjectsMainPage';
-import Top5 from '@/sections/Top5';
+import Hero from '@/pages/Home/components/Hero';
+import OurProjectsMainPage from '@/pages/Home/components/OurProjectsMainPage';
+import Top5 from '@/pages/Home/components/Top5';
 
 const Home: React.FC = () => {
   const { settings } = useAppContext();
