@@ -1,0 +1,26 @@
+export const themeClasses = {
+  light: {
+    bg: 'bg-white',
+    bgSubtle: 'bg-gray-100',
+    border: 'border-gray-200',
+    text: 'text-gray-700',
+    textSubtle: 'text-gray-500',
+    hoverBg: 'hover:bg-gray-100',
+    hoverText: 'hover:text-teal-600',
+    focusRing: 'focus-visible:ring-teal-500',
+    activeBg: 'bg-teal-500',
+    activeText: 'text-white',
+  },
+  dark: {
+    bg: 'bg-gray-800',
+    bgSubtle: 'bg-gray-700',
+    border: 'border-gray-700',
+    text: 'text-gray-300',
+    textSubtle: 'text-gray-400',
+    hoverBg: 'hover:bg-gray-700/50',
+    hoverText: 'hover:text-white',
+    focusRing: 'focus-visible:ring-teal-400',
+    activeBg: 'bg-teal-600',
+    activeText: 'text-white',
+  },
+};

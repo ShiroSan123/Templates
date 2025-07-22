@@ -1,4 +1,5 @@
-import React, { useCallback } from 'react';
+// src/components/Sidebar/SidebarSearch.tsx
+import React, { useCallback, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/24/outline';
 
@@ -19,10 +20,24 @@ export const SidebarSearch: React.FC<Props> = ({
   onBlur,
   isFocused,
 }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+
   const clear = useCallback(() => onChange(''), [onChange]);
+
+  // Сброс поиска при клике вне поля
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        onChange('');
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [onChange]);
 
   return (
     <motion.div
+      ref={containerRef}
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: 0.1 }}

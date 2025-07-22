@@ -44,3 +44,27 @@ export default {
   },
   plugins: [],
 };
+
+module.exports = {
+  darkMode: 'class',
+  content: ['./src/**/*.{ts,tsx}'],
+  theme: {
+    extend: {
+      colors: {
+        theme: {
+          bg: 'var(--color-bg)',
+          'bg-subtle': 'var(--color-bg-subtle)',
+          border: 'var(--color-border)',
+          text: 'var(--color-text)',
+          'text-subtle': 'var(--color-text-subtle)',
+          'hover-bg': 'var(--color-hover-bg)',
+          'hover-text': 'var(--color-hover-text)',
+          'focus-ring': 'var(--color-focus-ring)',
+          'active-bg': 'var(--color-active-bg)',
+          'active-text': 'var(--color-active-text)',
+        },
+      },
+    },
+  },
+  plugins: [],
+};
