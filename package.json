@@ -12,6 +12,7 @@
   "dependencies": {
     "@heroicons/react": "^2.2.0",
     "@radix-ui/react-slot": "^1.2.3",
+    "@react-hook/size": "^2.1.2",
     "@supabase/supabase-js": "^2.50.3",
     "@types/jsonwebtoken": "^9.0.10",
     "axios": "^1.10.0",

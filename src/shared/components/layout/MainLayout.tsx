@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useSlidingPanels } from '../../hooks/useSlidingPanels';
-import Sidebar from './Siderbar';
+import Sidebar from './Sidebar/Siderbar';
 import Breadcrumbs from './Breadcrumbs';
 import ProfilePanel from '../../../widgets/ProfilePanel';
 import { MinusIcon, UserIcon } from '@heroicons/react/24/outline';
