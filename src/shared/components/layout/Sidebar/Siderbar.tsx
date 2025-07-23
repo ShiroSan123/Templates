@@ -1,9 +1,22 @@
-import React, { useCallback, useMemo, useState, useEffect, useContext } from 'react';
+// src/components/Sidebar/Sidebar.tsx
+import React, {
+  useCallback,
+  useMemo,
+  useState,
+  useEffect,
+  useContext,
+  useRef,
+  lazy,
+  Suspense,
+} from 'react';
+import { motion } from 'framer-motion';
+import { createPortal } from 'react-dom';
+import { Link } from 'react-router-dom';
+import { ChevronUpIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
 
 import { AuthContext } from '@/shared/context/AuthContext';
 import { SidebarProps } from '@/shared/types';
 import { filterPages } from '@/shared/utils/search';
-import NotificationsCenter from '../Notification';
 
 import { useAppContext } from '@/app/AppContext';
 import { sidebarPages } from '@/data/pages';
@@ -12,10 +25,20 @@ import { SidebarHeader } from './SidebarHeader';
 import { SidebarSearch } from './SidebarSearch';
 import { SidebarNav } from './SidebarNav';
 import { SidebarFooter } from './SidebarFooter';
-import { motion } from 'framer-motion';
-import { createPortal } from 'react-dom';
+
+import { useToggle } from '@/shared/hooks/useToggle';
+import { useClickOutside } from '@/shared/hooks/useClickOutside';
 
 const searchTransition = 'transition-all duration-300 ease-in-out';
+
+// Ленивая загрузка NotificationsCenter
+const NotificationsCenter = lazy(() => import('../Notification'));
+
+declare global {
+  interface Window {
+    dataLayer: any[];
+  }
+}
 
 export const Sidebar: React.FC<SidebarProps> = ({
   setActiveSection,
@@ -26,20 +49,35 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const { user } = useContext(AuthContext) || {};
   const { settings } = useAppContext();
+
+  /* ------------------ поиск ------------------ */
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
-  const [showNotifications, setShowNotifications] = useState(false);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
-
-  const currentDarkMode = darkMode ?? settings.darkMode;
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedQuery(searchQuery), 200);
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  const toggleSidebar = useCallback(() => setIsExpanded?.(!isExpanded), [isExpanded, setIsExpanded]);
-  const toggleNotifications = useCallback(() => setShowNotifications((p) => !p), []);
+  /* ------------------ уведомления ------------------ */
+  const notificationsRef = useRef<HTMLDivElement>(null);
+  const { open: showNotifications, toggle: toggleNotifications, off: closeNotifications } =
+    useToggle(false);
+  useClickOutside(notificationsRef, closeNotifications, showNotifications);
+
+  /* ------------------ данные ------------------ */
+  const currentDarkMode = darkMode ?? settings.darkMode;
+
+  const toggleSidebar = useCallback(() => {
+    setIsExpanded?.(!isExpanded);
+    if (window.dataLayer) {
+      window.dataLayer.push({
+        event: 'toggle_sidebar',
+        action: isExpanded ? 'collapse' : 'expand',
+      });
+    }
+  }, [isExpanded, setIsExpanded]);
 
   const filteredPages = useMemo(
     () => filterPages(sidebarPages, debouncedQuery),
@@ -48,30 +86,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const sidebarWidth = isExpanded ? 280 : 80;
 
+  /* -------------------------------------------------- */
   return (
-      <aside
-        className={`
-          flex flex-col h-screen
-          ${currentDarkMode ? 'bg-gray-800' : 'bg-white'}
-          transition-all duration-300 ease-in-out
-        `}
-        style={{ width: `${sidebarWidth}px` }}
-      >
+    <aside
+      className={`
+        flex flex-col h-screen
+        ${currentDarkMode ? 'bg-gray-800' : 'bg-white'}
+        transition-all duration-300 ease-in-out
+      `}
+      style={{ width: `${sidebarWidth}px` }}
+    >
+      {/* кнопка сворачивания */}
       <button
         onClick={toggleSidebar}
         className="
-          absolute
-          top-1/2
-          -translate-y-1/2
-          -right-4        /* выносим за границу aside */
-          w-6 h-20
-          flex items-center justify-center
+          absolute top-1/2 -translate-y-1/2 -right-4
+          w-6 h-20 flex items-center justify-center
           bg-white dark:bg-gray-700
           border border-l-0 rounded-r-xl shadow-lg
           hover:bg-teal-500 dark:hover:bg-teal-600
           text-gray-700 dark:text-gray-200
-          transition-all duration-200
-          z-30            /* выше всего остального */
+          transition-all duration-200 z-30
         "
       >
         {isExpanded ? (
@@ -81,6 +116,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         )}
       </button>
 
+      {/* ------------------ развёрнутый вид ------------------ */}
       {isExpanded ? (
         <>
           <div className="p-5 pb-0">
@@ -114,20 +150,35 @@ export const Sidebar: React.FC<SidebarProps> = ({
             toggleNotifications={toggleNotifications}
           />
 
-          {showNotifications && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 20 }}
-              className={`absolute right-0 bottom-16 mb-2 mr-2 w-72 rounded-xl shadow-lg border ${searchTransition} ${
-                currentDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
-              }`}
-            >
-              <NotificationsCenter darkMode={currentDarkMode} />
-            </motion.div>
-          )}
+          {/* панель уведомлений с ленивой загрузкой */}
+          {showNotifications &&
+            createPortal(
+              <Suspense
+                fallback={
+                  <div className="p-4 text-sm">
+                    {currentDarkMode ? 'Загрузка уведомлений...' : 'Загрузка уведомлений...'}
+                  </div>
+                }
+              >
+                <motion.div
+                  ref={notificationsRef}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 20 }}
+                  className={`absolute left-0 bottom-16 mb-2 mr-2 w-72 rounded-xl shadow-lg border ${searchTransition} ${
+                    currentDarkMode
+                      ? 'bg-gray-800 border-gray-700'
+                      : 'bg-white border-gray-200'
+                  }`}
+                >
+                  <NotificationsCenter darkMode={currentDarkMode} />
+                </motion.div>
+              </Suspense>,
+              document.body
+            )}
         </>
       ) : (
+        /* ------------------ свёрнутый вид ------------------ */
         <CollapsedMiniMenu
           darkMode={currentDarkMode}
           user={user}
@@ -138,10 +189,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   );
 };
 
-// ---------- CollapsedMiniMenu (в той же файле для краткости) ----------
-import { Link } from 'react-router-dom';
-import { ChevronUpIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
-
+/* ========================================================= */
+/* CollapsedMiniMenu – с аналитикой */
+/* ========================================================= */
 const CollapsedMiniMenu: React.FC<{
   darkMode: boolean;
   user?: any;
@@ -162,9 +212,23 @@ const CollapsedMiniMenu: React.FC<{
           key={p.name}
           to={p.pathSidebar || p.path}
           title={p.name}
-          onClick={() => setActiveSection(p.name)}
+          onClick={() => {
+            setActiveSection(p.name);
+            if (window.dataLayer) {
+              window.dataLayer.push({
+                event: 'navigate',
+                page: p.name,
+                path: p.path,
+                mode: 'collapsed',
+              });
+            }
+          }}
           className={`w-10 h-10 flex items-center justify-center rounded-full text-sm font-semibold
-            ${darkMode ? 'bg-gray-700 text-gray-300 hover:bg-teal-600 hover:text-white' : 'bg-gray-100 text-gray-600 hover:bg-teal-500 hover:text-white'} transition-all duration-200`}
+            ${
+              darkMode
+                ? 'bg-gray-700 text-gray-300 hover:bg-teal-600 hover:text-white'
+                : 'bg-gray-100 text-gray-600 hover:bg-teal-500 hover:text-white'
+            } transition-all duration-200`}
         >
           {p.name.charAt(0).toUpperCase()}
         </Link>
@@ -176,7 +240,17 @@ const CollapsedMiniMenu: React.FC<{
         <Link
           to="/profile"
           title={`Привет, ${user.name}!`}
-          onClick={() => setActiveSection('Профиль')}
+          onClick={() => {
+            setActiveSection('Профиль');
+            if (window.dataLayer) {
+              window.dataLayer.push({
+                event: 'navigate',
+                page: 'Профиль',
+                path: '/profile',
+                mode: 'collapsed',
+              });
+            }
+          }}
           className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold
             ${darkMode ? 'bg-teal-600 text-white' : 'bg-teal-500 text-white'}`}
         >
@@ -186,11 +260,30 @@ const CollapsedMiniMenu: React.FC<{
         <Link
           to="/login"
           title="Авторизоваться"
-          onClick={() => setActiveSection('Вход')}
+          onClick={() => {
+            setActiveSection('Вход');
+            if (window.dataLayer) {
+              window.dataLayer.push({
+                event: 'navigate',
+                page: 'Вход',
+                path: '/login',
+                mode: 'collapsed',
+              });
+            }
+          }}
           className={`w-10 h-10 rounded-full flex items-center justify-center
-            ${darkMode ? 'bg-gray-700 text-gray-300 hover:bg-teal-600' : 'bg-gray-100 text-gray-600 hover:bg-teal-500'} transition-colors duration-200`}
+            ${
+              darkMode
+                ? 'bg-gray-700 text-gray-300 hover:bg-teal-600'
+                : 'bg-gray-100 text-gray-600 hover:bg-teal-500'
+            } transition-colors duration-200`}
         >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg
+            className="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
             <path
               strokeLinecap="round"
               strokeLinejoin="round"

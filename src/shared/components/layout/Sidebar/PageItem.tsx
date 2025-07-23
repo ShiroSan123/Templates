@@ -7,6 +7,12 @@ import { highlightMatch } from '@/shared/utils/search';
 import type { Page } from '@/data/pages';
 import { useSidebarMenu } from '@/shared/context/SidebarMenuContext';
 
+declare global {
+  interface Window {
+    dataLayer: any[];
+  }
+}
+
 const itemVariants = {
   hidden: { opacity: 0, y: -10 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.25 } },
@@ -37,12 +43,32 @@ export const PageItem: React.FC<PageItemProps> = React.memo(
 
     const toggleSubMenu = useCallback(() => {
       dispatch({ type: 'TOGGLE', path: page.path });
-    }, [dispatch, page.path]);
+      
+      // Отправляем событие в аналитику при разворачивании/сворачивании подменю
+      if (window.dataLayer) {
+        window.dataLayer.push({
+          event: 'toggle_submenu',
+          page: page.name,
+          action: isOpen ? 'collapse' : 'expand',
+        });
+      }
+    }, [dispatch, page.path, page.name, isOpen]);
 
     const handleLinkClick = useCallback(() => {
       setActiveSection(page.name);
       onLinkClick?.();
-    }, [page.name, setActiveSection, onLinkClick]);
+      
+      // Отправляем событие навигации в аналитику
+      if (window.dataLayer) {
+        window.dataLayer.push({
+          event: 'navigate',
+          page: page.name,
+          path: page.path,
+          depth: depth,
+          searchQuery: searchQuery || undefined,
+        });
+      }
+    }, [page.name, page.path, depth, searchQuery, setActiveSection, onLinkClick]);
 
     const hasSubPages = page.subPages && page.subPages.length > 0;
     const shouldShowSubMenu = hasSubPages && (isOpen || !!searchQuery);
