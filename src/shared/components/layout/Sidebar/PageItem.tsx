@@ -23,7 +23,6 @@ export interface PageItemProps {
   setActiveSection: (section: string) => void;
   depth?: number;
   searchQuery?: string;
-  darkMode?: boolean;
   onLinkClick?: () => void;
   isSearchResult?: boolean;
 }
@@ -34,7 +33,6 @@ export const PageItem: React.FC<PageItemProps> = React.memo(
     setActiveSection,
     depth = 0,
     searchQuery = '',
-    darkMode = false,
     onLinkClick,
     isSearchResult = false,
   }) => {
@@ -43,8 +41,6 @@ export const PageItem: React.FC<PageItemProps> = React.memo(
 
     const toggleSubMenu = useCallback(() => {
       dispatch({ type: 'TOGGLE', path: page.path });
-      
-      // Отправляем событие в аналитику при разворачивании/сворачивании подменю
       if (window.dataLayer) {
         window.dataLayer.push({
           event: 'toggle_submenu',
@@ -57,8 +53,6 @@ export const PageItem: React.FC<PageItemProps> = React.memo(
     const handleLinkClick = useCallback(() => {
       setActiveSection(page.name);
       onLinkClick?.();
-      
-      // Отправляем событие навигации в аналитику
       if (window.dataLayer) {
         window.dataLayer.push({
           event: 'navigate',
@@ -76,20 +70,24 @@ export const PageItem: React.FC<PageItemProps> = React.memo(
     return (
       <motion.li variants={itemVariants} className="group list-none">
         <div
-          className={`flex items-center justify-between rounded-xl transition-colors
-            ${darkMode ? 'hover:bg-gray-700/50' : 'hover:bg-gray-100'}`}
+          className={`
+            flex items-center justify-between rounded-xl transition-colors
+            hover:bg-[var(--color-sidebar-hover-bg)]
+          `}
         >
           <Link
             to={page.pathSidebar || page.path}
-            className={`flex-1 py-2 px-3 rounded-xl focus:outline-none focus-visible:ring-2
-              ${darkMode
-                ? 'text-gray-300 hover:text-white focus-visible:ring-teal-400'
-                : 'text-gray-700 hover:text-teal-600 focus-visible:ring-teal-500'
-              } ${depth > 0 ? 'text-sm ml-4' : ''}`}
+            className={`
+              flex-1 py-2 px-3 rounded-xl focus:outline-none
+              text-[var(--color-sidebar-text)]
+              hover:text-[var(--color-sidebar-accent-hover)]
+              focus-visible:ring-2 focus-visible:ring-[var(--color-sidebar-ring)]
+              ${depth > 0 ? 'text-sm ml-4' : ''}
+            `}
             onClick={handleLinkClick}
           >
             {searchQuery
-              ? highlightMatch(page.name, searchQuery, darkMode)
+              ? highlightMatch(page.name, searchQuery, false /* darkMode больше не нужен */)
               : page.name}
           </Link>
 
@@ -97,11 +95,13 @@ export const PageItem: React.FC<PageItemProps> = React.memo(
             <button
               aria-expanded={isOpen}
               aria-controls={`submenu-${page.path}`}
-              className={`p-2 rounded-full focus:outline-none focus-visible:ring-2 transition-colors
-                ${darkMode
-                  ? 'hover:bg-gray-700/30 text-gray-400 hover:text-white focus-visible:ring-teal-400'
-                  : 'hover:bg-gray-200 text-gray-500 hover:text-teal-600 focus-visible:ring-teal-500'
-                }`}
+              className={`
+                p-2 rounded-full focus:outline-none
+                text-[var(--color-sidebar-text-subtle)]
+                hover:text-[var(--color-sidebar-accent-hover)]
+                focus-visible:ring-2 focus-visible:ring-[var(--color-sidebar-ring)]
+                transition-colors
+              `}
               onClick={toggleSubMenu}
               aria-label={isOpen ? `Свернуть ${page.name}` : `Развернуть ${page.name}`}
             >
@@ -121,9 +121,7 @@ export const PageItem: React.FC<PageItemProps> = React.memo(
               ${shouldShowSubMenu ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
           >
             <div className="overflow-hidden">
-              <ul className={`ml-4 pl-2 border-l
-                ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}
-              >
+              <ul className="ml-4 pl-2 border-l border-[var(--color-sidebar-border)]">
                 {page.subPages?.map((subPage) => (
                   <PageItem
                     key={`${page.name}-${subPage.name}`}
@@ -131,7 +129,6 @@ export const PageItem: React.FC<PageItemProps> = React.memo(
                     setActiveSection={setActiveSection}
                     depth={depth + 1}
                     searchQuery={searchQuery}
-                    darkMode={darkMode}
                     onLinkClick={onLinkClick}
                     isSearchResult={isSearchResult}
                   />
