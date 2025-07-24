@@ -63,7 +63,7 @@ const CompaniesListPage: React.FC = () => {
   };
 
   return (
-    <div className={`min-h-screen py-12 px-6 relative ${darkMode ? 'bg-gray-900 text-gray-100' : 'bg-gray-50 text-gray-900'}`}>
+    <div className={`min-h-screen py-12 px-6 relative -z-10 ${darkMode ? 'bg-gray-900 text-gray-100' : 'bg-gray-50 text-gray-900'}`}>
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-16">
           <h1 className={`text-4xl font-bold mb-4 ${darkMode ? 'text-white' : 'text-gray-900'}`}>Наши работодатели</h1>

@@ -51,7 +51,7 @@ const OurProjects: React.FC = () => {
   }, [filter, projects]);
 
   return (
-    <section className={`relative isolate py-24 sm:py-32 ${settings.darkMode ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}`}>
+    <section className={`relative -z-10 isolate py-24 sm:py-32 ${settings.darkMode ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}`}>
       {/* background gradient */}
       <div className="absolute inset-0 -z-10" />
 

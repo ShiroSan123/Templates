@@ -65,7 +65,7 @@ const AboutUs: React.FC<AboutUsProps> = ({ tags = [] }) => {
   const accentColor = 'text-[var(--accent-color)]'; // Сохраняем акцентный цвет как есть
 
   return (
-    <section className={`relative isolate overflow-hidden py-24 sm:py-32 ${bgColor}`}>
+    <section className={`relative isolate overflow-hidden py-24 -z-10 sm:py-32 ${bgColor}`}>
       {/* Background gradient */}
       <div className="absolute inset-0 -z-10"></div>
 

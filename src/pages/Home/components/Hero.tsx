@@ -13,7 +13,7 @@ const Hero: React.FC = () => {
   return (
     <section
 			className={clsx(
-				'relative isolate flex flex-col items-center justify-center overflow-hidden py-32 text-center',
+				'relative isolate flex flex-col items-center justify-center overflow-hidden py-32 text-center -z-10',
 				bg(dark) // your helper → bg-gray-900 / bg-white
 			)}
 		>
