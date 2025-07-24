@@ -492,9 +492,9 @@ const TasksPage: React.FC = () => {
       <header className={`px-6 py-4 flex justify-between items-center sticky top-0 z-10 shadow-sm ${dark ? 'bg-gray-800 border-b border-gray-700' : 'bg-white border-b border-gray-200'}`}>
         <div>
           <h1 className="text-2xl font-bold">Task Manager</h1>
-          <p className="text-sm">Вы вошли как {user.name}</p>
+          {/* <p className="text-sm">Вы вошли как {user.name}</p> */}
         </div>
-        {user.role === 'cto' && (
+        {/* {user.role === 'cto' && ( */}
           <div className="flex items-center gap-3">
             <button onClick={() => setShowReports(true)} className={`${buttonClasses(dark)} flex items-center gap-1`} title="Отчеты">
               <span className="text-lg">📊</span>
@@ -514,7 +514,7 @@ const TasksPage: React.FC = () => {
               )}
             </button>
           </div>
-        )}
+        {/* )} */}
       </header>
 
       <main className="p-6 grid lg:grid-cols-3 gap-6">
@@ -542,7 +542,7 @@ const TasksPage: React.FC = () => {
             </div>
           )}
 
-          {user.role === 'cto' && (
+          {/* {user.role === 'cto' && ( */}
             <TaskColumn
               title="Назначенные мной"
               tasks={assignedByMe}
@@ -559,7 +559,7 @@ const TasksPage: React.FC = () => {
               emptyMessage="Нет задач"
 							darkMode={settings.darkMode}
             />
-          )}
+          {/* )} */}
         </section>
 
         <section className="lg:col-span-2 flex flex-col gap-4">
