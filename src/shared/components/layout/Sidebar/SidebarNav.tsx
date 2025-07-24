@@ -8,7 +8,6 @@ interface Props {
   pages: Page[];
   setActiveSection: (name: string) => void;
   searchQuery: string;
-  darkMode: boolean;
   onLinkClick?: () => void;
   isSearchResult: boolean;
 }
@@ -22,7 +21,6 @@ export const SidebarNav: React.FC<Props> = ({
   pages,
   setActiveSection,
   searchQuery,
-  darkMode,
   onLinkClick,
   isSearchResult,
 }) => (
@@ -39,7 +37,6 @@ export const SidebarNav: React.FC<Props> = ({
           page={page}
           setActiveSection={setActiveSection}
           searchQuery={searchQuery}
-          darkMode={darkMode}
           onLinkClick={onLinkClick}
           isSearchResult={isSearchResult}
         />

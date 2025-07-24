@@ -14,17 +14,26 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { ChevronUpIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
 
+import {
+  HomeIcon,
+  DocumentTextIcon,
+  CogIcon,
+  ChartBarIcon,
+  UsersIcon,
+  QuestionMarkCircleIcon,
+  ArrowRightOnRectangleIcon,
+} from '@heroicons/react/24/outline';
+
 import { AuthContext } from '@/shared/context/AuthContext';
 import { SidebarProps } from '@/shared/types';
 import { filterPages } from '@/shared/utils/search';
-
-import { useAppContext } from '@/app/AppContext';
 import { sidebarPages } from '@/data/pages';
 
 import { SidebarHeader } from './SidebarHeader';
 import { SidebarSearch } from './SidebarSearch';
 import { SidebarNav } from './SidebarNav';
 import { SidebarFooter } from './SidebarFooter';
+import { sidebarTheme } from './Sidebar.theme';
 
 import { useToggle } from '@/shared/hooks/useToggle';
 import { useClickOutside } from '@/shared/hooks/useClickOutside';
@@ -42,13 +51,11 @@ declare global {
 
 export const Sidebar: React.FC<SidebarProps> = ({
   setActiveSection,
-  darkMode,
   onLinkClick,
   isExpanded = true,
   setIsExpanded,
 }) => {
   const { user } = useContext(AuthContext) || {};
-  const { settings } = useAppContext();
 
   /* ------------------ поиск ------------------ */
   const [searchQuery, setSearchQuery] = useState('');
@@ -67,16 +74,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
   useClickOutside(notificationsRef, closeNotifications, showNotifications);
 
   /* ------------------ данные ------------------ */
-  const currentDarkMode = darkMode ?? settings.darkMode;
-
   const toggleSidebar = useCallback(() => {
     setIsExpanded?.(!isExpanded);
-    if (window.dataLayer) {
-      window.dataLayer.push({
-        event: 'toggle_sidebar',
-        action: isExpanded ? 'collapse' : 'expand',
-      });
-    }
+    window.dataLayer?.push({
+      event: 'toggle_sidebar',
+      action: isExpanded ? 'collapse' : 'expand',
+    });
   }, [isExpanded, setIsExpanded]);
 
   const filteredPages = useMemo(
@@ -91,7 +94,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <aside
       className={`
         flex flex-col h-screen
-        ${currentDarkMode ? 'bg-gray-800' : 'bg-white'}
+        ${sidebarTheme.base.bg}
         transition-all duration-300 ease-in-out
       `}
       style={{ width: `${sidebarWidth}px` }}
@@ -120,11 +123,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {isExpanded ? (
         <>
           <div className="p-5 pb-0">
-            <SidebarHeader darkMode={currentDarkMode} />
+            <SidebarHeader />
             <SidebarSearch
               value={searchQuery}
               onChange={setSearchQuery}
-              darkMode={currentDarkMode}
               onFocus={() => setIsSearchFocused(true)}
               onBlur={() => setIsSearchFocused(false)}
               isFocused={isSearchFocused}
@@ -136,28 +138,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
               pages={filteredPages}
               setActiveSection={setActiveSection}
               searchQuery={debouncedQuery}
-              darkMode={currentDarkMode}
               onLinkClick={onLinkClick}
               isSearchResult={!!debouncedQuery}
             />
           </div>
 
           <SidebarFooter
-            darkMode={currentDarkMode}
             user={user}
             setActiveSection={setActiveSection}
             showNotifications={showNotifications}
             toggleNotifications={toggleNotifications}
           />
 
-          {/* панель уведомлений с ленивой загрузкой */}
+          {/* панель уведомлений */}
           {showNotifications &&
             createPortal(
               <Suspense
                 fallback={
-                  <div className="p-4 text-sm">
-                    {currentDarkMode ? 'Загрузка уведомлений...' : 'Загрузка уведомлений...'}
-                  </div>
+                  <div className="p-4 text-sm">Загрузка уведомлений...</div>
                 }
               >
                 <motion.div
@@ -165,136 +163,146 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 20 }}
-                  className={`absolute left-0 bottom-16 mb-2 mr-2 w-72 rounded-xl shadow-lg border ${searchTransition} ${
-                    currentDarkMode
-                      ? 'bg-gray-800 border-gray-700'
-                      : 'bg-white border-gray-200'
-                  }`}
+                  className={`
+                    absolute left-0 bottom-16 mb-2 mr-2 w-72 rounded-xl shadow-lg border
+                    ${sidebarTheme.base.bg} ${sidebarTheme.base.border}
+                    ${searchTransition}
+                  `}
                 >
-                  <NotificationsCenter darkMode={currentDarkMode} />
+                  <NotificationsCenter />
                 </motion.div>
               </Suspense>,
               document.body
             )}
         </>
       ) : (
-        /* ------------------ свёрнутый вид ------------------ */
-        <CollapsedMiniMenu
-          darkMode={currentDarkMode}
-          user={user}
-          setActiveSection={setActiveSection}
-        />
+        <CollapsedMiniMenu user={user} setActiveSection={setActiveSection} />
       )}
     </aside>
   );
 };
 
-/* ========================================================= */
-/* CollapsedMiniMenu – с аналитикой */
-/* ========================================================= */
+/* =========================================================
+   CollapsedMiniMenu – красивые иконки + темная тема
+   ========================================================= */
 const CollapsedMiniMenu: React.FC<{
-  darkMode: boolean;
   user?: any;
   setActiveSection: (name: string) => void;
-}> = ({ darkMode, user, setActiveSection }) => (
-  <div className="flex flex-col items-center h-full pt-5 pb-3">
-    <div
-      className={`mb-6 text-2xl font-bold w-10 h-10 flex items-center justify-center rounded-xl ${
-        darkMode ? 'bg-teal-600 text-white' : 'bg-teal-500 text-white'
-      }`}
-    >
-      L
-    </div>
+}> = ({ user, setActiveSection }) => {
+  const navIcons = [
+    <HomeIcon className="w-5 h-5" />,
+    <DocumentTextIcon className="w-5 h-5" />,
+    <CogIcon className="w-5 h-5" />,
+    <ChartBarIcon className="w-5 h-5" />,
+    <UsersIcon className="w-5 h-5" />,
+  ];
 
-    <nav className="flex flex-col items-center space-y-3">
-      {sidebarPages.slice(0, 5).map((p) => (
-        <Link
-          key={p.name}
-          to={p.pathSidebar || p.path}
-          title={p.name}
-          onClick={() => {
-            setActiveSection(p.name);
-            if (window.dataLayer) {
-              window.dataLayer.push({
+  return (
+    <div
+      className={`
+        flex flex-col items-center h-full pt-5 pb-3
+        bg-[var(--color-sidebar-bg)]
+        text-[var(--color-sidebar-text)]
+        dark:bg-gray-900 dark:text-gray-300
+      `}
+    >
+      {/* Лого */}
+      <div
+        className={`
+          mb-6 text-2xl font-bold
+          w-10 h-10 flex items-center justify-center
+          rounded-xl bg-gradient-to-br from-teal-400 to-teal-600
+          text-white shadow-md
+        `}
+      >
+        L
+      </div>
+
+      {/* Навигация */}
+      <nav className="flex flex-col items-center space-y-3">
+        {sidebarPages.slice(0, 5).map((p, idx) => (
+          <Link
+            key={p.name}
+            to={p.pathSidebar || p.path}
+            title={p.name}
+            onClick={() => {
+              setActiveSection(p.name);
+              window.dataLayer?.push({
                 event: 'navigate',
                 page: p.name,
                 path: p.path,
                 mode: 'collapsed',
               });
-            }
-          }}
-          className={`w-10 h-10 flex items-center justify-center rounded-full text-sm font-semibold
-            ${
-              darkMode
-                ? 'bg-gray-700 text-gray-300 hover:bg-teal-600 hover:text-white'
-                : 'bg-gray-100 text-gray-600 hover:bg-teal-500 hover:text-white'
-            } transition-all duration-200`}
-        >
-          {p.name.charAt(0).toUpperCase()}
-        </Link>
-      ))}
-    </nav>
+            }}
+            className={`
+              w-10 h-10 flex items-center justify-center
+              rounded-full
+              text-[var(--color-sidebar-text-subtle)]
+              hover:text-[var(--color-sidebar-accent)]
+              hover:bg-[var(--color-sidebar-hover-bg)]
+              focus:outline-none focus-visible:ring-2
+              focus-visible:ring-[var(--color-sidebar-accent)]/70
+              transition-all duration-200
+              dark:hover:text-teal-400 dark:hover:bg-gray-700
+            `}
+          >
+            {navIcons[idx] ?? <QuestionMarkCircleIcon className="w-5 h-5" />}
+          </Link>
+        ))}
+      </nav>
 
-    <div className="mt-auto">
-      {user ? (
-        <Link
-          to="/profile"
-          title={`Привет, ${user.name}!`}
-          onClick={() => {
-            setActiveSection('Профиль');
-            if (window.dataLayer) {
-              window.dataLayer.push({
+      {/* Профиль / Вход */}
+      <div className="mt-auto">
+        {user ? (
+          <Link
+            to="/profile"
+            title={`Привет, ${user.name}!`}
+            onClick={() => {
+              setActiveSection('Профиль');
+              window.dataLayer?.push({
                 event: 'navigate',
                 page: 'Профиль',
                 path: '/profile',
                 mode: 'collapsed',
               });
-            }
-          }}
-          className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold
-            ${darkMode ? 'bg-teal-600 text-white' : 'bg-teal-500 text-white'}`}
-        >
-          {user.name.charAt(0).toUpperCase()}
-        </Link>
-      ) : (
-        <Link
-          to="/login"
-          title="Авторизоваться"
-          onClick={() => {
-            setActiveSection('Вход');
-            if (window.dataLayer) {
-              window.dataLayer.push({
+            }}
+            className={`
+              w-10 h-10 rounded-full flex items-center justify-center
+              bg-gradient-to-br from-indigo-400 to-indigo-600
+              text-white font-bold shadow-md
+              hover:scale-110 transition-transform duration-200
+            `}
+          >
+            {user.name.charAt(0).toUpperCase()}
+          </Link>
+        ) : (
+          <Link
+            to="/login"
+            title="Авторизоваться"
+            onClick={() => {
+              setActiveSection('Вход');
+              window.dataLayer?.push({
                 event: 'navigate',
                 page: 'Вход',
                 path: '/login',
                 mode: 'collapsed',
               });
-            }
-          }}
-          className={`w-10 h-10 rounded-full flex items-center justify-center
-            ${
-              darkMode
-                ? 'bg-gray-700 text-gray-300 hover:bg-teal-600'
-                : 'bg-gray-100 text-gray-600 hover:bg-teal-500'
-            } transition-colors duration-200`}
-        >
-          <svg
-            className="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
+            }}
+            className={`
+              w-10 h-10 rounded-full flex items-center justify-center
+              text-[var(--color-sidebar-text-subtle)]
+              hover:text-[var(--color-sidebar-accent)]
+              hover:bg-[var(--color-sidebar-hover-bg)]
+              dark:hover:text-teal-400 dark:hover:bg-gray-700
+              transition-colors duration-200
+            `}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"
-            />
-          </svg>
-        </Link>
-      )}
+            <ArrowRightOnRectangleIcon className="w-5 h-5" />
+          </Link>
+        )}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export default Sidebar;
