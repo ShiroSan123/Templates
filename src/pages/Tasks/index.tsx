@@ -473,19 +473,19 @@ const TasksPage: React.FC = () => {
   };
 
   /* ------------- render ------------- */
-  if (!user) {
-    return (
-      <div className={`flex flex-col items-center justify-center h-[60vh] p-6 space-y-6 ${dark ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}`}>
-        <h2 className="text-lg font-semibold">Вы не авторизованы</h2>
-        <p className="text-center max-w-xs">
-          Чтобы просматривать или создавать задачи, войдите в систему.
-        </p>
-        <Link to="/login" className={`${buttonClasses(dark)} text-xl animate-pulse focus:outline-none focus:ring-2`}>
-          Авторизоваться
-        </Link>
-      </div>
-    );
-  }
+  // if (!user) {
+  //   return (
+  //     <div className={`flex flex-col items-center justify-center h-[60vh] p-6 space-y-6 ${dark ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}`}>
+  //       <h2 className="text-lg font-semibold">Вы не авторизованы</h2>
+  //       <p className="text-center max-w-xs">
+  //         Чтобы просматривать или создавать задачи, войдите в систему.
+  //       </p>
+  //       <Link to="/login" className={`${buttonClasses(dark)} text-xl animate-pulse focus:outline-none focus:ring-2`}>
+  //         Авторизоваться
+  //       </Link>
+  //     </div>
+  //   );
+  // }
 
   return (
     <div className={`min-h-screen ${dark ? 'bg-gray-900 text-white' : 'bg-gray-50 text-gray-900'}`}>
