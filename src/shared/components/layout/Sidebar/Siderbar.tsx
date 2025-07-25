@@ -93,7 +93,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <aside
       className={`
-        flex flex-col h-screen
+        flex flex-col h-screen border-r
         ${sidebarTheme.base.bg}
         transition-all duration-300 ease-in-out
       `}
@@ -103,7 +103,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <button
         onClick={toggleSidebar}
         className="
-          absolute top-1/2 -translate-y-1/2 -right-4
+          absolute top-1/2 -translate-y-1/2 -right-6
           w-6 h-20 flex items-center justify-center
           bg-white dark:bg-gray-700
           border border-l-0 rounded-r-xl shadow-lg

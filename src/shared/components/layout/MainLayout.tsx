@@ -118,7 +118,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
 
       <div
         className={`flex-1 flex flex-col transition-all duration-300 ease-in-out ${
-          isSidebarExpanded ? 'md:ml-72' : 'md:ml-20'
+          isSidebarExpanded ? 'md:ml-70' : 'md:ml-20'
         } ${settings.darkMode ? 'dark:bg-gray-900' : 'bg-[--neutral-offwhite]'}`}
       >
         <Breadcrumbs
