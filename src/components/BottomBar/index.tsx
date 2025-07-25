@@ -5,7 +5,7 @@ import { supabase } from '@/shared/utils/supabaseClient';
 import { MoonIcon, SunIcon } from '@heroicons/react/24/outline';
 import { useAppContext } from '@/app/AppContext';
 
-const EFFECTIVE_ROLES = ['authenticated', 'viewer', 'cto']; // allowed in bar
+const EFFECTIVE_ROLES = ['authenticated', 'viewer', 'cto', 'cmpown']; // allowed in bar
 
 export const BottomBar: React.FC = () => {
   const { user, refresh } = useAuth();
@@ -68,7 +68,7 @@ export const BottomBar: React.FC = () => {
 
         {/* Theme toggle */}
 				<button
-					onClick={toggleDarkMode}
+					onClick={handleThemeClick}
 					className="p-2 rounded-full hover:bg-gray-200/80 dark:hover:bg-gray-700/80 transition"
 					title="Toggle theme"
 				>

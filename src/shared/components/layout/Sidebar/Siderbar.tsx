@@ -69,7 +69,7 @@ const getSidebarByRole = (role?: string) => {
       case 'cto':
         return true; // всё
       case 'cmpown':
-        return !['AI Чат'].includes(page.name); // без AI
+        return true;//!['AI Чат'].includes(page.name); // без AI
       case 'authenticated':
         return ['Главная', 'Задачи', 'Профиль', 'AI Чат', 'Настройки'].includes(page.name);
       default:
