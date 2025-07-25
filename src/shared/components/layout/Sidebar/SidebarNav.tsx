@@ -10,6 +10,8 @@ interface Props {
   searchQuery: string;
   onLinkClick?: () => void;
   isSearchResult: boolean;
+  iconMap: Record<string, React.ElementType>;
+  darkMode?: boolean;
 }
 
 const containerVariants = {
@@ -23,6 +25,8 @@ export const SidebarNav: React.FC<Props> = ({
   searchQuery,
   onLinkClick,
   isSearchResult,
+  iconMap,
+  darkMode,
 }) => (
   <motion.ul
     variants={containerVariants}
@@ -39,6 +43,8 @@ export const SidebarNav: React.FC<Props> = ({
           searchQuery={searchQuery}
           onLinkClick={onLinkClick}
           isSearchResult={isSearchResult}
+          iconMap={iconMap}
+          darkMode={darkMode}
         />
       ))}
     </AnimatePresence>
