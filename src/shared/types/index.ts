@@ -30,6 +30,7 @@ export interface AuthContextType {
   resetPassword: (email: string) => Promise<void>;
   updatePassword: (newPassword: string) => Promise<void>;
   loginWithMagicLink: (email: string) => Promise<void>;
+	refresh: () => Promise<void>;
 }
 
 export interface AppUser {
@@ -37,7 +38,8 @@ export interface AppUser {
   email: string | null;
   name: string;
 	avatar?: string;
-	role?: string; // добавлено
+	effectiveRole: string;
+	role: string;
 }
 
 export interface TeamMember {

@@ -17,6 +17,8 @@ import { ThemeWrapper } from '@/components/ui/ThemeWrapper';
 import { AIChatProvider } from '@/AI/hooks/UseAIChatContext';
 import AISettingsPage from '@/AI/components/AISettingsPage';
 import ChatPage from '@/AI/components/ChatPage';
+import { BottomBar } from '@/components/BottomBar';
+import { ThemeSpinnerOverlay } from '@/components/ThemeSpinnerOverlay';
 
 const App: React.FC = () => {
   // Если MainLayout сам управляет состоянием сайдбара – можно убрать это состояние
@@ -74,6 +76,8 @@ const App: React.FC = () => {
                     <Route path="*" element={<NotFoundPage />} />
                   </Routes>
                 </MainLayout>
+								<BottomBar />
+								<ThemeSpinnerOverlay />
               </ThemeWrapper>
             </BrowserRouter>
           </SidebarMenuProvider>

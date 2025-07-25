@@ -26,19 +26,20 @@ export const AuthProvider: React.FC<Props> = ({ children }) => {
     }
 
     const { data, error } = await supabase
-      .from('profiles')
-      .select('name, role')
-      .eq('id', supabaseUser.id)
-      .single()
+			.from('profiles')
+			.select('name, role, effective_role') 
+			.eq('id', supabaseUser.id)
+			.single();
 
     if (error) console.warn('[AuthProvider] profile fetch error:', error.message)
 
-    setUser({
-      id: supabaseUser.id,
-      email: supabaseUser.email ?? null,
-      name: data?.name ?? (supabaseUser.user_metadata as any)?.name ?? '',
-      role: data?.role ?? 'user',
-    })
+		setUser({
+			id: supabaseUser.id,
+			email: supabaseUser.email ?? null,
+			name: data?.name ?? '',
+			role: data?.effective_role ?? 'user',
+  		effectiveRole: data?.role ?? 'user',
+		});
   }
 
   useEffect(() => {
@@ -83,6 +84,11 @@ export const AuthProvider: React.FC<Props> = ({ children }) => {
       if (profileError) console.error('[AuthProvider] profile insert error:', profileError.message)
     }
   }
+
+	const refresh = async () => {
+		const { data: { user: u } } = await supabase.auth.getUser();
+		await enrichUser(u);
+	};
 
   const logout = async () => {
     const { error } = await supabase.auth.signOut()
@@ -139,6 +145,7 @@ export const AuthProvider: React.FC<Props> = ({ children }) => {
         resetPassword,
         updatePassword,
         loginWithMagicLink,
+				refresh,
       }}
     >
       {children}
