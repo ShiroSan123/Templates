@@ -35,7 +35,6 @@ import { SidebarHeader } from './SidebarHeader';
 import { SidebarSearch } from './SidebarSearch';
 import { SidebarNav } from './SidebarNav';
 import { SidebarFooter } from './SidebarFooter';
-import { sidebarTheme } from './Sidebar.theme';
 
 import { useToggle } from '@/shared/hooks/useToggle';
 import { useClickOutside } from '@/shared/hooks/useClickOutside';
@@ -118,15 +117,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
   );
 
   const sidebarWidth = isExpanded ? 280 : 80;
+	const currentDarkMode = settings.darkMode;
 
   return (
     <aside
-      className={`flex flex-col h-screen border-r ${sidebarTheme.base.bg} transition-all duration-300`}
-      style={{ width: `${sidebarWidth}px` }}
-    >
+			className={`flex flex-col h-screen border-r transition-all duration-300
+				${settings.darkMode
+					? 'bg-gray-800/70 border-gray-600'
+					: 'bg-[rgba(229,231,235,0.7)] border-[rgba(79,209,197,0.5)]'
+				}`}
+			style={{ width: `${sidebarWidth}px` }}
+		>
       <button
         onClick={toggleSidebar}
-        className="absolute top-1/2 -translate-y-1/2 -right-6 w-6 h-20 bg-white dark:bg-gray-700 border border-l-0 rounded-r-xl shadow-lg flex items-center justify-center hover:bg-teal-500 dark:hover:bg-teal-600 z-30"
+        className="absolute hidden md:block top-1/2 -translate-y-1/2 -right-6 w-6 h-20 bg-white dark:bg-gray-700 border border-l-0 rounded-r-xl shadow-lg items-center justify-center hover:bg-teal-500 dark:hover:bg-teal-600 z-30"
       >
         {isExpanded ? (
           <ChevronUpIcon className="h-5 w-5 rotate-90" />
@@ -175,7 +179,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 20 }}
-                  className={`absolute left-0 bottom-16 mb-2 mr-2 w-72 rounded-xl shadow-lg border ${sidebarTheme.base.bg} ${sidebarTheme.base.border} ${searchTransition}`}
+                  className={`absolute left-0 bottom-16 mb-2 mr-2 w-72 rounded-xl shadow-lg border ${settings.darkMode
+										? 'bg-gray-800/70 text-gray-300'
+										: 'bg-[rgba(229,231,235,0.7)] text-neutral-700'
+									} ${searchTransition}`}
                 >
                   <NotificationsCenter />
                 </motion.div>
@@ -195,6 +202,7 @@ const CollapsedMiniMenu: React.FC<{
   setActiveSection: (name: string) => void;
 }> = ({ user, setActiveSection }) => {
   const pages = getSidebarByRole(user?.role);
+	const { settings } = useAppContext();
 
   const iconMap: Record<string, React.ElementType> = {
     Главная: HomeIcon,
@@ -208,7 +216,11 @@ const CollapsedMiniMenu: React.FC<{
   };
 
   return (
-    <div className="flex flex-col items-center h-full pt-5 pb-3 bg-[var(--color-sidebar-bg)] text-[var(--color-sidebar-text)] dark:bg-gray-900 dark:text-gray-300">
+    <div className={`flex flex-col items-center h-full pt-5 pb-3 transition-colors
+			${settings.darkMode
+				? 'bg-gray-800/70 text-gray-300'
+				: 'bg-[rgba(229,231,235,0.7)] text-neutral-700'
+			}`}>
       <div className="mb-6 text-2xl font-bold w-10 h-10 flex items-center justify-center rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 text-white shadow-md">
         L
       </div>

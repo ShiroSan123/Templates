@@ -97,10 +97,10 @@ const MainLayout: React.FC<MainLayoutProps> = ({
 
       {/* Sidebar Drawer Mobile */}
       {isSidebarVisible && !isProfileVisible && (
-        <div className="fixed inset-0 z-30 flex md:hidden">
+        <div className="fixed inset-0 z-100 flex md:hidden">
           <div className="fixed inset-0" onClick={toggleSidebar}></div>
           <div
-            className={`relative w-4/5 max-w-xs h-full shadow-lg transform transition-transform duration-300 ${
+            className={`relative w-auto max-w-xs h-full shadow-lg transform transition-transform duration-300 ${
               isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
             } ${settings.darkMode ? 'bg-gray-800' : 'bg-white'}`}
           >
