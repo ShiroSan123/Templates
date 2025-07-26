@@ -7,7 +7,7 @@ import OurStack from '../sections/OurStack';
 import OurTeam from '../sections/OurTeam';
 
 // Pages
-import Profile from '../sections/Profile';
+import Profile from '../pages/Profile/Profile';
 import Login from '../features/auth/Login';
 import Register from '../features/auth/Register';
 import ProjectsDetailedPage from '../sections/ProjectDetailsPage';

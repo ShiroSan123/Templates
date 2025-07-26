@@ -24,30 +24,32 @@ export interface Education {
 	period: string;
 }
 
+export interface RoadmapItem {
+  year: number;
+  title: string;
+  description: string;
+  achievements: string[];
+}
+
 export interface TeamMember {
-	id: number;
-	skills: Skill[];
-	experience: Experience[];
-	education: Education[];
-	name: string;
-	position: string;
-	role?: 'cto' | 'lead' | 'dev';
-	isActive?: boolean;
-	image: string;
-	profilePath: string;
-	description: string;
-	socialLinks: {
-    	telegram?: string;
-    	phone?: string;
-    	email?: string;
-    	instagram?: string;
-    	github?: string;
-  };
+  id: string;
+  skills: Skill[];
+  experience: Experience[];
+  education: Education[];
+  name: string;
+  position: string;
+  role?: 'cto' | 'lead' | 'dev';
+  isActive?: boolean;
+  image: string;
+  profilePath: string;
+  description: string;
+  socialLinks: SocialLinks;
+  roadmap?: RoadmapItem[]; // ← добавьте это поле
 }
 
 export const teamMembers: TeamMember[] = [
 	{
-		id: 1,
+		id: "1",
 		name: "Харлампьев Ренат",
 		position: "Fullstack developer",
 		description: "Основатель компании с 10-летним опытом в веб-разработке. Специализируюсь на создании высоконагруженных приложений с использованием современных технологий.",
@@ -94,7 +96,7 @@ export const teamMembers: TeamMember[] = [
 		],
 	},
 	{
-		id: 2,
+		id: "2",
 		name: "Перьмяков Никита",
 		position: "UI/UX Designer",
 		description: "Специалист по созданию интуитивно понятных интерфейсов. Фокусируюсь на создании удобных и эстетичных пользовательских интерфейсов.",
@@ -127,7 +129,7 @@ export const teamMembers: TeamMember[] = [
 		],
 	},
 	{
-		id: 3,
+		id: "3",
 		name: "Иванов Михаил",
 		position: "Backend Developer",
 		description: "Эксперт по серверной части и архитектуре приложений. Специализируюсь на оптимизации серверных систем.",
@@ -160,7 +162,7 @@ export const teamMembers: TeamMember[] = [
 		],
 	},
 	{
-		id: 4,
+		id: "4",
 		name: "Габышев Давид",
 		position: "Project Manager",
 		description: "Организует рабочие процессы и коммуникацию в команде. Обеспечиваю выполнение проектов в срок.",
@@ -192,7 +194,7 @@ export const teamMembers: TeamMember[] = [
 		],
 	},
 	{
-		id: 5,
+		id: "698cc71b-75de-4123-ae34-9281c24ad1bf",
 		name: "Стручков Радислав",
 		position: "Project Manager",
 		description: "Организует рабочие процессы и коммуникацию в команде. Стремлюсь к оптимизации рабочих процессов.",
@@ -224,7 +226,7 @@ export const teamMembers: TeamMember[] = [
 		],
 	},
 	{
-		id: 6,
+		id: "6",
 		name: "Аргунов Айсен",
 		position: "Project Manager",
 		description: "Организует рабочие процессы и коммуникацию в команде. Фокусируюсь на эффективной коммуникации.",
