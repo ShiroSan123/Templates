@@ -28,6 +28,7 @@ import ChatPage from '@/AI/components/ChatPage';
 import AISettingsPage from '@/AI/components/AISettingsPage';
 import Testimonials from '@/pages/Home/components/Testimonials';
 import AboutUsTeaser from '@/pages/Home/components/AboutUsTeaser';
+import ChatPageWithTheme from '@/AI/AIchatbot';
 
 export interface Page {
   name: string;
