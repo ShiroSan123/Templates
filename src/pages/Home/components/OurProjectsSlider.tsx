@@ -98,10 +98,7 @@ const OurProjectsSlider: React.FC = () => {
 
   return (
     <section
-			className={clsx(
-				'relative py-10 -z-10',
-				bg(dark)
-			)}
+			className={clsx('relative py-10', bg(dark))}
 		>
 			<div
 				className={clsx(

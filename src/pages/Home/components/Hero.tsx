@@ -13,7 +13,7 @@ const Hero: React.FC = () => {
   return (
     <section
 			className={clsx(
-				'relative isolate flex flex-col items-center justify-center overflow-hidden py-32 text-center -z-10',
+				'relative isolate flex flex-col items-center justify-center overflow-hidden py-32 text-center',
 				bg(dark) // your helper → bg-gray-900 / bg-white
 			)}
 		>
@@ -27,7 +27,7 @@ const Hero: React.FC = () => {
 				)}
 			/>
       <div/>
-      <Sparkles className={`pointer-events-none absolute -top-10 left-1/4 h-24 w-24 animate-pulse ${dark ? 'text-blue-400/20' : 'text-[var(--accent-color)]/30'}`} style={{ filter: 'blur(2px)' }} />
+      <Sparkles className={`pointer-events-none absolute -top-10 left-1/4 h-24 w-24 animate-pulse -z-10 ${dark ? 'text-blue-400/20' : 'text-[var(--accent-color)]/30'}`} style={{ filter: 'blur(2px)' }} />
       <Sparkles className={`pointer-events-none absolute -bottom-14 right-1/3 h-16 w-16 animate-pulse ${dark ? 'text-blue-400/10' : 'text-[var(--accent-color)]/20'}`} style={{ filter: 'blur(2px)' }} />
 
       <motion.h1

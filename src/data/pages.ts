@@ -26,6 +26,8 @@ import SettingsPage from '@/app/SettingsPage';
 import { Profiler } from 'react';
 import ChatPage from '@/AI/components/ChatPage';
 import AISettingsPage from '@/AI/components/AISettingsPage';
+import Testimonials from '@/pages/Home/components/Testimonials';
+import AboutUsTeaser from '@/pages/Home/components/AboutUsTeaser';
 
 export interface Page {
   name: string;
@@ -65,7 +67,7 @@ export const pages: Page[] = [
   {
     name: 'Главная',
     path: '/',
-    components: [Hero, OurProjectsMainPage, Top5],
+    components: [Hero, OurProjectsMainPage, Top5, Testimonials, AboutUsTeaser],
     tags: ['gradient', 'teal-accent'],
     showInSidebar: true,
     subPages: [
