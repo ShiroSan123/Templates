@@ -29,6 +29,7 @@ import AISettingsPage from '@/AI/components/AISettingsPage';
 import Testimonials from '@/pages/Home/components/Testimonials';
 import AboutUsTeaser from '@/pages/Home/components/AboutUsTeaser';
 import ChatPageWithTheme from '@/AI/AIchatbot';
+import InspectWrapper from '@/pages/InspectPage/InspectWrapper';
 
 export interface Page {
   name: string;
