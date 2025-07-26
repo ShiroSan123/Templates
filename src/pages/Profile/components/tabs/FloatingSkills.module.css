@@ -1,0 +1,30 @@
+/* src/components/ProfilePage/profile/tabs/FloatingSkills.module.css */
+.floatingSkills {
+  position: relative;
+  height: 24rem;
+  overflow: hidden;
+}
+
+.skillBubble {
+  position: absolute;
+  background: rgb(59, 130, 246);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateX(0) translateY(0);
+  }
+  25% {
+    transform: translateX(100px) translateY(-50px);
+  }
+  50% {
+    transform: translateX(-50px) translateY(-100px);
+  }
+  75% {
+    transform: translateX(-100px) translateY(50px);
+  }
+}
