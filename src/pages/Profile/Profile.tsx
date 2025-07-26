@@ -15,7 +15,8 @@ const defaultUser: TeamMember = {
   profilePath: "radislav",
   socialLinks: {
     phone: "tel:+79997654321",
-    telegram: "https://t.me/radislav_manager",
+    telegram: "https://t.me/melunai",
+		github: "ferf",
   },
   skills: [
     { name: "Project Management", level: 85 },

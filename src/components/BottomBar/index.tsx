@@ -12,6 +12,7 @@ export const BottomBar: React.FC = () => {
   const [open, setOpen] = useState(false);
 	const { settings, toggleDarkMode } = useAppContext();
 	const [isLoading, setIsLoading] = useState(false);
+	const [isHidden, setIsHidden] = useState(false);
 
   // hide bar if base role is not cto or admin
   if (!user || !['cto', 'admin'].includes(user.effectiveRole)) return null;
@@ -32,7 +33,18 @@ export const BottomBar: React.FC = () => {
 			
   return (
     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
-      <div className="relative max-w-md w-full">
+      {isHidden ? (
+				<button
+					onClick={() => setIsHidden(false)}
+					className="p-2 rounded-full bg-white/80 dark:bg-gray-800/80 shadow-lg"
+					title="Show bar"
+				>
+					<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
+					</svg>
+				</button>
+			) : (
+				<div className="relative max-w-md w-full">
         {/* спиннер поверх всего бара */}
         <AnimatePresence>
           {isLoading && (
@@ -56,6 +68,15 @@ export const BottomBar: React.FC = () => {
                       border border-gray-200/50 dark:border-gray-700/50
                       ${isLoading ? 'opacity-50' : ''}`}
         >
+				<button
+          onClick={() => setIsHidden(true)}
+          className="p-2 rounded-full hover:bg-gray-200/80 dark:hover:bg-gray-700/80 transition"
+          title="Hide bar"
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
         {/* Error counters */}
 				<div className="flex items-center space-x-3 text-sm">
 					<span className="flex items-center">
@@ -135,6 +156,7 @@ export const BottomBar: React.FC = () => {
 					</div>
 				</div>
       </div>
+			)}
     </div>
   );
 };
