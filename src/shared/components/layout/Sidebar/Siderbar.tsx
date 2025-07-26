@@ -23,7 +23,6 @@ import {
   CalendarDaysIcon,
   BuildingOffice2Icon,
   SparklesIcon,
-  ArrowRightOnRectangleIcon,
 } from '@heroicons/react/24/outline';
 
 import { useAuth } from '@/shared/context/AuthContext';
@@ -262,7 +261,6 @@ const CollapsedMiniMenu: React.FC<{
             onClick={() => setActiveSection('Вход')}
             className="w-10 h-10 rounded-full flex items-center justify-center text-[var(--color-sidebar-text-subtle)] hover:text-[var(--color-sidebar-accent)] hover:bg-[var(--color-sidebar-hover-bg)] transition-colors"
           >
-            <ArrowRightOnRectangleIcon className="w-5 h-5" />
           </Link>
         )}
       </div>

@@ -26,12 +26,15 @@ import SettingsPage from '@/app/SettingsPage';
 import { Profiler } from 'react';
 import ChatPage from '@/AI/components/ChatPage';
 import AISettingsPage from '@/AI/components/AISettingsPage';
+import InspectPage from '@/pages/InspectPage/InspectPage';
+import InspectWrapper from '@/pages/InspectPage/InspectWrapper';
 
 export interface Page {
   name: string;
   path: string;
   pathSidebar?: string;
   components: React.FC<{ tags?: string[] }>[];
+  subComponents?: { [componentName: string]: React.FC<{ tags?: string[] }>[] };
   tags?: string[];
   showInSidebar?: boolean;
   subPages?: Page[];
@@ -206,6 +209,13 @@ export const pages: Page[] = [
     name: 'Настройки',
     path: '/SettingsPage',
     components: [SettingsPage],
+    tags: ['teal-accent'],
+    showInSidebar: true,
+  },
+	{
+    name: 'Пометки',
+    path: '/InspectPage',
+    components: [InspectWrapper],
     tags: ['teal-accent'],
     showInSidebar: true,
   },

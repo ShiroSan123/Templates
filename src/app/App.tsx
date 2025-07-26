@@ -19,6 +19,7 @@ import AISettingsPage from '@/AI/components/AISettingsPage';
 import ChatPage from '@/AI/components/ChatPage';
 import { BottomBar } from '@/components/BottomBar';
 import { ThemeSpinnerOverlay } from '@/components/ThemeSpinnerOverlay';
+import InspectPage from '@/pages/InspectPage/InspectPage';
 
 const App: React.FC = () => {
   // Если MainLayout сам управляет состоянием сайдбара – можно убрать это состояние
