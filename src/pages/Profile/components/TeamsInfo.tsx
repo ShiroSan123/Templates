@@ -78,18 +78,19 @@ export const TeamsInfo: React.FC<TeamsInfoProps> = ({ member }) => {
           </div>
 
           {/* О себе */}
-          <div className="relative group">
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-2xl blur-xl opacity-50 group-hover:opacity-75 transition-opacity duration-500"></div>
-            <div className="relative bg-white/10 dark:bg-gray-800/10 backdrop-blur-xl rounded-2xl p-8 border border-white/20">
-              <h3 className="text-2xl font-bold mb-6 text-gray-900 dark:text-white flex items-center">
-                <span className="mr-3">👤</span>
-                Обо мне
-              </h3>
-              <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                {member.description}
-              </p>
-            </div>
-          </div>
+{/* О себе */}
+<div className="relative group">
+  <div className="absolute inset-13 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-2xl blur-lg opacity-30 group-hover:opacity-50 transition-opacity duration-500"></div>
+  <div className="relative bg-white/10 dark:bg-gray-800/10 backdrop-blur-xl rounded-2xl p-8 border border-white/20">
+    <h3 className="text-2xl font-bold mb-6 text-gray-900 dark:text-white flex items-center">
+      <span className="mr-3">👤</span>
+      Обо мне
+    </h3>
+    <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
+      {member.description}
+    </p>
+  </div>
+</div>
         </div>
       </div>
     </section>

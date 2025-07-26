@@ -6,6 +6,7 @@ import { TeamsInfo } from './components/TeamsInfo';
 import { LanguageRadar } from './components/LanguageRadar';
 import { ProfileTabs } from './components/ProfileTabs';
 import { UserRoadmap } from './components/UserRoadmap';
+import { PostRoadmap } from './components/UserRoadmap';
 
 
 interface ProfilePageProps {
@@ -31,6 +32,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ member }) => {
       
       {/* Дорожная карта */}
       <UserRoadmap member={member} />
+      <PostRoadmap  />
     </div>
   );
 };
