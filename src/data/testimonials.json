@@ -1,0 +1,17 @@
+
+[
+  {
+    "id": "t1",
+    "name": "Анна Ковалёва",
+    "position": "CEO, TechCorp",
+    "text": "Lory помогли запустить MVP за 6 недель!",
+    "photo": "/images/avatars/anna.webp"
+  },
+  {
+    "id": "t2",
+    "name": "Игорь Сидоров",
+    "position": "CTO, FinStart",
+    "text": "Скорость и качество превзошли ожидания.",
+    "photo": "/images/avatars/igor.webp"
+  }
+]
