@@ -1,6 +1,7 @@
 // components/profile/tabs/Achievements.tsx
 import React from 'react';
 import { TeamMember } from '@/data/teamData';
+import { useAppContext } from '@/app/AppContext';
 
 interface AchievementsProps {
   member: TeamMember;
@@ -14,18 +15,28 @@ const achievements = [
 ];
 
 export const Achievements: React.FC<AchievementsProps> = ({ member }) => {
+  const { settings } = useAppContext();
+  const isDark = settings.darkMode;
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       {achievements.map((achievement) => (
-        <div key={achievement.id} className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-lg">
+        <div 
+          key={achievement.id} 
+          className={`rounded-lg p-6 shadow-lg transition-colors ${
+            isDark 
+              ? 'bg-gray-800 text-white' 
+              : 'bg-white text-gray-900'
+          }`}
+        >
           <div className="flex items-center mb-4">
             <div className="text-4xl mr-4">{achievement.icon}</div>
             <div>
               <h3 className="text-lg font-semibold">{achievement.title}</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-300">{achievement.date}</p>
+              <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>{achievement.date}</p>
             </div>
           </div>
-          <p className="text-gray-600 dark:text-gray-300">{achievement.description}</p>
+          <p className={`${isDark ? 'text-gray-300' : 'text-gray-600'}`}>{achievement.description}</p>
         </div>
       ))}
     </div>

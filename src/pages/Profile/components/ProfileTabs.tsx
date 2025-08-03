@@ -1,6 +1,7 @@
 // src/components/ProfilePage/profile/ProfileTabs.tsx
 import React, { useState } from 'react';
 import { TeamMember } from '@/data/teamData';
+import { useAppContext } from '@/app/AppContext';
 import { FloatingSkills } from './tabs/FloatingSkills';
 import { ProjectCards } from './tabs/ProjectCards';
 import { Achievements } from './tabs/Achievements';
@@ -21,6 +22,8 @@ const tabs = [
 
 export const ProfileTabs: React.FC<ProfileTabsProps> = ({ activeTab, setActiveTab, member }) => {
   const [isAnimating, setIsAnimating] = useState(false);
+  const { settings } = useAppContext();
+  const isDark = settings.darkMode;
 
   const handleTabChange = (tabId: string) => {
     setIsAnimating(true);
@@ -32,7 +35,7 @@ export const ProfileTabs: React.FC<ProfileTabsProps> = ({ activeTab, setActiveTa
     <section className="py-20 px-4">
       <div className="max-w-7xl mx-auto">
         <div className="flex justify-center mb-12">
-          <div className="bg-white/10 dark:bg-gray-800/10 backdrop-blur-xl rounded-2xl p-2 border border-white/20">
+          <div className={`rounded-2xl p-2 backdrop-blur-xl ${isDark ? 'bg-gray-800/10 border-gray-700' : 'bg-white/10 border-white/20'} border`}>
             <div className="flex space-x-2">
               {tabs.map((tab) => (
                 <button
@@ -41,7 +44,9 @@ export const ProfileTabs: React.FC<ProfileTabsProps> = ({ activeTab, setActiveTa
                   className={`relative px-6 py-3 rounded-xl text-sm font-medium transition-all duration-300 ${
                     activeTab === tab.id
                       ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white shadow-lg'
-                      : 'text-gray-600 dark:text-gray-300 hover:text-white hover:bg-white/10'
+                      : isDark
+                      ? 'text-gray-300 hover:text-white hover:bg-gray-700'
+                      : 'text-gray-600 hover:text-white hover:bg-white/10'
                   }`}
                 >
                   <span className="mr-2">{tab.icon}</span>

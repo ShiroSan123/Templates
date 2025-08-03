@@ -1,17 +1,21 @@
 import React from 'react';
+import { useAppContext } from '@/app/AppContext';
 
 export const PostRoadmap: React.FC = () => {
+  const { settings } = useAppContext();
+  const isDark = settings.darkMode;
+
   return (
-    <section className="py-16 bg-gradient-to-br from-slate-100 via-white to-slate-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+    <section className={`w-full py-20 ${isDark ? 'bg-transparent' : 'bg-transparent'}`}>
       <div className="max-w-4xl mx-auto text-center px-4">
         <div className="relative">
-          <div className="absolute inset-0 blur-3xl bg-gradient-to-r from-emerald-400/20 to-sky-400/20 dark:from-emerald-500/10 dark:to-sky-500/10 rounded-full"></div>
+          <div className={`absolute inset-0 blur-3xl rounded-full ${isDark ? 'bg-gradient-to-r from-emerald-500/10 to-sky-500/10' : 'bg-gradient-to-r from-emerald-400/20 to-sky-400/20'}`}></div>
           
-          <div className="relative bg-white/60 dark:bg-gray-800/60 backdrop-blur-xl rounded-2xl p-8 border border-white/20 dark:border-gray-700/30">
-            <h3 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-4">
+          <div className={`relative backdrop-blur-xl rounded-2xl p-8 border ${isDark ? 'bg-gray-800/60 border-gray-700/30' : 'bg-white/60 border-white/20'}`}>
+            <h3 className={`text-2xl md:text-3xl font-bold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
               Готов к следующему этапу?
             </h3>
-            <p className="text-gray-600 dark:text-gray-300 mb-6 max-w-lg mx-auto">
+            <p className={`mb-6 max-w-lg mx-auto ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
               Путь только начинается. Всегда открыт к новым вызовам, 
               интересным проектам и крутым командам.
             </p>
@@ -21,7 +25,11 @@ export const PostRoadmap: React.FC = () => {
                 Предложить проект
               </button>
               
-              <button className="px-6 py-3 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-semibold rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-200">
+              <button className={`px-6 py-3 font-semibold rounded-xl transition-all duration-200 ${
+                isDark 
+                  ? 'bg-gray-700 text-gray-200 hover:bg-gray-600' 
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}>
                 Скачать PDF
               </button>
             </div>
@@ -31,3 +39,4 @@ export const PostRoadmap: React.FC = () => {
     </section>
   );
 };
+  

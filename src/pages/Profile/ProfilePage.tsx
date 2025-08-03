@@ -1,13 +1,13 @@
 // src/components/ProfilePage/index.tsx
 import React, { useState } from 'react';
 import { TeamMember } from '@/data/teamData';
+import { useAppContext } from '@/app/AppContext';
+import { PostRoadmap } from './components/PostRoadmap';
 import { HeroSection } from './components/HeroSection';
 import { TeamsInfo } from './components/TeamsInfo';
 import { LanguageRadar } from './components/LanguageRadar';
 import { ProfileTabs } from './components/ProfileTabs';
 import { UserRoadmap } from './components/UserRoadmap';
-import { PostRoadmap } from './components/UserRoadmap';
-
 
 interface ProfilePageProps {
   member: TeamMember;
@@ -15,24 +15,21 @@ interface ProfilePageProps {
 
 export const ProfilePage: React.FC<ProfilePageProps> = ({ member }) => {
   const [activeTab, setActiveTab] = useState('skills');
+  const { settings } = useAppContext();
+  const isDark = settings.darkMode;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
-      {/* Hero секция с аватаром и летающими пузырьками */}
+    <div className={`min-h-screen transition-colors duration-500 ease-in-out ${
+      isDark
+        ? 'bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900'
+        : 'bg-gradient-to-b from-gray-50 via-white to-gray-100'
+    }`}>
       <HeroSection member={member} />
-      
-      {/* Информация о командах и карточки */}
       <TeamsInfo member={member} />
-      
-      {/* Радиальная диаграмма языков */}
       <LanguageRadar member={member} />
-      
-      {/* Вкладки с контентом */}
       <ProfileTabs activeTab={activeTab} setActiveTab={setActiveTab} member={member} />
-      
-      {/* Дорожная карта */}
       <UserRoadmap member={member} />
-      <PostRoadmap  />
+      <PostRoadmap />
     </div>
   );
 };

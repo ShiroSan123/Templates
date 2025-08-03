@@ -1,6 +1,7 @@
 // src/components/ProfilePage/profile/HeroSection.tsx
 import React, { useEffect, useRef } from 'react';
 import { TeamMember } from '@/data/teamData';
+import { useAppContext } from '@/app/AppContext';
 
 interface HeroSectionProps {
   member: TeamMember;
@@ -19,6 +20,8 @@ interface Bubble {
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { settings } = useAppContext();
+  const isDark = settings.darkMode;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -37,7 +40,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
 
     const centerX = cssWidth / 2;
     const centerY = cssHeight / 2;
-    const forbidden = { w: 200, h: 120 };
 
     const bubbles: Bubble[] = member.skills.map((skill, idx) => ({
       angle: (idx / member.skills.length) * Math.PI * 2,
@@ -85,7 +87,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
     const animate = () => {
       ctx.clearRect(0, 0, cssWidth, cssHeight);
 
-      // фон
       const bg = ctx.createRadialGradient(
         centerX,
         centerY,
@@ -94,7 +95,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
         centerY,
         300
       );
-      bg.addColorStop(0, 'rgba(59,130,246,0.05)');
+      bg.addColorStop(0, isDark ? 'rgba(59,130,246,0.1)' : 'rgba(59,130,246,0.05)');
       bg.addColorStop(1, 'rgba(59,130,246,0)');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, cssWidth, cssHeight);
@@ -116,12 +117,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
           Math.min(cssHeight - b.height / 2 - 10, b.baseY)
         );
 
-        // тень
-        ctx.shadowColor = 'rgba(0,0,0,0.15)';
+        ctx.shadowColor = isDark ? 'rgba(0,0,0,0.3)' : 'rgba(0,0,0,0.15)';
         ctx.shadowBlur = 10;
         ctx.shadowOffsetY = 4;
 
-        // градиент
         const r = 12;
         ctx.beginPath();
         ctx.roundRect(x - b.width / 2, y - b.height / 2, b.width, b.height, r);
@@ -131,18 +130,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
           x + b.width / 2,
           y + b.height / 2
         );
-        grad.addColorStop(0, '#3b82f6');
-        grad.addColorStop(1, '#1d4ed8');
+        grad.addColorStop(0, isDark ? '#1e40af' : '#3b82f6');
+        grad.addColorStop(1, isDark ? '#1e3a8a' : '#1d4ed8');
         ctx.fillStyle = grad;
         ctx.fill();
 
-        // обводка
         ctx.shadowColor = 'transparent';
-        ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+        ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.6)';
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
-        // текст
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = '#fff';
@@ -174,7 +171,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
     };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, [member.skills]);
+  }, [member.skills, isDark]);
 
   return (
     <section className="relative py-32 px-4 overflow-hidden border-0">
@@ -185,7 +182,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
       />
 
       <div className="relative z-10 flex flex-col items-center justify-center">
-        <div className="w-48 h-48 rounded-full overflow-hidden border-4 border-blue-500 shadow-xl">
+        <div className={`w-48 h-48 rounded-full overflow-hidden border-4 ${isDark ? 'border-blue-400' : 'border-blue-500'} shadow-xl`}>
           <img
             src={member.image}
             alt={member.name}
@@ -194,13 +191,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
         </div>
 
         <div className="mt-8 text-center">
-          <h1 className="text-4xl font-bold text-gray-800 dark:text-gray-100">
+          <h1 className={`text-4xl font-bold ${isDark ? 'text-gray-100' : 'text-gray-800'}`}>
             {member.name}
           </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-400 mt-1">
+          <p className={`text-xl ${isDark ? 'text-gray-400' : 'text-gray-600'} mt-1`}>
             @{member.profilePath}
           </p>
-          <p className="text-lg text-gray-500 mt-1">{member.position}</p>
+          <p className={`text-lg ${isDark ? 'text-gray-500' : 'text-gray-500'} mt-1`}>{member.position}</p>
         </div>
       </div>
     </section>
