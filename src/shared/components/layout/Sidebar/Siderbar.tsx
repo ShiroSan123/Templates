@@ -23,6 +23,7 @@ import {
   CalendarDaysIcon,
   BuildingOffice2Icon,
   SparklesIcon,
+  PencilIcon,
 } from '@heroicons/react/24/outline';
 
 import { useAuth } from '@/shared/context/AuthContext';
@@ -58,6 +59,7 @@ const iconMap: Record<string, React.ElementType> = {
   Календарь: CalendarDaysIcon,
   'Приборная панель': ChartBarIcon, // ✅ исправлено
   'AI Чат': SparklesIcon,
+  Пометки: PencilIcon,
 };
 
 // ====== ФИЛЬТР ПО РОЛИ ======
@@ -67,11 +69,11 @@ const getSidebarByRole = (role?: string) => {
       case 'cto':
         return true; // всё
       case 'cmpown':
-        return true;//!['AI Чат'].includes(page.name); // без AI
+        return ['Главная', 'Задачи', 'Профиль', 'AI Чат', 'Настройки', 'Приборная панель', 'Компании'].includes(page.name);
       case 'authenticated':
-        return ['Главная', 'Задачи', 'Профиль', 'AI Чат', 'Настройки'].includes(page.name);
+        return ['Главная', 'Задачи', 'Профиль', 'AI Чат', 'Настройки', 'Компании'].includes(page.name);
       default:
-        return ['Главная', 'Профиль', 'Настройки'].includes(page.name);
+        return ['Главная', 'Профиль', 'Настройки', 'Компании'].includes(page.name);
     }
   });
 };
