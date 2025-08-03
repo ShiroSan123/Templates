@@ -6,45 +6,67 @@ import ProfilePage from './ProfilePage';
 import { TeamMember } from '@/data/teamData';
 
 const defaultUser: TeamMember = {
-  id: "698cc71b-75de-4123-ae34-9281c24ad1bf",
-  name: "Стручков Радислав",
-  position: "Project Manager",
-  description: "Организует рабочие процессы и коммуникацию в команде. Стремлюсь к оптимизации рабочих процессов.",
-  image: "/images/team/radislav.jpg",
-  profilePath: "radislav",
-  socialLinks: {
-    phone: "tel:+79997654321",
-    telegram: "https://t.me/melunai",
-    github: "ferf",
-    email: "mailto:radislav@example.com",
-  },
-  skills: [
-    { name: "Project Management", level: 85 },
-    { name: "Agile/Scrum", level: 80 },
-    { name: "Team Coordination", level: 80 },
-  ],
-  experience: [
-    {
-      position: "Project Manager",
-      company: "TechTrend",
-      period: "2021 - Present",
-      description: "Координация проектов и управление командами",
+    id: "1",
+    name: "Харлампьев Ренат",
+    position: "Fullstack developer",
+    description: "Основатель компании с 10-летним опытом в веб-разработке. Специализируюсь на создании высоконагруженных приложений с использованием современных технологий.",
+    image: "/images/team/renat.jpg",
+    profilePath: "ShiruiSan",
+    socialLinks: {
+      telegram: "https://t.me/ShiruiSan",
+      email: "mailto:renat@example.com",
+      github: "https://github.com/renat-dev",
+      instagram: "https://instagram.com/renat_dev",
     },
-  ],
-  education: [
-    {
-      degree: "Бакалавр управления",
-      institution: "Новосибирский государственный университет",
-      period: "2017 - 2021",
-    },
-  ],
-  roadmap: [
-    { year: 2020, title: 'Junior PM', description: 'Начало карьеры', achievements: ['Первый проект', 'Сертификация'] },
-    { year: 2021, title: 'Middle PM', description: 'Рост и развитие', achievements: ['3 проекта', 'Agile coach'] },
-    { year: 2022, title: 'Senior PM', description: 'Лидерство', achievements: ['10+ проектов', 'Менторство'] },
-    { year: 2023, title: 'Lead PM', description: 'Стратегическое управление', achievements: ['Команда 20+', 'Оптимизация'] },
-    { year: 2024, title: 'Head of PM', description: 'Руководство направлением', achievements: ['Департамент', 'Инновации'] },
-  ],
+    skills: [
+      { name: "JavaScript/TypeScript", level: 95 },
+      { name: "React/Next.js", level: 90 },
+      { name: "Node.js/NestJS", level: 85 },
+      { name: "Database Design", level: 80 },
+      { name: "DevOps", level: 75 },
+    ],
+    experience: [
+      {
+        id: 1,
+        position: "Lead Developer",
+        company: "TechSolutions Inc.",
+        period: "2020 - Present",
+        description: "Руководство командой разработчиков, архитектура сложных систем",
+      },
+      {
+        id: 2,
+        position: "Senior Fullstack Developer",
+        company: "WebInnovations",
+        period: "2016 - 2020",
+        description: "Разработка и оптимизация веб-приложений",
+      },
+      {
+        id: 3,
+        position: "Frontend Developer",
+        company: "DigitalAgency",
+        period: "2013 - 2016",
+        description: "Создание пользовательских интерфейсов",
+      },
+    ],
+    education: [
+      {
+        id: 1,
+        degree: "Магистр компьютерных наук",
+        institution: "Якутский государственный университет",
+        period: "2011 - 2016",
+      },
+    ],
+    roadmap: [
+      { year: 2020, title: 'Junior Dev', description: 'React & Node.js', achievements: ['First app', 'REST API'] },
+      { year: 2021, title: 'Middle Dev', description: 'Full-stack', achievements: ['Microservices', 'Team lead'] },
+      { year: 2022, title: 'Senior Dev', description: 'Architecture', achievements: ['System design', 'Mentor'] },
+      { year: 2023, title: 'Lead Dev', description: 'Strategic', achievements: ['10+ projects', '15 devs'] },
+      { year: 2024, title: 'Tech Lead', description: 'Company-wide', achievements: ['Board', 'Innovation'] },
+    ],
+    contact: [
+      { id: "1", type: "linkedin", value: "https://linkedin.com/in/renat-khabibulin", label: "LinkedIn" },
+      { id: "2", type: "website", value: "https://renat-dev.tech", label: "Portfolio" },
+    ]
 };
 
 const Profile: React.FC = () => {

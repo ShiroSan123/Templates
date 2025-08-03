@@ -64,6 +64,24 @@
 
 /* src/index.css */
 
+/* Добавьте этот CSS в ваш глобальный файл стилей или в модуль */
+@keyframes softGlow {
+  0%, 100% {
+    filter: brightness(1) drop-shadow(0 0 0px currentColor);
+  }
+  50% {
+    filter: brightness(1.1) drop-shadow(0 0 15px currentColor);
+  }
+}
+
+.section-title-glow {
+  transition: all 0.8s ease-in-out;
+}
+
+.section-title-glow:hover {
+  animation: softGlow 2s ease-in-out infinite;
+}
+
 @layer utilities {
   .animate-float {
     animation: float 6s ease-in-out infinite;
