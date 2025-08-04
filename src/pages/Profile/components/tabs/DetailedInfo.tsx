@@ -1,4 +1,4 @@
-// components/profile/tabs/DetailedInfo.tsx
+// src/components/ProfilePage/profile/tabs/DetailedInfo.tsx
 import React, { useState, useEffect, useRef } from 'react';
 import { TeamMember } from '@/data/teamData';
 import { useAppContext } from '@/app/AppContext';
@@ -109,15 +109,10 @@ const ExperienceCard: React.FC<{
   const isDark = settings.darkMode;
   const [isEditing, setIsEditing] = useState(false);
   const [tempData, setTempData] = useState(exp);
-  const [hasChanges, setHasChanges] = useState(false);
 
   useEffect(() => {
     setTempData(exp);
   }, [exp]);
-
-  useEffect(() => {
-    setHasChanges(JSON.stringify(tempData) !== JSON.stringify(exp));
-  }, [tempData, exp]);
 
   const handleStartEdit = () => {
     setTempData(exp);
@@ -274,15 +269,10 @@ const EducationCard: React.FC<{
   const isDark = settings.darkMode;
   const [isEditing, setIsEditing] = useState(false);
   const [tempData, setTempData] = useState(edu);
-  const [hasChanges, setHasChanges] = useState(false);
 
   useEffect(() => {
     setTempData(edu);
   }, [edu]);
-
-  useEffect(() => {
-    setHasChanges(JSON.stringify(tempData) !== JSON.stringify(edu));
-  }, [tempData, edu]);
 
   const handleStartEdit = () => {
     setTempData(edu);
@@ -415,13 +405,25 @@ const EducationCard: React.FC<{
 
 // Контакты
 const ContactCard: React.FC<{
-  contact: any; 
+  contact: any;
   isEditMode: boolean;
-  onEdit: () => void;
-  onDelete: () => void;
-}> = ({ contact, isEditMode, onEdit, onDelete }) => {
+  onSave: (data: any) => void;
+  onDelete: (id: string) => void;
+}> = ({ contact, isEditMode, onSave, onDelete }) => {
   const { settings } = useAppContext();
   const isDark = settings.darkMode;
+  const [isEditing, setIsEditing] = useState(false);
+  const [tempData, setTempData] = useState(contact);
+
+  const handleSave = () => {
+    onSave(tempData);
+    setIsEditing(false);
+  };
+
+  const handleCancel = () => {
+    setTempData(contact);
+    setIsEditing(false);
+  };
 
   const iconMap = {
     email: Mail,
@@ -443,6 +445,63 @@ const ContactCard: React.FC<{
     website: 'from-purple-500 to-pink-500',
   };
 
+  if (isEditing) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.9 }}
+        className={`p-4 rounded-xl shadow-lg ${
+          isDark ? 'bg-gray-800' : 'bg-white'
+        }`}
+      >
+        <div className="space-y-3">
+          <select
+            value={tempData.type}
+            onChange={(e) => setTempData({ ...tempData, type: e.target.value })}
+            className={`w-full px-3 py-2 rounded-lg border ${
+              isDark 
+                ? 'bg-gray-700 border-gray-600 text-white' 
+                : 'bg-white border-gray-300 text-gray-900'
+            }`}
+          >
+            <option value="email">Email</option>
+            <option value="phone">Телефон</option>
+            <option value="telegram">Telegram</option>
+            <option value="linkedin">LinkedIn</option>
+            <option value="github">GitHub</option>
+            <option value="website">Сайт</option>
+          </select>
+          <input
+            type="text"
+            value={tempData.value}
+            onChange={(e) => setTempData({ ...tempData, value: e.target.value })}
+            className={`w-full px-3 py-2 rounded-lg border ${
+              isDark 
+                ? 'bg-gray-700 border-gray-600 text-white' 
+                : 'bg-white border-gray-300 text-gray-900'
+            }`}
+            placeholder="Значение"
+          />
+          <div className="flex gap-2">
+            <button
+              onClick={handleSave}
+              className="px-3 py-1 bg-green-500 text-white rounded text-sm"
+            >
+              <Check className="w-4 h-4" />
+            </button>
+            <button
+              onClick={handleCancel}
+              className="px-3 py-1 bg-gray-500 text-white rounded text-sm"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </motion.div>
+    );
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.9 }}
@@ -453,13 +512,13 @@ const ContactCard: React.FC<{
       {isEditMode && (
         <div className="absolute -top-2 -right-2 flex gap-1 z-10">
           <button
-            onClick={onEdit}
+            onClick={() => setIsEditing(true)}
             className="p-1.5 rounded-full bg-blue-500/20 hover:bg-blue-500/30 transition-colors"
           >
             <Edit3 className="w-3 h-3 text-blue-400" />
           </button>
           <button
-            onClick={onDelete}
+            onClick={() => onDelete(contact.id)}
             className="p-1.5 rounded-full bg-red-500/20 hover:bg-red-500/30 transition-colors"
           >
             <Trash2 className="w-3 h-3 text-red-400" />
@@ -484,6 +543,71 @@ const ContactCard: React.FC<{
         </div>
       </a>
     </motion.div>
+  );
+};
+
+// Секция
+const Section: React.FC<{
+  title: string; 
+  children: React.ReactNode; 
+  onAdd?: () => void; 
+  isEditMode: boolean;
+}> = ({ title, children, onAdd, isEditMode }) => {
+  const { settings } = useAppContext();
+  const isDark = settings.darkMode;
+  const [isHovered, setIsHovered] = useState(false);
+
+  return (
+    <section 
+      className="relative"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      <div className="flex items-center justify-between mb-6">
+        <div className="relative">
+          <motion.h3 
+            className={`text-3xl font-bold relative z-10 ${
+              isDark ? 'text-white' : 'text-gray-900'
+            }`}
+          >
+            {title}
+          </motion.h3>
+          
+          <motion.div
+            className={`absolute -inset-x-4 -inset-y-2 rounded-xl blur-xl ${
+              isDark 
+                ? 'bg-blue-500/20' 
+                : 'bg-blue-500/15'
+            }`}
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ 
+              opacity: isHovered ? [0, 0.5, 0.3] : 0,
+              scale: isHovered ? [0.9, 1.02, 1] : 0.9
+            }}
+            transition={{ 
+              duration: 1.5,
+              repeat: isHovered ? Infinity : 0,
+              repeatType: "reverse",
+              ease: "easeInOut"
+            }}
+            style={{ pointerEvents: 'none' }}
+          />
+        </div>
+        
+        {isEditMode && onAdd && (
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={onAdd}
+            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-full text-sm font-medium hover:shadow-lg transition-shadow"
+          >
+            <Plus className="w-4 h-4" />
+            Добавить
+          </motion.button>
+        )}
+      </div>
+      {children}
+    </section>
   );
 };
 
@@ -678,71 +802,6 @@ const EditModal: React.FC<{
   );
 };
 
-// Секция
-const Section: React.FC<{
-  title: string; 
-  children: React.ReactNode; 
-  onAdd?: () => void; 
-  isEditMode: boolean;
-}> = ({ title, children, onAdd, isEditMode }) => {
-  const { settings } = useAppContext();
-  const isDark = settings.darkMode;
-  const [isHovered, setIsHovered] = useState(false);
-
-  return (
-    <section 
-      className="relative"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      <div className="flex items-center justify-between mb-6">
-        <div className="relative">
-          <motion.h3 
-            className={`text-3xl font-bold relative z-10 ${
-              isDark ? 'text-white' : 'text-gray-900'
-            }`}
-          >
-            {title}
-          </motion.h3>
-          
-          <motion.div
-            className={`absolute -inset-x-4 -inset-y-2 rounded-xl blur-xl ${
-              isDark 
-                ? 'bg-blue-500/20' 
-                : 'bg-blue-500/15'
-            }`}
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ 
-              opacity: isHovered ? [0, 0.5, 0.3] : 0,
-              scale: isHovered ? [0.9, 1.02, 1] : 0.9
-            }}
-            transition={{ 
-              duration: 1.5,
-              repeat: isHovered ? Infinity : 0,
-              repeatType: "reverse",
-              ease: "easeInOut"
-            }}
-            style={{ pointerEvents: 'none' }}
-          />
-        </div>
-        
-        {isEditMode && onAdd && (
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={onAdd}
-            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-full text-sm font-medium hover:shadow-lg transition-shadow"
-          >
-            <Plus className="w-4 h-4" />
-            Добавить
-          </motion.button>
-        )}
-      </div>
-      {children}
-    </section>
-  );
-};
-
 // Основной компонент
 export const DetailedInfo: React.FC<DetailedInfoProps> = ({ member }) => {
   const { settings } = useAppContext();
@@ -767,24 +826,26 @@ export const DetailedInfo: React.FC<DetailedInfoProps> = ({ member }) => {
 
   const handleSave = (type: ModalType, data: any) => {
     if (data.id) {
+      // Редактирование существующего
       setEditedMember(prev => {
         const updated = { ...prev };
         if (type === 'experience') {
-          updated.experience = updated.experience.map((item) => 
+          updated.experience = updated.experience.map(item => 
             item.id === data.id ? data : item
           );
         } else if (type === 'education') {
-          updated.education = updated.education.map((item) => 
+          updated.education = updated.education.map(item => 
             item.id === data.id ? data : item
           );
         } else if (type === 'contact') {
-          updated.contact = (updated.contact || []).map((item) => 
+          updated.contact = (updated.contact || []).map(item => 
             item.id === data.id ? data : item
           );
         }
         return updated;
       });
     } else {
+      // Добавление нового
       setEditedMember(prev => {
         const updated = { ...prev };
         if (type === 'experience') {
@@ -813,14 +874,6 @@ export const DetailedInfo: React.FC<DetailedInfoProps> = ({ member }) => {
     });
   };
 
-  const contacts = [
-    { id: "email", type: "email" as const, value: member.socialLinks.email || '' },
-    { id: "telegram", type: "telegram" as const, value: member.socialLinks.telegram || '' },
-    { id: "github", type: "github" as const, value: member.socialLinks.github || '' },
-    { id: "phone", type: "phone" as const, value: member.socialLinks.phone || '' },
-    { id: "instagram", type: "website" as const, value: member.socialLinks.instagram || '' },
-  ].filter(contact => contact.value);
-
   return (
     <div className="max-w-6xl mx-auto py-8 px-4">
       <div className="space-y-16">
@@ -832,12 +885,7 @@ export const DetailedInfo: React.FC<DetailedInfoProps> = ({ member }) => {
                   key={exp.id || index}
                   exp={exp}
                   index={index}
-                  onSave={(updatedExp) => {
-                    setEditedMember(prev => ({
-                      ...prev,
-                      experience: prev.experience.map(e => e.id === updatedExp.id ? updatedExp : e)
-                    }));
-                  }}
+                  onSave={(updatedExp) => handleSave('experience', updatedExp)}
                   onDelete={() => handleDelete('experience', exp.id)}
                   isEditMode={isEditMode}
                 />
@@ -864,12 +912,7 @@ export const DetailedInfo: React.FC<DetailedInfoProps> = ({ member }) => {
                 <EducationCard
                   key={edu.id || index}
                   edu={edu}
-                  onSave={(updatedEdu) => {
-                    setEditedMember(prev => ({
-                      ...prev,
-                      education: prev.education.map(e => e.id === updatedEdu.id ? updatedEdu : e)
-                    }));
-                  }}
+                  onSave={(updatedEdu) => handleSave('education', updatedEdu)}
                   onDelete={() => handleDelete('education', edu.id)}
                   isEditMode={isEditMode}
                 />
@@ -892,13 +935,13 @@ export const DetailedInfo: React.FC<DetailedInfoProps> = ({ member }) => {
         <Section title="Контакты и ссылки" isEditMode={isEditMode}>
           <div className="flex flex-wrap gap-4">
             <AnimatePresence>
-              {contacts.map((contact) => (
+              {(editedMember.contact || []).map((contact) => (
                 <ContactCard
                   key={contact.id}
                   contact={contact}
                   isEditMode={isEditMode}
-                  onEdit={() => openModal('contact', { ...contact, id: contact.id })}
-                  onDelete={() => handleDelete('contact', contact.id)}
+                  onSave={(data) => handleSave('contact', data)}
+                  onDelete={(id) => handleDelete('contact', id)}
                 />
               ))}
             </AnimatePresence>
@@ -921,7 +964,7 @@ export const DetailedInfo: React.FC<DetailedInfoProps> = ({ member }) => {
         isOpen={modalOpen}
         onClose={closeModal}
         onSave={(data) => handleSave(modalType, data)}
-        data={editingData || { type: 'email', value: '' }}
+        data={editingData || (modalType === 'contact' ? { type: 'email', value: '' } : {})}
         type={modalType}
       />
 

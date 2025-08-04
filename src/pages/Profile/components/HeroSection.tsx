@@ -165,14 +165,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
     setPendingCancelField(null);
   }, [tempValues, member]);
 
-  const handleCancelEdit = useCallback((field: keyof typeof tempValues) => {
+const handleCancelEdit = useCallback(
+  (field: keyof typeof tempValues) => {
     if (hasChanges(field)) {
       setPendingCancelField(field);
       setShowConfirmModal(true);
     } else {
       handleConfirmCancel();
     }
-  }, [hasChanges]);
+  },
+  [hasChanges]
+);
 
   const handleConfirmCancel = useCallback(() => {
     setTempValues(originalValues);
@@ -196,13 +199,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
   const handleFieldChange = (k: keyof typeof tempValues, v: string) =>
     setTempValues(p => ({ ...p, [k]: v }));
 
-  const handleKeyDown = useCallback((e: React.KeyboardEvent, field: keyof typeof tempValues) => {
+const handleKeyDown = useCallback(
+  (e: React.KeyboardEvent, field: keyof typeof tempValues) => {
     if (e.key === 'Enter') {
       handleSaveField(field);
     } else if (e.key === 'Escape') {
       handleCancelEdit(field);
     }
-  }, [handleSaveField, handleCancelEdit]);
+  },
+  [handleSaveField, handleCancelEdit]
+);
 
   const startEditing = (field: keyof typeof tempValues) => {
     setEditingField(field);
