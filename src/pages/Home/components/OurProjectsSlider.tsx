@@ -118,7 +118,7 @@ const OurProjectsSlider: React.FC = () => {
   }
 
   return (
-    <section className={clsx('relative py-20', bg(dark))}>
+    <section className={clsx('relative py-20 max-w-6xl mx-auto', bg(dark))}>
       {/* декоративные градиенты */}
       <div className="absolute top-1/3 -left-20 h-72 w-72 rounded-full bg-teal-500/10 blur-3xl -z-10" />
       <div className="absolute bottom-1/3 -right-20 h-72 w-72 rounded-full bg-purple-500/10 blur-3xl -z-10" />
