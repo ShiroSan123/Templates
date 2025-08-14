@@ -4,13 +4,13 @@ import { TeamMember } from '@/data/teamData';
 import { useAppContext } from '@/app/AppContext';
 import { EditModeProvider } from './EditModeContext';
 import { PostRoadmap } from './components/PostRoadmap';
-import { HeroSection } from './components/HeroSection';
 import { TeamsInfo } from './components/TeamsInfo';
 import { LanguageRadar } from './components/LanguageRadar';
 import { ProfileTabs } from './components/ProfileTabs';
 import { UserRoadmap } from './components/UserRoadmap';
 import { EditModeToggle } from './components/EditModeToggle';
 import { SaveCancelButtons } from './components/SaveCancelButtons';
+import { HeroSection } from './components/HeroSection';
 
 interface ProfilePageProps {
   member: TeamMember;

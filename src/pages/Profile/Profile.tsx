@@ -1,9 +1,10 @@
 // src/pages/Profile.tsx
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { teamMembers } from '@/data/teamData';
 import ProfilePage from './ProfilePage';
 import { TeamMember } from '@/data/teamData';
+import { useEditMode } from './EditModeContext';
 
 const defaultUser: TeamMember = {
     id: "1",
@@ -71,6 +72,17 @@ const defaultUser: TeamMember = {
 
 const Profile: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const { loadFromLocalStorage, setEditedMember } = useEditMode();
+  
+  // Загружаем сохраненные данные при монтировании
+  useEffect(() => {
+    const savedData = loadFromLocalStorage();
+    if (savedData) {
+      setEditedMember(savedData);
+      console.log('Загружены сохраненные данные:', savedData);
+    }
+  }, [loadFromLocalStorage, setEditedMember]);
+
   const member = defaultUser;
 
   return <ProfilePage member={member} />;
