@@ -23,7 +23,7 @@ export const BottomBar: React.FC = () => {
 	};
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 flex justify-center pb-6 z-50">
+    <div className="fixed bottom-0 left-0 right-0 flex justify-center pb-6 z-10">
 			<div className="flex items-center space-x-3 px-4 py-2.5 rounded-2xl shadow-xl
 											max-w-md w-full
 											bg-white/80 dark:bg-gray-800/80 backdrop-blur-md

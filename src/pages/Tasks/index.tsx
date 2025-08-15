@@ -32,32 +32,54 @@ import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { AssignModalProps, AppUser } from '../../shared/types';
 
+
 dayjs.extend(localizedFormat);
 dayjs.locale(ruLocale);
+
+/* ------------ UI helpers (glass / gradients / chips) ------------ */
+const glassHeader = (dark: boolean) =>
+  `sticky top-0 z-10 px-6 py-4 flex justify-between items-center shadow-sm backdrop-blur
+   ${dark
+     ? 'bg-gradient-to-br from-gray-900/80 to-gray-800/70 border-b border-gray-700'
+     : 'bg-gradient-to-br from-white/80 to-gray-50/80 border-b border-gray-200'}`;
+
+const glassPanel = (dark: boolean) =>
+  `rounded-2xl border shadow-sm backdrop-blur
+   ${dark ? 'bg-gray-800/70 border-gray-700' : 'bg-white/70 border-gray-200'}`;
+
+const chip = (dark: boolean) =>
+  `inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium
+   ${dark ? 'bg-blue-900/30 text-blue-200' : 'bg-blue-100 text-blue-800'}`;
 
 /* ------------ helpers (dark / light) ------------ */
 const cardClasses = (dark: boolean) =>
   `p-6 rounded-xl shadow-lg transition-colors ${
-    dark
-      ? 'bg-gray-800 text-white border border-gray-700'
-      : 'bg-gray-50 text-gray-900 border border-gray-200'
+    dark ? 'bg-gray-800 text-white border border-gray-700'
+         : 'bg-gray-50 text-gray-900 border border-gray-200'
   }`;
 
 const inputClasses = (dark: boolean) =>
-  `${
-    dark
-      ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
-      : 'bg-white border-gray-300 text-gray-800 placeholder-gray-500'
+  `${dark ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
+          : 'bg-white border-gray-300 text-gray-800 placeholder-gray-500'
   } w-full p-2 border rounded`;
 
 const buttonClasses = (dark: boolean, active = false) =>
   `px-4 py-2 rounded-lg transition-colors ${
-    active
-      ? 'bg-blue-500 text-white'
-      : dark
-      ? 'bg-gray-700 hover:bg-gray-600 text-gray-300'
-      : 'bg-gray-200 hover:bg-gray-300 text-gray-800'
+    active ? 'bg-blue-600 text-white shadow'
+           : dark ? 'bg-gray-700 hover:bg-gray-600 text-gray-200'
+                  : 'bg-gray-200 hover:bg-gray-300 text-gray-800'
   }`;
+
+/* ------------ DnD highlight helpers (фикс add class с пробелами) ------------ */
+const addDropHighlight = (el: HTMLElement | null, dark: boolean) => {
+  if (!el) return;
+  if (dark) { el.classList.add('border-blue-400'); el.classList.add('bg-blue-900/30'); }
+  else      { el.classList.add('border-blue-500'); el.classList.add('bg-blue-50');    }
+};
+const removeDropHighlight = (el: HTMLElement | null) => {
+  if (!el) return;
+  el.classList.remove('border-blue-400', 'bg-blue-900/30', 'border-blue-500', 'bg-blue-50');
+};
 
 /* ------------ types ------------ */
 type Priority = 'low' | 'medium' | 'high';
@@ -200,7 +222,12 @@ const TasksPage: React.FC = () => {
   const combinedTasks = useMemo(() => (tempTask ? [...tasks, tempTask] : tasks), [tasks, tempTask]);
   const cleanTasks = useMemo(() => combinedTasks.filter((t): t is FullTask => !!t), [combinedTasks]);
 
-	
+	/* ------------ quick stats (для хедера) ------------ */
+	const stats = useMemo(() => ({
+		incoming: cleanTasks.filter(t => t.status === 'incoming').length,
+		active:   cleanTasks.filter(t => t.status === 'active').length,
+		done:     cleanTasks.filter(t => t.status === 'completed' || t.status === 'completedLate').length,
+	}), [cleanTasks]);
 
   const filteredTasks = useMemo(() => {
 		const res = cleanTasks
@@ -305,14 +332,9 @@ const TasksPage: React.FC = () => {
   );
 
   const clearDropTarget = () => {
-    dropTargetRef.current?.classList.remove(
-      'border-blue-500',
-      'bg-blue-50',
-      'dark:border-blue-400',
-      'dark:bg-blue-900/30'
-    );
-    dropTargetRef.current = null;
-  };
+		removeDropHighlight(dropTargetRef.current);
+		dropTargetRef.current = null;
+	};
 
   const handleDragEnd = useCallback(() => {
     clearDropTarget();
@@ -358,18 +380,16 @@ const TasksPage: React.FC = () => {
   );
 
   const handleDragOver = useCallback(
-    (e: React.DragEvent<HTMLDivElement>, status: TaskStatus | 'assigned') => {
-      e.preventDefault();
-      e.dataTransfer.dropEffect = 'move';
-      clearDropTarget();
-      dropTargetRef.current = e.currentTarget;
-      dropTargetRef.current?.classList?.add(
-        dark ? 'border-blue-400 bg-blue-900/30' : 'border-blue-500 bg-blue-50'
-      );
-      setDragOverStatus(status);
-    },
-    [dark]
-  );
+		(e: React.DragEvent<HTMLDivElement>, status: TaskStatus | 'assigned') => {
+			e.preventDefault();
+			e.dataTransfer.dropEffect = 'move';
+			clearDropTarget();
+			dropTargetRef.current = e.currentTarget;
+			addDropHighlight(dropTargetRef.current, dark);
+			setDragOverStatus(status);
+		},
+		[dark]
+	);
 
   const handleDragLeave = useCallback(() => {
     clearDropTarget();
@@ -505,17 +525,19 @@ const TasksPage: React.FC = () => {
           onDragEnd={handleDragEnd}
         >
           <div ref={rowRef} className="px-2 w-full box-border">
-            <TaskCard
-              task={task}
-              authorName={users[task.author_id]?.name ?? task.author_id}
-              assigneeName={task.assigned_to ? users[task.assigned_to]?.name : undefined}
-              onClick={() => !task.__isOptimistic && openTask(task)}
-              onDelete={() => removeTask(task.id)}
-              className="w-full"
-              mode="list"
-              isDeleting={deletingTaskId === task.id}
-              isOptimistic={task.__isOptimistic}
-            />
+  					<div className={`${dark ? 'hover:bg-gray-700/30' : 'hover:bg-gray-50'} rounded-xl transition-colors`}>
+							<TaskCard
+								task={task}
+								authorName={users[task.author_id]?.name ?? task.author_id}
+								assigneeName={task.assigned_to ? users[task.assigned_to]?.name : undefined}
+								onClick={() => !task.__isOptimistic && openTask(task)}
+								onDelete={() => removeTask(task.id)}
+								className="w-full"
+								mode="list"
+								isDeleting={deletingTaskId === task.id}
+								isOptimistic={task.__isOptimistic}
+							/>
+						</div>
           </div>
         </div>
       );
@@ -524,10 +546,9 @@ const TasksPage: React.FC = () => {
 
   /* ------------- styles ------------- */
   const containerClasses = clsx(
-    'flex flex-col flex-grow border-2 rounded-2xl transition-all duration-200',
-    dark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200',
-    dragOverStatus === 'incoming' && (dark ? 'border-blue-400 bg-blue-900/30' : 'border-blue-500 bg-blue-50')
-  );
+		glassPanel(dark),
+		'flex flex-col flex-grow'
+	);
 
   const emptyStateClasses = clsx(
     'flex h-full items-center justify-center',
@@ -542,11 +563,7 @@ const TasksPage: React.FC = () => {
     const endItem = Math.min(pagination.page * pagination.pageSize, pagination.total);
 
     return (
-      <div
-        className={`border-t py-3 px-4 rounded-b-2xl shadow-sm ${
-          dark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
-        }`}
-      >
+      <div className={`border-t py-3 px-4 rounded-b-2xl ${dark ? 'bg-gray-800/60 border-gray-700' : 'bg-white/60 border-gray-200'}`}>
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className={`text-sm whitespace-nowrap ${dark ? 'text-gray-300' : 'text-gray-600'}`}>
             Показано{' '}
@@ -645,46 +662,46 @@ const TasksPage: React.FC = () => {
   const userRole: 'cto' | 'user' = user.role === 'cto' ? 'cto' : 'user';
 
   return (
-    <div className={`min-h-screen ${dark ? 'bg-gray-900 text-white' : 'bg-gray-50 text-gray-900'}`}>
-      <header
-        className={`px-6 py-4 flex justify-between items-center sticky top-0 z-10 shadow-sm ${
-          dark ? 'bg-gray-800 border-b border-gray-700' : 'bg-white border-b border-gray-200'
-        }`}
-      >
-        <div>
-          <h1 className="text-2xl font-bold">Task Manager</h1>
-        </div>
-        {user.role === 'cto' && (
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setShowReports(true)}
-              className={`${buttonClasses(dark)} flex items-center gap-1`}
-              title="Отчеты"
-            >
-              <span className="text-lg">📊</span>
-              <span className="text-sm hidden sm:inline">Отчеты</span>
-            </button>
-            <button
-              onClick={handleOpenCreator}
-              className={`${buttonClasses(dark)} bg-blue-500 text-white flex items-center gap-1`}
-              title="Создать задачу"
-              disabled={isCreatingTask}
-            >
-              {isCreatingTask ? (
-                <>
-                  <span className="text-lg animate-spin">⏳</span>
-                  <span className="text-sm hidden sm:inline">Создание...</span>
-                </>
-              ) : (
-                <>
-                  <span className="text-lg">+</span>
-                  <span className="text-sm hidden sm:inline">Новая задача</span>
-                </>
-              )}
-            </button>
-          </div>
-        )}
-      </header>
+    <div className={`min-h-screen ${dark
+			? 'bg-gradient-to-br from-gray-950 via-gray-900 to-gray-800'
+			: 'bg-gradient-to-br from-white via-gray-50 to-gray-100'}`}>
+      <header className={glassHeader(dark)}>
+				<div className="flex items-center gap-3">
+					<div className={`h-9 w-9 rounded-xl grid place-items-center
+						${dark ? 'bg-blue-900/40 text-blue-200' : 'bg-blue-100 text-blue-700'}`}>
+						📋
+					</div>
+					<div>
+						<h1 className="text-xl font-semibold">Task Manager</h1>
+						<div className="mt-1 flex flex-wrap gap-2">
+							<span className={chip(dark)}>Входящие: <b className="ml-1">{stats.incoming}</b></span>
+							<span className={chip(dark)}>Активные: <b className="ml-1">{stats.active}</b></span>
+							<span className={chip(dark)}>Завершено: <b className="ml-1">{stats.done}</b></span>
+						</div>
+					</div>
+				</div>
+
+				{user.role === 'cto' && (
+					<div className="flex items-center gap-2">
+						<button
+							onClick={() => setShowReports(true)}
+							className={`${buttonClasses(dark)} flex items-center gap-2`}
+							title="Отчёты"
+						>
+							<span>📊</span><span className="hidden sm:inline">Отчёты</span>
+						</button>
+						<button
+							onClick={handleOpenCreator}
+							className={`${buttonClasses(dark, true)} flex items-center gap-2`}
+							title="Создать задачу"
+							disabled={isCreatingTask}
+						>
+							{isCreatingTask ? <span className="animate-spin">⏳</span> : <span>＋</span>}
+							<span className="hidden sm:inline">{isCreatingTask ? 'Создание…' : 'Новая задача'}</span>
+						</button>
+					</div>
+				)}
+			</header>
 
       <main className="p-6 grid lg:grid-cols-3 gap-6">
         <section className="space-y-6">
@@ -705,10 +722,15 @@ const TasksPage: React.FC = () => {
               darkMode={settings.darkMode}
             />
           ) : (
-            <div className={`${cardClasses(dark)}`}>
-              <h2 className="text-lg font-semibold mb-2">Мои текущие задачи</h2>
-              <div className={`text-center py-8 ${dark ? 'text-gray-400' : 'text-gray-500'}`}>Нет текущих задач</div>
-            </div>
+            <div className={glassPanel(dark)}>
+							<div className="p-5">
+								<h2 className="text-lg font-semibold mb-2">Мои текущие задачи</h2>
+								<div className={`border-2 border-dashed rounded-xl p-8 text-center
+									${dark ? 'border-gray-700 text-gray-400' : 'border-gray-200 text-gray-500'}`}>
+									Задач нет
+								</div>
+							</div>
+						</div>
           )}
 
           <TaskColumn
@@ -771,9 +793,14 @@ const TasksPage: React.FC = () => {
                   )}
                 </AutoSizer>
               ) : (
-                <div className={emptyStateClasses}>
-                  {dragOverStatus === 'incoming' ? 'Отпустите чтобы переместить сюда' : 'Нет задач'}
-                </div>
+                <div className={`flex h-full items-center justify-center p-8`}>
+									<div className={`text-center space-y-2 ${dark ? 'text-gray-300' : 'text-gray-600'}`}>
+										<div className="text-4xl">🗂️</div>
+										<div className="text-sm">
+											{dragOverStatus === 'incoming' ? 'Отпустите, чтобы переместить сюда' : 'Нет задач по текущим фильтрам'}
+										</div>
+									</div>
+								</div>
               )}
             </div>
             <PaginationControls />

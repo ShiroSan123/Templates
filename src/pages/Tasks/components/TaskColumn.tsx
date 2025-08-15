@@ -99,12 +99,31 @@ function TaskColumnBase(props: Props) {
 
   /* ---------------------------- classes ---------------------------- */
   const columnClasses = useMemo(() => clsx(
-    'rounded-lg p-4 transition-colors duration-200 border',
+    'rounded-2xl p-4 transition-colors duration-200 border',
     cardBg(dark),
     isDraggingOver && (dark ? 'border-blue-500 bg-blue-900/30' : 'border-blue-500 bg-blue-50')
   ), [dark, isDraggingOver]);
 
-  const titleClass = useMemo(() => clsx('text-xl mb-2', text(dark)), [dark]);
+  const titleClass = useMemo(() => clsx('text-lg font-semibold', text(dark)), [dark]);
+
+  const filterCard = useMemo(() => clsx(
+    'w-full rounded-xl border shadow-sm backdrop-blur px-3 py-2',
+    dark ? 'bg-gray-800/60 border-gray-700' : 'bg-white/70 border-gray-200'
+  ), [dark]);
+
+  const ctl = useMemo(() => clsx(
+    'h-9 px-3 rounded-lg border text-sm outline-none',
+    'focus:ring-2 focus:ring-blue-500/60',
+    dark
+      ? 'bg-gray-700/70 border-gray-600 text-gray-100 placeholder-gray-400'
+      : 'bg-white border-gray-300 text-gray-800 placeholder-gray-500'
+  ), [dark]);
+
+  const resetBtn = useMemo(() => clsx(
+    'h-9 px-3 rounded-lg text-sm',
+    dark ? 'bg-gray-700/70 hover:bg-gray-700 text-gray-200'
+         : 'bg-gray-100 hover:bg-gray-200 text-gray-800'
+  ), [dark]);
 
   /* ---------------------------- options lists ---------------------------- */
   const assigneeOptions = useMemo(() => {
@@ -121,22 +140,21 @@ function TaskColumnBase(props: Props) {
   const visibleTasks = useMemo(() => {
     const query = q.trim().toLowerCase();
 
-    return tasks
-      .filter(t => {
-        if (filterMode === 'assignee' || filterMode === 'both') {
-          if (selectedAssignee !== 'all' && t.assigned_to !== selectedAssignee) return false;
-        }
-        if (filterMode === 'author' || filterMode === 'both') {
-          if (selectedAuthor !== 'all' && t.author_id !== selectedAuthor) return false;
-        }
-        if (showPriorityFilter && selectedPriority !== 'all' && t.priority !== selectedPriority) return false;
-        if (showSearch && query) {
-          const title = (t.title ?? '').toLowerCase();
-          const desc = (t.description ?? '').toLowerCase();
-          if (!title.includes(query) && !desc.includes(query)) return false;
-        }
-        return true;
-      });
+    return tasks.filter(t => {
+      if (filterMode === 'assignee' || filterMode === 'both') {
+        if (selectedAssignee !== 'all' && t.assigned_to !== selectedAssignee) return false;
+      }
+      if (filterMode === 'author' || filterMode === 'both') {
+        if (selectedAuthor !== 'all' && t.author_id !== selectedAuthor) return false;
+      }
+      if (showPriorityFilter && selectedPriority !== 'all' && t.priority !== selectedPriority) return false;
+      if (showSearch && query) {
+        const title = (t.title ?? '').toLowerCase();
+        const desc  = (t.description ?? '').toLowerCase();
+        if (!title.includes(query) && !desc.includes(query)) return false;
+      }
+      return true;
+    });
   }, [tasks, filterMode, selectedAssignee, selectedAuthor, selectedPriority, showPriorityFilter, showSearch, q]);
 
   /* ---------------------------- render list ---------------------------- */
@@ -180,16 +198,20 @@ function TaskColumnBase(props: Props) {
       onDragLeave={handleDragLeaveInternal}
       data-status={status}
     >
-      <div className="flex-col items-center justify-between gap-2 mb-2">
+      {/* заголовок */}
+      <div className="mb-2 flex items-center justify-between">
         <h2 className={titleClass}>{title}</h2>
+      </div>
 
-        {enableFilters && (
-          <div className="flex items-center gap-2 text-sm">
-            { (filterMode === 'assignee' || filterMode === 'both') && (
+      {/* фильтры — стеклянная панель, единая высота контролов */}
+      {enableFilters && (
+        <div className={clsx(filterCard, 'mb-3')}>
+          <div className="flex flex-wrap items-center gap-2">
+            {(filterMode === 'assignee' || filterMode === 'both') && (
               <select
                 value={selectedAssignee}
                 onChange={(e) => setSelectedAssignee(e.target.value)}
-                className={`px-2 py-1 w-2/5 rounded border ${dark ? 'bg-gray-700 border-gray-600 text-gray-100' : 'bg-white border-gray-300 text-gray-800'}`}
+                className={ctl}
                 title="Исполнитель"
               >
                 <option value="all">Все исполнители</option>
@@ -199,11 +221,11 @@ function TaskColumnBase(props: Props) {
               </select>
             )}
 
-            { showPriorityFilter && (
+            {showPriorityFilter && (
               <select
                 value={selectedPriority}
                 onChange={(e) => setSelectedPriority(e.target.value as any)}
-                className={`px-2 py-1 rounded border ${dark ? 'bg-gray-700 border-gray-600 text-gray-100' : 'bg-white border-gray-300 text-gray-800'}`}
+                className={ctl}
                 title="Приоритет"
               >
                 <option value="all">Все приоритеты</option>
@@ -213,26 +235,22 @@ function TaskColumnBase(props: Props) {
               </select>
             )}
 
-            {/* { showSearch && (
+            {showSearch && (
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Поиск…"
-                className={`px-2 py-1 rounded border ${dark ? 'bg-gray-700 border-gray-600 text-gray-100 placeholder-gray-400' : 'bg-white border-gray-300 text-gray-800 placeholder-gray-500'}`}
-                style={{ width: 150 }}
+                className={clsx(ctl, 'placeholder-gray-400')}
+                style={{ width: 180 }}
               />
-            )} */}
+            )}
 
-            <button
-              onClick={resetFilters}
-              className={`px-2 py-1 rounded ${dark ? 'bg-gray-700 hover:bg-gray-600 text-gray-200' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'}`}
-              title="Сбросить фильтры"
-            >
+            <button onClick={resetFilters} className={resetBtn} title="Сбросить фильтры">
               Сброс
             </button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       <div className="space-y-3">{list}</div>
     </div>
