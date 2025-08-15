@@ -122,6 +122,17 @@ export const TaskModal: React.FC<Props> = React.memo((props) => {
   const [newComment, setNewComment] = useState('');
   const [saving, setSaving] = useState(false);
 
+	const { checklistDone, checklistTotal, checklistPct, hasIncomplete } = useMemo(() => {
+		const t = checklistItems.length;
+		const d = checklistItems.filter(i => i.completed).length;
+		return {
+			checklistDone: d,
+			checklistTotal: t,
+			checklistPct: t ? Math.round((d / t) * 100) : 100,
+			hasIncomplete: t > 0 && d < t, // есть невыполненные пункты
+		};
+	}, [checklistItems]);
+
   // Инициализация из task.description (JSON / plain)
   useEffect(() => {
     if (!task?.description) {
@@ -266,6 +277,15 @@ export const TaskModal: React.FC<Props> = React.memo((props) => {
           <div>
             <div className="flex items-center justify-between mb-2">
               <div className="text-sm font-medium">Чек-лист</div>
+							<span
+								className={`text-[11px] px-2 py-0.5 rounded-full ${
+									hasIncomplete
+										? (darkMode ? 'bg-gray-500/20 text-teal-300' : 'bg-yellow-100 text-yellow-700')
+										: (darkMode ? 'bg-green-500/20 text-green-300' : 'bg-green-100 text-green-700')
+								}`}
+							>
+								{hasIncomplete ? `Осталось ${checklistTotal - checklistDone}` : 'Нет дополнительных задач'}
+							</span>
               {canEdit && (
                 <button
                   onClick={addChecklistItem}
@@ -368,29 +388,33 @@ export const TaskModal: React.FC<Props> = React.memo((props) => {
           </div>
 
           <div className="flex items-center gap-2">
-            {scope === 'incoming' && (
-              <>
-                <button
-                  onClick={onReject}
-                  className={`px-4 py-2 rounded-md ${
-                    darkMode ? 'bg-red-500/20 text-red-300 hover:bg-red-500/30' : 'bg-red-50 text-red-600 hover:bg-red-100'
-                  }`}
-                >
-                  Отклонить
-                </button>
-                <button
-                  onClick={onAccept}
-                  disabled={!canAcceptIncoming}
-                  className={`px-4 py-2 rounded-md ${
-                    darkMode ? 'bg-blue-500 hover:bg-blue-600 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white'
-                  } ${!canAcceptIncoming ? 'opacity-50 cursor-not-allowed' : ''}`}
-                >
-                  Принять
-                </button>
-              </>
-            )}
+            {task.status === 'incoming' && (
+							<>
+								<button
+									onClick={onReject}
+									className={`px-4 py-2 rounded-md ${
+										darkMode
+											? 'bg-red-500/20 text-red-300 hover:bg-red-500/30'
+											: 'bg-red-50 text-red-600 hover:bg-red-100'
+									}`}
+								>
+									Отклонить
+								</button>
+								<button
+									onClick={onAccept}
+									disabled={!userId} // можно напрямую без canAcceptIncoming
+									className={`px-4 py-2 rounded-md ${
+										darkMode
+											? 'bg-blue-500 hover:bg-blue-600 text-white'
+											: 'bg-blue-600 hover:bg-blue-700 text-white'
+									} ${!userId ? 'opacity-50 cursor-not-allowed' : ''}`}
+								>
+									Принять
+								</button>
+							</>
+						)}
 
-            {scope !== 'incoming' && task.status === 'active' && task.assigned_to === userId && (
+            {task.assigned_to === userId && (
               <button
                 onClick={onComplete}
                 disabled={isCompletedScope}
