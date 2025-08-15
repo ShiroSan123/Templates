@@ -11,8 +11,6 @@ interface EditableFieldProps {
   value: string;
   className: string;
   tag?: 'h1' | 'p';
-  isEditing: boolean;
-  setEditingField: (field: EditableFields | null) => void;
 }
 
 const CheckIcon = () => (
@@ -38,35 +36,31 @@ export const EditableField: React.FC<EditableFieldProps> = ({
   value,
   className,
   tag = 'h1',
-  isEditing,
-  setEditingField
 }) => {
   const { settings } = useAppContext();
   const { isEditMode, editedMember, setEditedMember } = useEditMode();
   const isDark = settings.darkMode;
   const [tempValue, setTempValue] = useState(value);
+  const [isEditing, setIsEditing] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleSave = () => {
     const cleanValue = field === 'profilePath' ? tempValue.replace('@', '') : tempValue;
     
-    // Используем teamData для стабильности
     const defaultMember = teamMembers.find(m => m.id === "1") || teamMembers[0];
     
-    // Создаем обновленный объект с сохранением всех полей
     const updatedMember = {
       ...(editedMember || defaultMember),
       [field]: cleanValue
     };
     
-    console.log('Сохранение:', field, '=', cleanValue);
     setEditedMember(updatedMember);
-    setEditingField(null);
+    setIsEditing(false);
   };
 
   const handleCancel = () => {
     setTempValue(value);
-    setEditingField(null);
+    setIsEditing(false);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -78,8 +72,9 @@ export const EditableField: React.FC<EditableFieldProps> = ({
   };
 
   const startEditing = () => {
+    if (!isEditMode) return;
     setTempValue(value);
-    setEditingField(field);
+    setIsEditing(true);
   };
 
   useEffect(() => {
@@ -91,6 +86,13 @@ export const EditableField: React.FC<EditableFieldProps> = ({
       inputRef.current.focus();
     }
   }, [isEditing]);
+
+  // Автоматически выключаем при выходе из режима
+  useEffect(() => {
+    if (!isEditMode) {
+      setIsEditing(false);
+    }
+  }, [isEditMode]);
 
   return (
     <div className="relative inline-flex items-center">

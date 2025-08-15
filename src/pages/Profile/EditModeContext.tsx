@@ -10,6 +10,8 @@ interface EditModeContextProps {
   saveToLocalStorage: () => void;
   loadFromLocalStorage: () => TeamMember | null;
   resetToDefault: () => void;
+  activeEditingField: string | null;
+  setActiveEditingField: (field: string | null) => void;
 }
 
 const EditModeContext = createContext<EditModeContextProps>({
@@ -20,6 +22,8 @@ const EditModeContext = createContext<EditModeContextProps>({
   saveToLocalStorage: () => {},
   loadFromLocalStorage: () => null,
   resetToDefault: () => {},
+  activeEditingField: null,
+  setActiveEditingField: () => {},
 });
 
 const LOCAL_STORAGE_KEY = 'profileData';
@@ -27,6 +31,7 @@ const LOCAL_STORAGE_KEY = 'profileData';
 export const EditModeProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [isEditMode, setIsEditMode] = useState(false);
   const [editedMember, setEditedMember] = useState<TeamMember | null>(null);
+  const [activeEditingField, setActiveEditingField] = useState<string | null>(null);
 
   const saveToLocalStorage = () => {
     if (editedMember) {
@@ -48,15 +53,21 @@ export const EditModeProvider: React.FC<{ children: ReactNode }> = ({ children }
   const resetToDefault = () => {
     localStorage.removeItem(LOCAL_STORAGE_KEY);
     setEditedMember(null);
-    setIsEditMode(false);
   };
+
+  // Автоматически выключаем все поля при выходе из режима
+  useEffect(() => {
+    if (!isEditMode) {
+      setActiveEditingField(null);
+    }
+  }, [isEditMode]);
 
   // Автоматическое сохранение при изменениях
   useEffect(() => {
     if (editedMember && isEditMode) {
       const timer = setTimeout(() => {
         saveToLocalStorage();
-      }, 1000); // Дебаунс 1 секунда
+      }, 1000);
       return () => clearTimeout(timer);
     }
   }, [editedMember, isEditMode]);
@@ -70,6 +81,8 @@ export const EditModeProvider: React.FC<{ children: ReactNode }> = ({ children }
       saveToLocalStorage,
       loadFromLocalStorage,
       resetToDefault,
+      activeEditingField,
+      setActiveEditingField,
     }}>
       {children}
     </EditModeContext.Provider>

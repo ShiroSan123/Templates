@@ -6,23 +6,17 @@ import { useEditMode } from '../../EditModeContext';
 import { AvatarUploader } from './AvatarUploader';
 import { EditableField, type EditableFields } from './EditableField';
 import { SkillsCanvas } from './SkillsCanvas';
-import { ConfirmModal } from './ConfirmModal';
+import { teamMembers } from '@/data/teamData';
 
 interface HeroSectionProps {
   member: TeamMember;
-  editedMember?: TeamMember;
-  setEditedMember?: (member: TeamMember) => void;
 }
-
-import { teamMembers } from '@/data/teamData';
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
   const { settings } = useAppContext();
   const { isEditMode, editedMember, setEditedMember } = useEditMode();
   const isDark = settings.darkMode;
 
-  const [editingField, setEditingField] = useState<EditableFields | null>(null);
-  
   // Используем teamData для стабильности
   const baseMember = teamMembers.find(m => m.id === member.id) || member;
   const displayMember = editedMember || baseMember;
@@ -35,7 +29,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
         const updatedMember = {
           ...(editedMember || baseMember),
           image: reader.result as string,
-          // Гарантируем сохранение skills из teamData
           skills: baseMember.skills
         };
         setEditedMember(updatedMember);
@@ -65,8 +58,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
               field="name"
               value={displayMember.name}
               className={`text-4xl font-bold ${isDark ? 'text-gray-100' : 'text-gray-800'}`}
-              isEditing={editingField === 'name'}
-              setEditingField={setEditingField}
             />
           </div>
           <div>
@@ -74,8 +65,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
               field="profilePath"
               value={`@${displayMember.profilePath}`}
               className={`text-xl ${isDark ? 'text-gray-400' : 'text-gray-600'}`}
-              isEditing={editingField === 'profilePath'}
-              setEditingField={setEditingField}
             />
           </div>
           <div>
@@ -83,8 +72,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
               field="position"
               value={displayMember.position}
               className={`text-lg ${isDark ? 'text-gray-500' : 'text-gray-500'}`}
-              isEditing={editingField === 'position'}
-              setEditingField={setEditingField}
             />
           </div>
         </div>
