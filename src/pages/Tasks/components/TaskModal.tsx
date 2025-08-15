@@ -299,7 +299,6 @@ export const TaskModal: React.FC<Props> = React.memo((props) => {
             </div>
 
             <div className="space-y-2">
-              {checklistItems.length === 0 && <div className="text-sm opacity-60">Нет пунктов</div>}
               {checklistItems.map((it, idx) => (
                 <div key={idx} className="flex items-center gap-2">
                   <input
@@ -332,6 +331,12 @@ export const TaskModal: React.FC<Props> = React.memo((props) => {
                 </div>
               ))}
             </div>
+						<div className={`h-1 rounded ${darkMode ? 'bg-gray-700' : 'bg-gray-200'} mt-3`}>
+							<div
+								className={`h-1 rounded ${darkMode ? 'bg-teal-500' : 'bg-teal-300'}`}
+								style={{ width: `${checklistPct}%` }}
+							/>
+						</div>
           </div>
 
           {/* Comments */}
@@ -384,8 +389,14 @@ export const TaskModal: React.FC<Props> = React.memo((props) => {
         {/* Footer: действия по статусу */}
         <footer className="flex items-center justify-between pt-2 border-t border-black/10 dark:border-white/10">
           <div className="text-xs opacity-60">
-            {canEdit ? (saving ? 'Сохранение…' : 'Все изменения сохранены') : 'Редактирование ограничено политикой доступа'}
-          </div>
+						{canEdit
+							? saving
+								? 'Сохранение…'
+								: hasIncomplete
+									? 'Завершение недоступно: есть невыполненные пункты чек-листа'
+									: 'Все изменения сохранены'
+							: 'Редактирование ограничено политикой доступа'}
+					</div>
 
           <div className="flex items-center gap-2">
             {task.status === 'incoming' && (
@@ -414,17 +425,22 @@ export const TaskModal: React.FC<Props> = React.memo((props) => {
 							</>
 						)}
 
-            {task.assigned_to === userId && (
-              <button
-                onClick={onComplete}
-                disabled={isCompletedScope}
-                className={`px-4 py-2 rounded-md ${
-                  darkMode ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-green-600 hover:bg-green-700 text-white'
-                } ${isCompletedScope ? 'opacity-50 cursor-not-allowed' : ''}`}
-              >
-                Завершить
-              </button>
-            )}
+            {task.status === 'active' && task.assigned_to === userId && (
+							<button
+								onClick={() => { if (!hasIncomplete) onComplete(); }}
+								disabled={isCompletedScope || hasIncomplete}
+								title={
+									hasIncomplete
+										? 'Завершить нельзя: есть невыполненные пункты чек-листа'
+										: undefined
+								}
+								className={`px-4 py-2 rounded-md ${
+									darkMode ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-green-600 hover:bg-green-700 text-white'
+								} ${isCompletedScope || hasIncomplete ? 'opacity-50 cursor-not-allowed' : ''}`}
+							>
+								Завершить
+							</button>
+						)}
           </div>
         </footer>
       </div>
