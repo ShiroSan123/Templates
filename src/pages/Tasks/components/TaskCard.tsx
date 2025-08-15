@@ -205,12 +205,19 @@ export const TaskCard: React.FC<TaskCardProps> = ({
         </div>
 
         {['completed', 'completedLate'].includes(task.status) ? (
-          <span className={subtleText(dark)}>
-            {getCompletionTime(task.date_received, task.date_completed)}
-          </span>
-        ) : (
-          <CountdownTimer dueDate={task.due_date ?? undefined} darkMode={dark} />
-        )}
+					<CountdownTimer
+						status={task.status}
+						startDate={task.date_received ?? task.created_at}
+						endDate={task.date_completed}
+						darkMode={dark}
+					/>
+				) : (
+					<CountdownTimer
+						status={task.status}
+						dueDate={task.due_date ?? undefined}
+						darkMode={dark}
+					/>
+				)}
       </div>
     </div>
   );

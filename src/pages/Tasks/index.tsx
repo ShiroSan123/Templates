@@ -67,27 +67,40 @@ interface FiltersState {
   search: string;
   priority: Priority | 'all';
   time: TimeFilter;
+  assignee: 'all' | string;  // новый
+  author: 'all' | string;    // новый
+  onlyMine: boolean;         // новый
 }
 
-interface FiltersAction {
-  type: 'SET_SEARCH' | 'SET_PRIORITY' | 'SET_TIME' | 'RESET';
-  payload?: string;
-}
+// Дискриминированные экшены
+type FiltersAction =
+  | { type: 'SET_SEARCH';    payload: string }
+  | { type: 'SET_PRIORITY';  payload: Priority | 'all' }
+  | { type: 'SET_TIME';      payload: TimeFilter }
+  | { type: 'SET_ASSIGNEE';  payload: 'all' | string }
+  | { type: 'SET_AUTHOR';    payload: 'all' | string }
+  | { type: 'SET_ONLY_MINE'; payload: boolean }
+  | { type: 'RESET' };
 
-const INITIAL_FILTERS: FiltersState = { search: '', priority: 'all', time: 'all' };
+const INITIAL_FILTERS: FiltersState = {
+  search: '',
+  priority: 'all',
+  time: 'all',
+  assignee: 'all',
+  author: 'all',
+  onlyMine: false,
+};
 
 const filtersReducer = (state: FiltersState, action: FiltersAction): FiltersState => {
   switch (action.type) {
-    case 'SET_SEARCH':
-      return { ...state, search: action.payload ?? '' };
-    case 'SET_PRIORITY':
-      return { ...state, priority: (action.payload as Priority | 'all') ?? 'all' };
-    case 'SET_TIME':
-      return { ...state, time: (action.payload as TimeFilter) ?? 'all' };
-    case 'RESET':
-      return INITIAL_FILTERS;
-    default:
-      return state;
+    case 'SET_SEARCH':    return { ...state, search: action.payload };
+    case 'SET_PRIORITY':  return { ...state, priority: action.payload };
+    case 'SET_TIME':      return { ...state, time: action.payload };
+    case 'SET_ASSIGNEE':  return { ...state, assignee: action.payload, onlyMine: false };
+    case 'SET_AUTHOR':    return { ...state, author: action.payload };
+    case 'SET_ONLY_MINE': return { ...state, onlyMine: action.payload };
+    case 'RESET':         return INITIAL_FILTERS;
+    default:              return state;
   }
 };
 
@@ -187,23 +200,36 @@ const TasksPage: React.FC = () => {
   const combinedTasks = useMemo(() => (tempTask ? [...tasks, tempTask] : tasks), [tasks, tempTask]);
   const cleanTasks = useMemo(() => combinedTasks.filter((t): t is FullTask => !!t), [combinedTasks]);
 
-  const filteredTasks = useMemo(() => {
-    const res = cleanTasks
-      .filter((t) => {
-        if (currentTab === 'all') return t.status === 'incoming';
-        if (currentTab === 'completed') return ['completed', 'completedLate'].includes(t.status);
-        return t.status === 'rejected';
-      })
-      .filter((t) => filters.priority === 'all' || t.priority === filters.priority)
-      .filter((t) => isWithinTimeFilter(t, filters.time))
-      .filter((t) => {
-        const q = filters.search.toLowerCase();
-        return t.title.toLowerCase().includes(q) || t.description.toLowerCase().includes(q);
-      });
+	
 
-    setPagination((p) => ({ ...p, total: res.length, page: 1 }));
-    return res;
-  }, [cleanTasks, filters, currentTab]);
+  const filteredTasks = useMemo(() => {
+		const res = cleanTasks
+			// табы
+			.filter((t) => {
+				if (currentTab === 'all') return t.status === 'incoming';
+				if (currentTab === 'completed') return ['completed', 'completedLate'].includes(t.status);
+				return t.status === 'rejected';
+			})
+			// приоритет
+			.filter((t) => filters.priority === 'all' || t.priority === filters.priority)
+			// время
+			.filter((t) => isWithinTimeFilter(t, filters.time))
+			// люди
+			.filter((t) => (filters.assignee === 'all' ? true : t.assigned_to === filters.assignee))
+			.filter((t) => (filters.author   === 'all' ? true : t.author_id   === filters.author))
+			.filter((t) => (!filters.onlyMine ? true : t.assigned_to === user?.id))
+			// поиск
+			.filter((t) => {
+				const q = filters.search.trim().toLowerCase();
+				if (!q) return true;
+				const title = (t.title ?? '').toLowerCase();
+				const desc  = (t.description ?? '').toLowerCase();
+				return title.includes(q) || desc.includes(q);
+			});
+
+		setPagination((p) => ({ ...p, total: res.length, page: 1 }));
+		return res;
+	}, [cleanTasks, filters, currentTab, user?.id]);
 
   const myTasks = useMemo(
     () => cleanTasks.filter((t) => t.assigned_to === user?.id && t.status === 'active'),
@@ -216,6 +242,20 @@ const TasksPage: React.FC = () => {
       ),
     [cleanTasks, user?.id]
   );
+
+	const assigneeOptions = useMemo(
+		() => Array.from(
+			new Set(cleanTasks.map(t => t.assigned_to).filter(Boolean) as string[])
+		).map(id => ({ id, name: users[id]?.name ?? id })),
+		[cleanTasks, users]
+	);
+
+	const authorOptions = useMemo(
+		() => Array.from(
+			new Set(cleanTasks.map(t => t.author_id).filter(Boolean) as string[])
+		).map(id => ({ id, name: users[id]?.name ?? id })),
+		[cleanTasks, users]
+	);
 
   const paginatedTasks = useMemo(() => {
     const start = (pagination.page - 1) * pagination.pageSize;
@@ -672,31 +712,38 @@ const TasksPage: React.FC = () => {
           )}
 
           <TaskColumn
-            title="Назначенные мной"
-            tasks={assignedByMe}
-            userMap={users}
-            onClick={openTask}
-            onDelete={removeTask}
-            onDragStart={handleDragStart}
-            onDragEnd={handleDragEnd}
-            onDrop={(e) => handleDrop(e, 'assigned')}
-            onDragOver={(e) => handleDragOver(e, 'assigned')}
-            onDragLeave={handleDragLeave}
-            status="assigned"
-            isDraggingOver={dragOverStatus === 'assigned'}
-            emptyMessage="Нет задач"
-            darkMode={settings.darkMode}
-          />
+						title="Назначенные мной"
+						tasks={assignedByMe}
+						userMap={users}
+						onClick={openTask}
+						onDelete={removeTask}
+						onDragStart={handleDragStart}
+						onDragEnd={handleDragEnd}
+						onDrop={(e) => handleDrop(e, 'assigned')}
+						onDragOver={(e) => handleDragOver(e, 'assigned')}
+						onDragLeave={handleDragLeave}
+						status="assigned"
+						isDraggingOver={dragOverStatus === 'assigned'}
+						darkMode={settings.darkMode}
+
+						enableFilters
+						filterMode="both"             // автор + исполнитель
+						showPriorityFilter
+						showSearch
+					/>
         </section>
 
         <section className="lg:col-span-2 flex flex-col gap-4">
           <TaskFilters
-            filters={filters}
-            dispatch={dispatchFilters}
-            currentTab={currentTab}
-            setCurrentTab={setCurrentTab}
-            darkMode={dark}
-          />
+						filters={filters}
+						dispatch={dispatchFilters}
+						currentTab={currentTab}
+						setCurrentTab={setCurrentTab}
+						darkMode={dark}
+						assignees={assigneeOptions}
+						authors={authorOptions}
+						currentUserId={user.id}
+					/>
 
           <div
             className={containerClasses}
