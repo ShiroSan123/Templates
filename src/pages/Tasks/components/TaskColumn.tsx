@@ -99,7 +99,9 @@ function TaskColumnBase(props: Props) {
 
   /* ---------------------------- classes ---------------------------- */
   const columnClasses = useMemo(() => clsx(
-    'rounded-2xl p-4 transition-colors duration-200 border',
+    `w-full rounded-xl border shadow-sm backdrop-blur px-3 py-2 ${
+    darkMode ? 'bg-gray-800/60 border-gray-700' : 'bg-white/70 border-gray-200'
+  }`,
     cardBg(dark),
     isDraggingOver && (dark ? 'border-blue-500 bg-blue-900/30' : 'border-blue-500 bg-blue-50')
   ), [dark, isDraggingOver]);
@@ -107,7 +109,7 @@ function TaskColumnBase(props: Props) {
   const titleClass = useMemo(() => clsx('text-lg font-semibold', text(dark)), [dark]);
 
   const filterCard = useMemo(() => clsx(
-    'w-full rounded-xl border shadow-sm backdrop-blur px-3 py-2',
+    'w-full rounded-xl border shadow-sm px-3 py-2',
     dark ? 'bg-gray-800/60 border-gray-700' : 'bg-white/70 border-gray-200'
   ), [dark]);
 
