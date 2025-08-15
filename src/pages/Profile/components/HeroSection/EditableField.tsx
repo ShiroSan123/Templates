@@ -1,10 +1,8 @@
-// src/components/ProfilePage/components/HeroSection/EditableField.tsx
-// Замените весь компонент на:
-
 import React, { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useAppContext } from '@/app/AppContext';
 import { useEditMode } from '../../EditModeContext';
+import { teamMembers } from '@/data/teamData';
 
 export type EditableFields = 'name' | 'profilePath' | 'position';
 
@@ -52,27 +50,16 @@ export const EditableField: React.FC<EditableFieldProps> = ({
   const handleSave = () => {
     const cleanValue = field === 'profilePath' ? tempValue.replace('@', '') : tempValue;
     
-    // Обновляем editedMember напрямую
-    const currentMember = editedMember || {
-      id: "1",
-      name: "Харлампьев Ренат",
-      position: "Fullstack developer",
-      description: "Основатель компании...",
-      image: "/images/team/renat.jpg",
-      profilePath: "ShiruiSan",
-      socialLinks: {},
-      skills: [],
-      experience: [],
-      education: [],
-      roadmap: [],
-      contact: []
-    };
+    // Используем teamData для стабильности
+    const defaultMember = teamMembers.find(m => m.id === "1") || teamMembers[0];
     
+    // Создаем обновленный объект с сохранением всех полей
     const updatedMember = {
-      ...currentMember,
+      ...(editedMember || defaultMember),
       [field]: cleanValue
     };
     
+    console.log('Сохранение:', field, '=', cleanValue);
     setEditedMember(updatedMember);
     setEditingField(null);
   };

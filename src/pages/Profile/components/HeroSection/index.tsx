@@ -14,6 +14,8 @@ interface HeroSectionProps {
   setEditedMember?: (member: TeamMember) => void;
 }
 
+import { teamMembers } from '@/data/teamData';
+
 export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
   const { settings } = useAppContext();
   const { isEditMode, editedMember, setEditedMember } = useEditMode();
@@ -21,8 +23,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
 
   const [editingField, setEditingField] = useState<EditableFields | null>(null);
   
-  // Используем editedMember или member
-  const displayMember = editedMember || member;
+  // Используем teamData для стабильности
+  const baseMember = teamMembers.find(m => m.id === member.id) || member;
+  const displayMember = editedMember || baseMember;
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -30,8 +33,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
       const reader = new FileReader();
       reader.onload = () => {
         const updatedMember = {
-          ...(editedMember || member),
-          image: reader.result as string
+          ...(editedMember || baseMember),
+          image: reader.result as string,
+          // Гарантируем сохранение skills из teamData
+          skills: baseMember.skills
         };
         setEditedMember(updatedMember);
       };
@@ -41,7 +46,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
 
   return (
     <section className="relative py-32 px-4 overflow-hidden border-0">
-      <SkillsCanvas skills={displayMember.skills} />
+      <SkillsCanvas 
+        key={`skills-canvas-${displayMember.id}-${displayMember.skills.length}`} 
+        skills={displayMember.skills} 
+      />
       
       <div className="relative z-10 flex flex-col items-center justify-center">
         <AvatarUploader
