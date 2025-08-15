@@ -25,6 +25,9 @@ const defaultUser: TeamMember = {
       { name: "Node.js/NestJS", level: 85 },
       { name: "Database Design", level: 80 },
       { name: "DevOps", level: 75 },
+      { name: "DevOps", level: 75 },
+      { name: "DevOps", level: 75 },
+      { name: "DevOps", level: 75 },
     ],
     experience: [
       {
