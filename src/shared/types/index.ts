@@ -93,6 +93,14 @@ export interface Task {
 
 export type TaskStatus = 'active' | 'completed' | 'rejected' | 'incoming' | 'completedLate' | 'assigned';
 
+export type TaskAttachment = {
+  name: string;        // оригинальное имя файла
+  path: string;        // storage path: task-files/<taskId>/<filename>
+  size: number;        // bytes
+  mime?: string;       // content-type
+  uploaded_at: string; // ISO
+};
+
 export interface FullTask {
   id: string;
   title: string;
@@ -107,6 +115,7 @@ export interface FullTask {
   is_personal: boolean;
   __isOptimistic?: boolean; // Добавляем опциональное поле
 	created_at?: string;
+	attachments?: TaskAttachment[] | null;
 }
 
 export interface TasksDashboardProps {
@@ -189,6 +198,10 @@ export interface TasksContextType {
 	updateTaskDescription: (taskId: string, description: string) => Promise<void>; 
   assignTask: (taskId: string, userId: string) => Promise<void>; // ✅
   isLoading: boolean; // Add this line
+	addAttachments: (taskId: string, files: File[]) => Promise<void>;
+  deleteAttachment: (taskId: string, path: string) => Promise<void>;
+  getAttachmentUrl: (path: string) => Promise<string>;
+  listFilesForTask: (taskId: string) => Promise<any[]>;
 }
 
 // shared/types.ts

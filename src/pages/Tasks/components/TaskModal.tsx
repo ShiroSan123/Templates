@@ -92,6 +92,14 @@ export const TaskModal: React.FC<Props> = React.memo((props) => {
 
   const { updateTaskDescription } = useTasks();
 
+	const { addAttachments, deleteAttachment, getAttachmentUrl, listFilesForTask } = useTasks();
+
+  const [uploading, setUploading] = useState(false);
+  const [files, setFiles] = useState<{ name: string; path: string; size?: number }[]>(
+    // Если храните в БД:
+    (task.attachments as any) || []
+  );
+
   // ===== Нормализация прав доступа (поддержка обеих схем пропсов) =====
   const scope: ContextScope = (() => {
     if (taskListType) return mapListTypeToScope(taskListType);
@@ -208,6 +216,29 @@ export const TaskModal: React.FC<Props> = React.memo((props) => {
     await persist({ description: descriptionText, checklist: checklistItems, comments: next });
   }, [newComment, userId, userMap, comments, descriptionText, checklistItems, persist, canEdit]);
 
+	const onSelectFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files;
+    if (!f || f.length === 0) return;
+    setUploading(true);
+    try {
+      await addAttachments(task.id, Array.from(f));
+      // Рефреш локального списка: возьмём из актуального таска (контекст обновит state)
+      // или можно принудительно перечитать из tasks по id
+    } finally {
+      setUploading(false);
+      e.target.value = '';
+    }
+  };
+
+  const onDownload = async (path: string) => {
+    const url = await getAttachmentUrl(path);
+    window.open(url, '_blank');
+  };
+
+  const onRemove = async (path: string) => {
+    await deleteAttachment(task.id, path);
+  };
+
   return (
     <div
       className={`${darkMode ? 'bg-black/40' : 'bg-black/30'} fixed inset-0 flex items-center justify-center backdrop-blur-sm p-4 z-50`}
@@ -272,6 +303,55 @@ export const TaskModal: React.FC<Props> = React.memo((props) => {
             />
             {!canEdit && <div className="text-xs opacity-60 mt-1">Изменение недоступно по правилам доступа</div>}
           </div>
+					<section className="space-y-3">
+						<div className="text-sm font-medium">Вложения</div>
+
+						{canEdit && (
+							<label className={`inline-flex items-center gap-2 px-3 py-2 rounded cursor-pointer
+								${darkMode ? 'bg-gray-700 hover:bg-gray-600' : 'bg-gray-100 hover:bg-gray-200'}`}>
+								<input
+									type="file"
+									multiple
+									className="hidden"
+									onChange={onSelectFiles}
+									accept="*/*"
+								/>
+								{uploading ? 'Загрузка…' : 'Добавить файлы'}
+							</label>
+						)}
+
+						<div className="space-y-2">
+							{(task.attachments ?? []).length === 0 && (
+								<div className="text-sm opacity-60">Нет вложений</div>
+							)}
+
+							{(task.attachments ?? []).map((a, i) => (
+								<div key={a.path} className={`flex items-center justify-between rounded p-2 text-sm
+									${darkMode ? 'bg-gray-700' : 'bg-gray-50'}`}>
+									<div className="truncate mr-2">
+										<div className="font-medium truncate">{a.name}</div>
+										<div className="opacity-60 text-xs">{a.path}</div>
+									</div>
+									<div className="flex items-center gap-2">
+										<button
+											onClick={() => onDownload(a.path)}
+											className={`${darkMode ? 'hover:bg-gray-600' : 'hover:bg-gray-200'} px-2 py-1 rounded`}
+										>
+											Скачать
+										</button>
+										{canEdit && (
+											<button
+												onClick={() => onRemove(a.path)}
+												className={`${darkMode ? 'hover:bg-gray-600' : 'hover:bg-gray-200'} px-2 py-1 rounded`}
+											>
+												Удалить
+											</button>
+										)}
+									</div>
+								</div>
+							))}
+						</div>
+					</section>
 
           {/* Checklist */}
           <div>
