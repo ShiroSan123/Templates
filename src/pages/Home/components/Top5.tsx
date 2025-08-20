@@ -15,7 +15,7 @@ const defaultItems = [
 const Top5: React.FC = () => {
   const dark = useAppContext().settings.darkMode;
   return (
-    <section className={`relative py-28 ${bg(dark)}`}>
+    <section className={`relative py-28 max-w-6xl mx-auto ${bg(dark)}`}>
       <div className="absolute top-0 left-1/2 -translate-x-1/2 h-px w-1/2 bg-gradient-to-r from-transparent via-[var(--accent-color)]/30 to-transparent" />
 
       <div className="w-full max-w-[var(--max-w-page)] mx-auto px-6">

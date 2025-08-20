@@ -11,10 +11,10 @@ const Hero: React.FC = () => {
   const dark = useAppContext().settings.darkMode;
 
   return (
-    <section className={clsx('relative isolate flex flex-col items-center justify-center overflow-hidden py-32 text-center', bg(dark))}>
+    <section className={clsx('relative flex flex-col items-center justify-center overflow-hidden py-32 text-center', bg(dark))}>
       {/* декоративные пятна */}
-      <div className="absolute -left-40 top-1/4 h-80 w-80 rounded-full bg-gradient-to-br from-[var(--accent-color)]/20 blur-3xl -z-10" />
-      <div className="absolute -right-40 bottom-1/4 h-96 w-96 rounded-full bg-gradient-to-tl from-blue-500/20 blur-3xl -z-10" />
+      <div className="absolute -left-40 top-1/5 h-80 w-80 rounded-full bg-gradient-to-br from-[var(--accent-color)]/20 blur-2xl" />
+      <div className="absolute -right-40 bottom-1/4 h-96 w-96 rounded-full bg-gradient-to-tl from-blue-500/20 blur-2xl" />
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--accent-color)]/30 to-transparent" />
 
       {/* лёгкий паттерн фона */}

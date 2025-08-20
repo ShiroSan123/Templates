@@ -122,7 +122,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <aside
-			className={`flex flex-col h-screen border-r transition-all duration-300
+			className={`flex flex-col h-screen border-r transition-all duration-300 z-50
 				${settings.darkMode
 					? 'bg-gray-800/70 border-gray-600'
 					: 'bg-[rgba(229,231,235,0.7)] border-[rgba(79,209,197,0.5)]'

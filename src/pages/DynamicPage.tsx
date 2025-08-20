@@ -9,12 +9,10 @@ interface DynamicPageProps {
 const DynamicPage: React.FC<DynamicPageProps> = ({
   components,
   tags = [],
-  className = '',
+  className = '-z-20',
 }) => {
   const baseClass = tags.includes('glass')
     ? 'bg-glass'
-    : tags.includes('gradient')
-    ? 'bg-gradient'
     : 'bg-solid';
 
   const accentClass = tags.includes('teal-accent')
@@ -41,3 +39,4 @@ const DynamicPage: React.FC<DynamicPageProps> = ({
 };
 
 export default DynamicPage;
+

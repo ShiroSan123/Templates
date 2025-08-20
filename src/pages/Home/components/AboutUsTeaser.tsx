@@ -26,13 +26,13 @@ const AboutUsTeaser: React.FC = () => {
   ];
 
   return (
-    <section className={clsx('relative py-20 text-center', bg(dark))}>
+    <section className={clsx('relative py-20 max-w-6xl mx-auto', bg(dark))}>
       <div className="absolute inset-0 overflow-hidden -z-10">
         <div className="absolute -top-20 -left-20 h-64 w-64 rounded-full bg-gradient-to-br from-violet-500/10 blur-3xl" />
         <div className="absolute -bottom-20 -right-20 h-64 w-64 rounded-full bg-gradient-to-tl from-sky-500/10 blur-3xl" />
       </div>
 
-      <div className="w-full max-w-[var(--max-w-page)] mx-auto px-6">
+      <div className="w-full max-w-[var(--max-w-page)] mx-auto px-6 text-center">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}

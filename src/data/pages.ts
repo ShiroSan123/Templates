@@ -31,6 +31,8 @@ import AboutUsTeaser from '@/pages/Home/components/AboutUsTeaser';
 import ChatPageWithTheme from '@/AI/AIchatbot';
 import InspectWrapper from '@/pages/InspectPage/InspectWrapper';
 
+import HomePage from '@/pages/Home/components';
+
 export interface Page {
   name: string;
   path: string;
@@ -40,21 +42,20 @@ export interface Page {
   tags?: string[];
   showInSidebar?: boolean;
   subPages?: Page[];
+	dynamic?: boolean;
 }
+
 
 export function isPage(obj: unknown): obj is Page {
   return (
-    typeof obj === 'object' && 
+    typeof obj === 'object' &&
     obj !== null &&
-    'name' in obj && 
-    typeof obj.name === 'string' &&
-    'path' in obj && 
-    typeof obj.path === 'string' &&
-    'components' in obj && 
-    Array.isArray(obj.components) &&
-    (!('subPages' in obj) || (Array.isArray(obj.subPages) && (obj.subPages as unknown[]).every(isPage)))
+    'name' in obj && typeof (obj as any).name === 'string' &&
+    'path' in obj && typeof (obj as any).path === 'string' &&
+    'components' in obj && Array.isArray((obj as any).components) &&
+    (!('subPages' in obj) || (Array.isArray((obj as any).subPages) && ((obj as any).subPages as unknown[]).every(isPage)))
   );
-}
+}	
 
 function filterSidebarPages(pages: unknown[]): Page[] {
   return pages
@@ -70,9 +71,10 @@ export const pages: Page[] = [
   {
     name: 'Главная',
     path: '/',
-    components: [Hero, OurProjectsMainPage, Top5, Testimonials, AboutUsTeaser],
-    tags: ['gradient', 'teal-accent'],
+    components: [HomePage],
+    tags: [],
     showInSidebar: true,
+    dynamic: false, // ⬅️ рендер через DynamicPage
     subPages: [
       {
         name: 'О нас',
@@ -80,52 +82,55 @@ export const pages: Page[] = [
         components: [AboutUs],
         tags: ['teal-accent'],
         showInSidebar: true,
+        // dynamic: true, // ← включите при желании
         subPages: [
           {
             name: 'Наша команда',
             path: '/about-us/team',
-						components: [OurTeam],
-						showInSidebar: true,
-						subPages: [
-							{
-								name: 'Профиль',
-								path: '/about-us/team/:id',
-								components: [Profile],
-								showInSidebar: false,
-							},
-						],
-					},
-					{
-						name: 'Наш стэк',
-						path: '/about-us/stack',
-						components: [OurStack],
-						showInSidebar: true,
-					},
-				],
-			},
-			{
-				name: 'Наши проекты',
-				path: '/projects',
-				components: [OurProjects],
-				tags: ['teal-accent'],
-				showInSidebar: true,
-				subPages: [
-					{
-						name: 'Проект',
-						path: '/projects/:id',
-						components: [LoryDetailedProject],
-						showInSidebar: false,
-					},
-				],
-			},
-		],
+            components: [OurTeam],
+            showInSidebar: true,
+            // dynamic: true,
+            subPages: [
+              {
+                name: 'Профиль',
+                path: '/about-us/team/:id',
+                components: [Profile],
+                showInSidebar: false,
+              },
+            ],
+          },
+          {
+            name: 'Наш стэк',
+            path: '/about-us/stack',
+            components: [OurStack],
+            showInSidebar: true,
+          },
+        ],
+      },
+      {
+        name: 'Наши проекты',
+        path: '/projects',
+        components: [OurProjects],
+        tags: ['teal-accent'],
+        showInSidebar: true,
+        subPages: [
+          {
+            name: 'Проект',
+            path: '/projects/:id',
+            components: [LoryDetailedProject],
+            showInSidebar: false,
+          },
+        ],
+      },
+    ],
   },
-	 {
+  {
     name: 'Задачи',
     path: '/Tasks',
     components: [TasksPage],
     tags: ['teal-accent'],
     showInSidebar: true,
+    // dynamic: true,
   },
   {
     name: 'Регистрация',
@@ -141,7 +146,7 @@ export const pages: Page[] = [
     tags: ['teal-accent'],
     showInSidebar: false,
   },
-	{
+  {
     name: 'Профиль',
     path: '/profile',
     components: [Profile],
@@ -192,6 +197,7 @@ export const pages: Page[] = [
     components: [CalendarPage],
     tags: ['teal-accent'],
     showInSidebar: true,
+    // dynamic: true,
   },
   {
     name: 'Приборная панель',
@@ -214,7 +220,7 @@ export const pages: Page[] = [
     tags: ['teal-accent'],
     showInSidebar: true,
   },
-	{
+  {
     name: 'Пометки',
     path: '/InspectPage',
     components: [InspectWrapper],
@@ -227,15 +233,18 @@ export const pages: Page[] = [
     components: [ChatPage],
     tags: ['teal-accent'],
     showInSidebar: true,
+    dynamic: true, // ⬅️ рендер через DynamicPage
     subPages: [
-					{
-						name: 'Настройки AI Чата',
-						path: '/AIChatBot/AIsettings',
-						components: [AISettingsPage],
-						showInSidebar: true,
-					},
-        ]
+      {
+        name: 'Настройки AI Чата',
+        path: '/AIChatBot/AIsettings',
+        components: [AISettingsPage],
+        showInSidebar: true,
+        // dynamic: true,
+      },
+    ],
   },
 ];
 
 export const sidebarPages: Page[] = filterSidebarPages(pages);
+export const shouldUseDynamic = (page: Page) => page.dynamic === true;

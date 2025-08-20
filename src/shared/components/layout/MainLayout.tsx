@@ -48,7 +48,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
 
   return (
     <div
-      className={`min-h-screen flex flex-col md:flex-row ${
+      className={`min-h-screen flex flex-col md:flex-row relative ${
         settings.darkMode ? 'dark bg-gray-900' : 'bg-[--neutral-offwhite]'
       }`}
     >
@@ -84,7 +84,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
       </div>
 
       {/* Sidebar Desktop */}
-      <div className="hidden md:block fixed">
+      <div className="hidden md:block fixed z-50">
         <Sidebar
           setActiveSection={setActiveSection}
           toggleProfile={toggleProfile}
@@ -97,7 +97,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
 
       {/* Sidebar Drawer Mobile */}
       {isSidebarVisible && !isProfileVisible && (
-        <div className="fixed inset-0 z-100 flex md:hidden">
+        <div className="fixed inset-0 z-[100] flex md:hidden">
           <div className="fixed inset-0" onClick={toggleSidebar}></div>
           <div
             className={`relative w-auto max-w-xs h-full shadow-lg transform transition-transform duration-300 ${
@@ -117,7 +117,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
       )}
 
       <div
-        className={`flex-1 flex flex-col transition-all duration-300 ease-in-out ${
+        className={`flex-1 flex flex-col transition-all duration-300 ease-in-out z-0 ${
           isSidebarExpanded ? 'md:ml-70' : 'md:ml-20'
         } ${settings.darkMode ? 'dark:bg-gray-900' : 'bg-[--neutral-offwhite]'}`}
       >
