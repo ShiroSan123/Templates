@@ -86,6 +86,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const { user } = useAuth();
   const { settings } = useAppContext();
+	const dark = settings.darkMode;
 
   /* ------------------ поиск ------------------ */
   const [searchQuery, setSearchQuery] = useState('');
@@ -131,7 +132,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 		>
       <button
 				onClick={toggleSidebar}
-				className="absolute z-[9999] hidden md:flex top-1/2 -translate-y-1/2 -right-6 w-6 h-20 bg-white dark:bg-gray-700 border border-l-0 border-gray-600 rounded-r-xl shadow-lg items-center justify-center hover:bg-teal-500 dark:hover:bg-teal-600"
+				className={`absolute z-[9999] hidden md:flex top-1/2 -translate-y-1/2 -right-6 w-6 h-20 bg-white dark:bg-gray-700 border border-l-0 ${dark ? 'border-gray-600' : 'border-[rgba(79,209,197,0.5)]'} rounded-r-xl shadow-lg items-center justify-center hover:bg-teal-500 dark:hover:bg-teal-600`}
 			>
         {isExpanded ? (
           <ChevronUpIcon className="h-5 w-5 rotate-90 text-slate-300" />

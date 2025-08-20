@@ -99,7 +99,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
   }[mode];
 
   const containerClasses = clsx(
-    'transition-all duration-200 rounded-lg border cursor-pointer bg-gray-800/60 border-gray-700',
+    'transition-all duration-200 rounded-lg border cursor-pointer bg-gray-800/60',
     modePreset.base,
     modePreset.shadow,
     statusStyles[task.status] ?? (dark ? 'border-gray-600' : 'border-gray-200'),
