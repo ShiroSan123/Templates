@@ -74,12 +74,13 @@ export const TeamsInfo: React.FC<TeamsInfoProps> = ({ member }) => {
                     {team.name}
                   </h3>
                   <span
-                    className={`px-3 py-1 rounded-full text-sm font-medium ${
-                      team.status === 'Active'
-                        ? 'bg-green-500/20 text-green-500'
+                    className={`px-3 py-1.5 text-sm font-semibold rounded-full flex items-center gap-2
+                      ${team.status === 'Active'
+                        ? 'bg-green-500/90 text-white shadow-[0_0_12px_2px_rgba(34,197,94,0.6)]'
                         : 'bg-gray-500/20 text-gray-500'
-                    }`}
+                      }`}
                   >
+                    <div className={`w-2 h-2 rounded-full ${team.status === 'Active' ? 'bg-white' : 'bg-gray-400'}`} />
                     {team.status}
                   </span>
                 </div>
