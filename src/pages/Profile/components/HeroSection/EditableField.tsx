@@ -1,10 +1,8 @@
-// src/components/ProfilePage/components/HeroSection/EditableField.tsx
-// Замените весь компонент на:
-
 import React, { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useAppContext } from '@/app/AppContext';
 import { useEditMode } from '../../EditModeContext';
+import { teamMembers } from '@/data/teamData';
 
 export type EditableFields = 'name' | 'profilePath' | 'position';
 
@@ -13,8 +11,6 @@ interface EditableFieldProps {
   value: string;
   className: string;
   tag?: 'h1' | 'p';
-  isEditing: boolean;
-  setEditingField: (field: EditableFields | null) => void;
 }
 
 const CheckIcon = () => (
@@ -40,46 +36,31 @@ export const EditableField: React.FC<EditableFieldProps> = ({
   value,
   className,
   tag = 'h1',
-  isEditing,
-  setEditingField
 }) => {
   const { settings } = useAppContext();
   const { isEditMode, editedMember, setEditedMember } = useEditMode();
   const isDark = settings.darkMode;
   const [tempValue, setTempValue] = useState(value);
+  const [isEditing, setIsEditing] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleSave = () => {
     const cleanValue = field === 'profilePath' ? tempValue.replace('@', '') : tempValue;
     
-    // Обновляем editedMember напрямую
-    const currentMember = editedMember || {
-      id: "1",
-      name: "Харлампьев Ренат",
-      position: "Fullstack developer",
-      description: "Основатель компании...",
-      image: "/images/team/renat.jpg",
-      profilePath: "ShiruiSan",
-      socialLinks: {},
-      skills: [],
-      experience: [],
-      education: [],
-      roadmap: [],
-      contact: []
-    };
+    const defaultMember = teamMembers.find(m => m.id === "1") || teamMembers[0];
     
     const updatedMember = {
-      ...currentMember,
+      ...(editedMember || defaultMember),
       [field]: cleanValue
     };
     
     setEditedMember(updatedMember);
-    setEditingField(null);
+    setIsEditing(false);
   };
 
   const handleCancel = () => {
     setTempValue(value);
-    setEditingField(null);
+    setIsEditing(false);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -91,8 +72,9 @@ export const EditableField: React.FC<EditableFieldProps> = ({
   };
 
   const startEditing = () => {
+    if (!isEditMode) return;
     setTempValue(value);
-    setEditingField(field);
+    setIsEditing(true);
   };
 
   useEffect(() => {
@@ -104,6 +86,13 @@ export const EditableField: React.FC<EditableFieldProps> = ({
       inputRef.current.focus();
     }
   }, [isEditing]);
+
+  // Автоматически выключаем при выходе из режима
+  useEffect(() => {
+    if (!isEditMode) {
+      setIsEditing(false);
+    }
+  }, [isEditMode]);
 
   return (
     <div className="relative inline-flex items-center">

@@ -78,7 +78,7 @@ export const SkillsCanvas: React.FC<SkillsCanvasProps> = ({ skills }) => {
 
     const animate = () => {
       ctx.clearRect(0, 0, cssWidth, cssHeight);
-      const bg = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 300);
+      const bg = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 180);
       bg.addColorStop(0, isDark ? 'rgba(59,130,246,0.1)' : 'rgba(59,130,246,0.05)');
       bg.addColorStop(1, 'rgba(59,130,246,0)');
       ctx.fillStyle = bg;

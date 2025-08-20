@@ -15,9 +15,7 @@ export const LanguageRadar: React.FC<LanguageRadarProps> = () => {
   const { settings } = useAppContext();
   const isDark = settings.darkMode;
 
-  const size = 420;
-  const center = size / 2;
-  const maxR = 140;
+  /* 1. Данные (можно подать >5) */
   const languages: Lang[] = useMemo(
     () => [
       { name: 'JavaScript', value: 85 },
@@ -25,32 +23,56 @@ export const LanguageRadar: React.FC<LanguageRadarProps> = () => {
       { name: 'Python', value: 75 },
       { name: 'SQL', value: 80 },
       { name: 'Bash', value: 70 },
+      { name: 'Go', value: 65 },
+      { name: 'Rust', value: 60 },
+      { name: 'C#', value: 55 },
     ],
     []
   );
+
+  /* 2. Пагинация легенды */
+  const PAGE_SIZE = 5;
+  const [page, setPage] = useState(0);
+  const totalPages = Math.ceil(languages.length / PAGE_SIZE);
+  const legendChunk = languages.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+
+  /* 3. Адаптивный canvas (как раньше) */
+  const logicalSize = 480;
+  const dpr = 2;
+  const renderSize = logicalSize * dpr;
+  const center = logicalSize / 2;
+  const maxR = 160;
   const sides = languages.length;
   const angleStep = (Math.PI * 2) / sides;
 
   const colors = {
-    bg: isDark ? 'rgba(15,23,42,.1)' : 'rgba(15,23,42,.02)',
-    grid: isDark ? 'rgba(148,163,184,.3)' : 'rgba(100,116,139,.2)',
-    axis: isDark ? 'rgba(148,163,184,.5)' : 'rgba(100,116,139,.35)',
-    label: isDark ? '#94a3b8' : '#64748b',
-    fill: isDark ? 'rgba(59,130,246,.35)' : 'rgba(59,130,246,.45)',
-    stroke: isDark ? '#3b82f6' : '#3b82f6',
+    grid: isDark ? '#47556960' : '#d1d5db',
+    axis: isDark ? '#94a3b8' : '#4b5563',
+    label: isDark ? '#e5e7eb' : '#111827',
+    fill: isDark ? 'rgba(59,130,246,0.35)' : 'rgba(59,130,246,0.30)',
+    stroke: isDark ? '#60a5fa' : '#2563eb',
     highlight: '#f97316',
+    bg: 'transparent',
   };
 
   useEffect(() => {
-    const ctx = canvasRef.current?.getContext('2d');
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    canvas.width = renderSize;
+    canvas.height = renderSize;
+    canvas.style.width = '100%';
+    canvas.style.height = `${logicalSize}px`;
+    canvas.style.imageRendering = 'crisp-edges';
+    ctx.scale(dpr, dpr);
 
     let frame: number;
     const draw = () => {
-      ctx.clearRect(0, 0, size, size);
-      ctx.fillStyle = colors.bg;
-      ctx.fillRect(0, 0, size, size);
+      ctx.clearRect(0, 0, logicalSize, logicalSize);
 
+      /* сетка */
       for (let i = 1; i <= 5; i++) {
         ctx.beginPath();
         ctx.strokeStyle = colors.grid;
@@ -66,6 +88,7 @@ export const LanguageRadar: React.FC<LanguageRadarProps> = () => {
         ctx.stroke();
       }
 
+      /* оси + подписи */
       languages.forEach((lang, i) => {
         const ang = i * angleStep - Math.PI / 2;
         const isActive = hovered === lang.name;
@@ -77,15 +100,17 @@ export const LanguageRadar: React.FC<LanguageRadarProps> = () => {
         ctx.lineWidth = isActive ? 2.5 : 1;
         ctx.stroke();
 
-        ctx.fillStyle = isActive ? colors.highlight : colors.label;
-        ctx.font = `bold ${isActive ? '15px' : '13px'} Inter`;
+        const labelOffset = maxR + 34;
+        const lx = center + Math.cos(ang) * labelOffset;
+        const ly = center + Math.sin(ang) * labelOffset;
+        ctx.font = `bold ${isActive ? 15 : 13}px Inter`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        const lx = center + Math.cos(ang) * (maxR + 28);
-        const ly = center + Math.sin(ang) * (maxR + 28);
+        ctx.fillStyle = isActive ? colors.highlight : colors.label;
         ctx.fillText(lang.name, lx, ly);
       });
 
+      /* полигон */
       ctx.beginPath();
       languages.forEach((lang, i) => {
         const ang = i * angleStep - Math.PI / 2;
@@ -98,104 +123,115 @@ export const LanguageRadar: React.FC<LanguageRadarProps> = () => {
       ctx.fillStyle = colors.fill;
       ctx.fill();
       ctx.strokeStyle = colors.stroke;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.5;
       ctx.stroke();
 
-      if (hovered) {
-        const idx = languages.findIndex((l) => l.name === hovered);
-        const ang = idx * angleStep - Math.PI / 2;
-        const nextAng = (idx + 1) * angleStep - Math.PI / 2;
-        const r = maxR * (languages[idx].value / 100);
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(center, center);
-        ctx.arc(center, center, r + 25, ang, nextAng, false);
-        ctx.closePath();
-        ctx.clip();
-
-        const g = ctx.createRadialGradient(center, center, 0, center, center, r + 25);
-        g.addColorStop(0, `${colors.highlight}33`);
-        g.addColorStop(1, `${colors.highlight}00`);
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, size, size);
-        ctx.restore();
-      }
-
+      /* точки */
       languages.forEach((lang, i) => {
         const ang = i * angleStep - Math.PI / 2;
         const r = maxR * (lang.value / 100);
         const x = center + Math.cos(ang) * r;
         const y = center + Math.sin(ang) * r;
         const isActive = hovered === lang.name;
-
         ctx.beginPath();
         ctx.arc(x, y, isActive ? 7 : 5, 0, Math.PI * 2);
         ctx.fillStyle = isActive ? colors.highlight : colors.stroke;
         ctx.fill();
-        ctx.strokeStyle = isDark ? '#1e293b' : '#fff';
+        ctx.strokeStyle = isDark ? '#111827' : '#fff';
         ctx.lineWidth = 2;
         ctx.stroke();
-
-        ctx.fillStyle = isActive ? colors.highlight : isDark ? '#e2e8f0' : '#fff';
-        ctx.font = `bold ${isActive ? 13 : 11}px Inter`;
-        ctx.textAlign = 'center';
-        ctx.fillText(`${lang.value}%`, x, y - 14);
       });
 
       frame = requestAnimationFrame(draw);
     };
     draw();
     return () => cancelAnimationFrame(frame);
-  }, [hovered, languages, colors, isDark]);
+  }, [hovered, languages, colors]);
+
+  const total = languages.reduce((s, l) => s + l.value, 0);
+  const average = Math.round(total / languages.length);
 
   return (
-    <section className={`py-20 ${isDark ? 'bg-transparent' : 'bg-transparent'}`}>
-      <div className="max-w-6xl mx-auto px-4">
+    <section className="py-20">
+      <div className="max-w-7xl mx-auto px-4">
         <h2 className={`text-4xl font-bold text-center mb-2 ${isDark ? 'text-slate-100' : 'text-slate-800'}`}>
           Языки программирования
         </h2>
-        <p className={`text-center mb-12 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+        <p className={`text-center mb-8 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
           Наведите на пункт справа — сектор подсветится
         </p>
 
-        <div className="flex flex-col lg:flex-row items-start justify-center gap-12">
-          <canvas
-            ref={canvasRef}
-            width={size}
-            height={size}
-            className={`rounded-2xl backdrop-blur-lg shadow-2xl ${isDark ? 'bg-slate-800/40 border-slate-700' : 'bg-white/40 border-slate-200'}`}
-          />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* диаграмма */}
+          <div className="lg:col-span-8">
+            <canvas ref={canvasRef} className="w-full max-w-[480px] mx-auto rounded-2xl shadow-2xl" />
+          </div>
 
-          <div className="flex flex-col gap-3 w-64">
-            {languages.map((lang) => (
-              <button
-                key={lang.name}
-                onMouseEnter={() => setHovered(lang.name)}
-                onMouseLeave={() => setHovered(null)}
-                className={`group flex items-center gap-4 p-4 rounded-xl transition-all duration-300 
-                  ${hovered === lang.name
-                    ? 'bg-orange-400/20 dark:bg-orange-500/30 scale-105 shadow-lg'
-                    : isDark
-                    ? 'bg-slate-700/50 backdrop-blur-md hover:shadow-md'
-                    : 'bg-white/60 backdrop-blur-md hover:shadow-md'}`}
-              >
-                <span
-                  className={`w-4 h-4 rounded-full transition-transform duration-300 
-                    ${hovered === lang.name ? 'scale-125' : ''}`}
-                  style={{
-                    background:
-                      hovered === lang.name
-                        ? colors.highlight
-                        : colors.stroke,
-                  }}
-                />
-                <div>
-                  <p className={`font-semibold ${isDark ? 'text-slate-100' : 'text-slate-800'}`}>{lang.name}</p>
-                  <p className={`text-sm ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{lang.value}%</p>
+          {/* легенда + страницы */}
+          <div className="lg:col-span-4 flex flex-col gap-4">
+            <div className={`p-6 rounded-xl shadow ${isDark ? 'bg-slate-800/50' : 'bg-white/60'}`}>
+              <h3 className={`font-bold mb-3 ${isDark ? 'text-slate-100' : 'text-slate-800'}`}>Легенда</h3>
+
+              <div className="space-y-3">
+                {legendChunk.map((lang) => (
+                  <button
+                    key={lang.name}
+                    onMouseEnter={() => setHovered(lang.name)}
+                    onMouseLeave={() => setHovered(null)}
+                    className={`flex items-center gap-3 w-full p-2 rounded-lg transition-all
+                      ${hovered === lang.name
+                        ? 'bg-orange-400/20 dark:bg-orange-500/30 scale-105'
+                        : 'hover:bg-gray-200/30 dark:hover:bg-slate-700/50'}`}
+                  >
+                    <span
+                      className="w-3 h-3 rounded-full"
+                      style={{
+                        background: hovered === lang.name ? colors.highlight : colors.stroke,
+                      }}
+                    />
+                    <span className={`text-sm font-medium ${isDark ? 'text-slate-200' : 'text-gray-700'}`}>
+                      {lang.name} — {lang.value}%
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              {/* кнопки страниц */}
+              {totalPages > 1 && (
+                <div className="flex justify-between mt-4">
+                  <button
+                    onClick={() => setPage((p) => Math.max(0, p - 1))}
+                    disabled={page === 0}
+                    className={`px-3 py-1 rounded text-sm font-medium disabled:opacity-40
+                      ${isDark ? 'text-slate-300 bg-slate-700 hover:bg-slate-600' : 'text-gray-700 bg-gray-200 hover:bg-gray-300'}`}
+                  >
+                    ‹ Назад
+                  </button>
+                  <span className={`text-sm ${isDark ? 'text-slate-400' : 'text-gray-500'}`}>
+                    {page + 1} / {totalPages}
+                  </span>
+                  <button
+                    onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+                    disabled={page === totalPages - 1}
+                    className={`px-3 py-1 rounded text-sm font-medium disabled:opacity-40
+                      ${isDark ? 'text-slate-300 bg-slate-700 hover:bg-slate-600' : 'text-gray-700 bg-gray-200 hover:bg-gray-300'}`}
+                  >
+                    Вперёд ›
+                  </button>
                 </div>
-              </button>
-            ))}
+              )}
+            </div>
+
+            {/* сводка */}
+            <div className={`p-6 rounded-xl shadow ${isDark ? 'bg-slate-800/50' : 'bg-white/60'}`}>
+              <h3 className={`font-bold mb-2 ${isDark ? 'text-slate-100' : 'text-slate-800'}`}>Сводка</h3>
+              <p className={`text-sm ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                Всего языков: <span className="font-semibold">{languages.length}</span>
+              </p>
+              <p className={`text-sm ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                Средний уровень: <span className="font-semibold">{average}%</span>
+              </p>
+            </div>
           </div>
         </div>
       </div>

@@ -6,12 +6,10 @@ import { useEditMode } from '../../EditModeContext';
 import { AvatarUploader } from './AvatarUploader';
 import { EditableField, type EditableFields } from './EditableField';
 import { SkillsCanvas } from './SkillsCanvas';
-import { ConfirmModal } from './ConfirmModal';
+import { teamMembers } from '@/data/teamData';
 
 interface HeroSectionProps {
   member: TeamMember;
-  editedMember?: TeamMember;
-  setEditedMember?: (member: TeamMember) => void;
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
@@ -19,10 +17,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
   const { isEditMode, editedMember, setEditedMember } = useEditMode();
   const isDark = settings.darkMode;
 
-  const [editingField, setEditingField] = useState<EditableFields | null>(null);
-  
-  // Используем editedMember или member
-  const displayMember = editedMember || member;
+  // Используем teamData для стабильности
+  const baseMember = teamMembers.find(m => m.id === member.id) || member;
+  const displayMember = editedMember || baseMember;
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -30,8 +27,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
       const reader = new FileReader();
       reader.onload = () => {
         const updatedMember = {
-          ...(editedMember || member),
-          image: reader.result as string
+          ...(editedMember || baseMember),
+          image: reader.result as string,
+          skills: baseMember.skills
         };
         setEditedMember(updatedMember);
       };
@@ -41,7 +39,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
 
   return (
     <section className="relative py-32 px-4 overflow-hidden border-0">
-      <SkillsCanvas skills={displayMember.skills} />
+      <SkillsCanvas 
+        key={`skills-canvas-${displayMember.id}-${displayMember.skills.length}`} 
+        skills={displayMember.skills} 
+      />
       
       <div className="relative z-10 flex flex-col items-center justify-center">
         <AvatarUploader
@@ -57,8 +58,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
               field="name"
               value={displayMember.name}
               className={`text-4xl font-bold ${isDark ? 'text-gray-100' : 'text-gray-800'}`}
-              isEditing={editingField === 'name'}
-              setEditingField={setEditingField}
             />
           </div>
           <div>
@@ -66,8 +65,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
               field="profilePath"
               value={`@${displayMember.profilePath}`}
               className={`text-xl ${isDark ? 'text-gray-400' : 'text-gray-600'}`}
-              isEditing={editingField === 'profilePath'}
-              setEditingField={setEditingField}
             />
           </div>
           <div>
@@ -75,8 +72,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ member }) => {
               field="position"
               value={displayMember.position}
               className={`text-lg ${isDark ? 'text-gray-500' : 'text-gray-500'}`}
-              isEditing={editingField === 'position'}
-              setEditingField={setEditingField}
             />
           </div>
         </div>
