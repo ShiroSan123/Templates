@@ -99,7 +99,8 @@ export const TaskFilters: React.FC<Props> = ({
             <option value="all">Все приоритеты</option>
             <option value="low">Низкий</option>
             <option value="medium">Средний</option>
-            <option value="high">Высокий</option>
+						<option value="heroic">Героический</option>
+            <option value="celestial">Небесный</option>
           </select>
 
           {/* Период */}
@@ -143,7 +144,7 @@ export const TaskFilters: React.FC<Props> = ({
           </select>
 
           {/* Только мои */}
-          <button
+          {/* <button
             type="button"
             onClick={() => {
               const next = !filters.onlyMine;
@@ -157,7 +158,7 @@ export const TaskFilters: React.FC<Props> = ({
           >
             <span className={`inline-block h-4 w-4 rounded-full ${filters.onlyMine ? 'bg-blue-500' : 'bg-gray-400/70'}`} />
             Только мои
-          </button>
+          </button> */}
         </div>
       </div>
 

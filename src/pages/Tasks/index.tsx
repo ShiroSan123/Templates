@@ -82,7 +82,7 @@ const removeDropHighlight = (el: HTMLElement | null) => {
 };
 
 /* ------------ types ------------ */
-type Priority = 'low' | 'medium' | 'high';
+type Priority = 'low' | 'medium' | 'high' | 'heroic' | 'celestial';
 type TabKey = 'all' | 'completed' | 'rejected';
 
 interface FiltersState {
@@ -663,7 +663,7 @@ const TasksPage: React.FC = () => {
 
   return (
     <div className={`min-h-screen ${dark
-			? 'bg-gradient-to-br from-gray-950 via-gray-900 to-gray-800'
+			? 'bg-gray-900'
 			: 'bg-gradient-to-br from-white via-gray-50 to-gray-100'}`}>
       <header className={glassHeader(dark)}>
 				<div className="flex items-center gap-3">

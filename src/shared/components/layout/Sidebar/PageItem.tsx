@@ -78,7 +78,6 @@ export const PageItem: React.FC<PageItemProps> = React.memo(
               flex items-center w-full py-2 px-3 rounded-xl focus:outline-none
               text-[var(--color-sidebar-text)]
               hover:text-[var(--color-sidebar-accent-hover)]
-              focus-visible:ring-2 focus-visible:ring-[var(--color-sidebar-ring)]
               ${depth > 0 ? 'text-sm ml-4' : ''}
             `}
             onClick={handleLinkClick}

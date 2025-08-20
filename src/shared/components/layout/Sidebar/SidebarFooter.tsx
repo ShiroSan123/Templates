@@ -40,10 +40,16 @@ export const SidebarFooter: React.FC<Props> = ({
 
           <Link
             to="/profile"
-            className={`flex-1 ml-3 py-2 px-3 rounded-xl text-left transition-colors ${sidebarTheme.base.text} ${sidebarTheme.base.hoverBg}`}
+            className={`
+							flex-1 ml-3 py-2 px-3 rounded-xl text-left transition-colors 
+							text-[var(--color-sidebar-text)]
+              hover:text-[var(--color-sidebar-accent-hover)]
+							${sidebarTheme.base.text} ${sidebarTheme.base.hoverBg}`}
             onClick={() => setActiveSection('Профиль')}
           >
-            <p className="font-medium truncate">Привет, {user.name}!</p>
+            <p 
+						className="font-medium truncate"
+						>Привет, {user.name}!</p>
             <p className="text-xs opacity-70">Ваш профиль</p>
           </Link>
         </>
