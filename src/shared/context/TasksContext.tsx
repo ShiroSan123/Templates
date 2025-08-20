@@ -111,36 +111,22 @@ export const TasksProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
 	// Storage
 
-	const addAttachments = async (taskId: string, files: File[]) => {
-		// 1) загрузка в Storage
+	const addAttachments = async (taskId: string, files: File[]): Promise<TaskAttachment[]> => {
 		const uploaded = await uploadTaskFiles(taskId, files);
-
-		// 2) подготовка метаданных
 		const toAppend: TaskAttachment[] = uploaded.map(u => ({
-			name: u.name,
-			path: u.path,
-			size: u.size,
-			mime: u.mime,
+			name: u.name, path: u.path, size: u.size, mime: u.mime,
 			uploaded_at: new Date().toISOString(),
 		}));
-
-		// 3) merge с текущими
 		const current = tasks.find(t => t.id === taskId)?.attachments ?? [];
 		const next = [...current, ...toAppend];
 
-		// 4) обновление БД
-		const { data, error } = await supabase
-			.from('tasks')
-			.update({ attachments: next })
-			.eq('id', taskId)
-			.select();
-
+		const { data, error } = await supabase.from('tasks')
+			.update({ attachments: next }).eq('id', taskId).select();
 		if (error) throw error;
-		if (data) {
-			startTransition(() =>
-				setTasks(prev => prev.map(t => (t.id === taskId ? data[0] : t)))
-			);
-		}
+		if (data) startTransition(() =>
+			setTasks(prev => prev.map(t => (t.id === taskId ? data[0] : t)))
+		);
+		return toAppend; // <— важно
 	};
 
 	const deleteAttachment = async (taskId: string, path: string) => {

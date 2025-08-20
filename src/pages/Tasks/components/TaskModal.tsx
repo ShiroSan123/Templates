@@ -92,13 +92,21 @@ export const TaskModal: React.FC<Props> = React.memo((props) => {
 
   const { updateTaskDescription } = useTasks();
 
-	const { addAttachments, deleteAttachment, getAttachmentUrl, listFilesForTask } = useTasks();
+	const { tasks, addAttachments, deleteAttachment, getAttachmentUrl, listFilesForTask } = useTasks();
 
   const [uploading, setUploading] = useState(false);
   const [files, setFiles] = useState<{ name: string; path: string; size?: number }[]>(
-    // Если храните в БД:
-    (task.attachments as any) || []
-  );
+		(task.attachments as any) ?? []
+	);
+
+	const liveTask = useMemo(
+		() => tasks.find(t => t.id === task.id) ?? task,
+		[tasks, task.id, task]
+	);
+
+	useEffect(() => {
+		setFiles((liveTask.attachments as any) ?? []);
+	}, [liveTask.attachments]);
 
   // ===== Нормализация прав доступа (поддержка обеих схем пропсов) =====
   const scope: ContextScope = (() => {
@@ -187,8 +195,39 @@ export const TaskModal: React.FC<Props> = React.memo((props) => {
 
   useEffect(() => { if (canEdit) scheduleSave(); }, [descriptionText, checklistItems, comments, scheduleSave, canEdit]);
 
+	const [uploadingCount, setUploadingCount] = useState(0);
+	const [deletingSet, setDeletingSet] = useState<Set<string>>(new Set());
+	const busy = uploadingCount > 0 || deletingSet.size > 0 || saving;
+
+	useEffect(() => {
+		const beforeUnload = (e: BeforeUnloadEvent) => {
+			if (busy) {
+				e.preventDefault();
+				e.returnValue = '';
+			}
+		};
+		window.addEventListener('beforeunload', beforeUnload);
+		return () => window.removeEventListener('beforeunload', beforeUnload);
+	}, [busy]);
+
+	const concurrency = 3;
+	async function withSemaphore<T>(tasks: (() => Promise<T>)[], limit = concurrency): Promise<void> {
+		const queue = [...tasks];
+		const workers: Promise<void>[] = Array.from({ length: Math.min(limit, tasks.length) }).map(async () => {
+			while (queue.length) {
+				const job = queue.shift()!;
+				try { await job(); } catch { /* ошибка уже обработана в onSelectFiles */ }
+			}
+		});
+		await Promise.all(workers);
+	}
+
   // Гарантированное сохранение при закрытии — только если можно редактировать
-  const handleClose = useCallback(() => { if (canEdit) flushSave(); onClose(); }, [flushSave, onClose, canEdit]);
+  const handleClose = useCallback(() => {
+  if (busy) return;                 // блокируем закрытие
+  if (canEdit) flushSave();
+  onClose();
+}, [busy, flushSave, onClose, canEdit]);
 
   const formatDate = useCallback((date?: string) => (date ? dayjs(date).format('DD.MM.YYYY HH:mm') : 'Не указано'), []);
   const isOverdue = useMemo(
@@ -217,18 +256,31 @@ export const TaskModal: React.FC<Props> = React.memo((props) => {
   }, [newComment, userId, userMap, comments, descriptionText, checklistItems, persist, canEdit]);
 
 	const onSelectFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files;
-    if (!f || f.length === 0) return;
-    setUploading(true);
-    try {
-      await addAttachments(task.id, Array.from(f));
-      // Рефреш локального списка: возьмём из актуального таска (контекст обновит state)
-      // или можно принудительно перечитать из tasks по id
-    } finally {
-      setUploading(false);
-      e.target.value = '';
-    }
-  };
+		const f = e.target.files;
+		if (!f || f.length === 0) return;
+
+		// готовим задачи по одному файлу (чтобы показать корректные ошибки)
+		const files = Array.from(f);
+		setUploadingCount((c) => c + files.length);
+
+		try {
+			await withSemaphore(
+				files.map((file) => async () => {
+					try {
+						// addAttachments умеет пачкой, но тут по одному — чтобы ловить фейлы адресно
+						await addAttachments(task.id, [file]);
+					} catch (err) {
+						console.error('Upload failed for', file.name, err);
+						// Можно повесить ваш toast тут
+					} finally {
+						setUploadingCount((c) => c - 1);
+					}
+				})
+			);
+		} finally {
+			e.target.value = '';
+		}
+	};
 
   const onDownload = async (path: string) => {
     const url = await getAttachmentUrl(path);
@@ -236,20 +288,35 @@ export const TaskModal: React.FC<Props> = React.memo((props) => {
   };
 
   const onRemove = async (path: string) => {
-    await deleteAttachment(task.id, path);
-  };
+		setDeletingSet((s) => new Set(s).add(path));
+		try {
+			await deleteAttachment(task.id, path);
+		} catch (err) {
+			console.error('Delete failed for', path, err);
+			// ваш toast
+		} finally {
+			setDeletingSet((s) => {
+				const next = new Set(s); next.delete(path); return next;
+			});
+		}
+	};
 
   return (
     <div
-      className={`${darkMode ? 'bg-black/40' : 'bg-black/30'} fixed inset-0 flex items-center justify-center backdrop-blur-sm p-4 z-50`}
-      role="dialog"
-      aria-modal="true"
-    >
-      <div
-        className={`rounded-xl shadow-xl max-w-xl w-full p-6 space-y-6 max-h-[85vh] overflow-hidden flex flex-col ${
-          darkMode ? 'bg-gray-800 text-gray-100' : 'bg-white text-gray-800'
-        }`}
-      >
+			className={`${darkMode ? 'bg-black/40' : 'bg-black/30'} fixed inset-0 flex items-center justify-center backdrop-blur-sm p-4 z-50`}
+			role="dialog"
+			aria-modal="true"
+			onClick={() => { /* клик по фону — игнор, закрытие только по кнопке */ }}
+			onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); if (!busy) handleClose(); } }}
+			tabIndex={-1}
+		>
+			<div
+				className={`rounded-xl shadow-xl max-w-xl w-full p-6 space-y-6 max-h-[85vh] overflow-hidden flex flex-col ${
+					darkMode ? 'bg-gray-800 text-gray-100' : 'bg-white text-gray-800'
+				}`}
+				onClick={(e) => e.stopPropagation()}  // клики внутри не всплывают на фон
+				aria-busy={busy}
+			>
         {/* Header */}
         <header className="flex justify-between items-start">
           <div className="flex items-center gap-2">
@@ -257,12 +324,16 @@ export const TaskModal: React.FC<Props> = React.memo((props) => {
             <h2 className="text-xl font-bold">{task.title}</h2>
           </div>
           <button
-            onClick={handleClose}
-            className={`p-1 rounded-full ${darkMode ? 'hover:bg-gray-700 text-gray-300' : 'hover:bg-gray-200 text-gray-600'}`}
-            aria-label="Закрыть"
-          >
-            ✕
-          </button>
+						onClick={handleClose}
+						disabled={busy}
+						title={busy ? 'Дождитесь завершения операций' : 'Закрыть'}
+						className={`p-1 rounded-full ${
+							darkMode ? 'hover:bg-gray-700 text-gray-300' : 'hover:bg-gray-200 text-gray-600'
+						} ${busy ? 'opacity-50 cursor-not-allowed' : ''}`}
+						aria-label="Закрыть"
+					>
+						✕
+					</button>
         </header>
 
         {/* Meta */}
@@ -307,16 +378,20 @@ export const TaskModal: React.FC<Props> = React.memo((props) => {
 						<div className="text-sm font-medium">Вложения</div>
 
 						{canEdit && (
-							<label className={`inline-flex items-center gap-2 px-3 py-2 rounded cursor-pointer
-								${darkMode ? 'bg-gray-700 hover:bg-gray-600' : 'bg-gray-100 hover:bg-gray-200'}`}>
+							<label
+								className={`inline-flex items-center gap-2 px-3 py-2 rounded cursor-pointer
+									${darkMode ? 'bg-gray-700 hover:bg-gray-600' : 'bg-gray-100 hover:bg-gray-200'}
+									${busy ? 'opacity-50 cursor-not-allowed' : ''}`}
+							>
 								<input
 									type="file"
 									multiple
 									className="hidden"
 									onChange={onSelectFiles}
 									accept="*/*"
+									disabled={busy}
 								/>
-								{uploading ? 'Загрузка…' : 'Добавить файлы'}
+								{uploadingCount > 0 ? `Загрузка… (${uploadingCount})` : 'Добавить файлы'}
 							</label>
 						)}
 
@@ -335,16 +410,20 @@ export const TaskModal: React.FC<Props> = React.memo((props) => {
 									<div className="flex items-center gap-2">
 										<button
 											onClick={() => onDownload(a.path)}
-											className={`${darkMode ? 'hover:bg-gray-600' : 'hover:bg-gray-200'} px-2 py-1 rounded`}
+											disabled={busy}
+											className={`${darkMode ? 'hover:bg-gray-600' : 'hover:bg-gray-200'} px-2 py-1 rounded
+												${busy ? 'opacity-50 cursor-not-allowed' : ''}`}
 										>
 											Скачать
 										</button>
 										{canEdit && (
 											<button
 												onClick={() => onRemove(a.path)}
-												className={`${darkMode ? 'hover:bg-gray-600' : 'hover:bg-gray-200'} px-2 py-1 rounded`}
+												disabled={deletingSet.has(a.path) || busy}
+												className={`${darkMode ? 'hover:bg-gray-600' : 'hover:bg-gray-200'} px-2 py-1 rounded flex items-center gap-1
+													${(deletingSet.has(a.path) || busy) ? 'opacity-50 cursor-not-allowed' : ''}`}
 											>
-												Удалить
+												{deletingSet.has(a.path) ? 'Удаление…' : 'Удалить'}
 											</button>
 										)}
 									</div>
@@ -468,61 +547,58 @@ export const TaskModal: React.FC<Props> = React.memo((props) => {
 
         {/* Footer: действия по статусу */}
         <footer className="flex items-center justify-between pt-2 border-t border-black/10 dark:border-white/10">
-          <div className="text-xs opacity-60">
-						{canEdit
-							? saving
-								? 'Сохранение…'
-								: hasIncomplete
-									? 'Завершение недоступно: есть невыполненные пункты чек-листа'
-									: 'Все изменения сохранены'
-							: 'Редактирование ограничено политикой доступа'}
+					<div className="text-xs opacity-60">
+						{busy
+							? (uploadingCount > 0
+									? `Загрузка файлов: ${uploadingCount}…`
+									: `Удаление файлов…`)
+							: canEdit
+								? (saving
+										? 'Сохранение…'
+										: hasIncomplete
+											? 'Завершение недоступно: есть невыполненные пункты чек-листа'
+											: 'Все изменения сохранены')
+								: 'Редактирование ограничено политикой доступа'}
 					</div>
 
-          <div className="flex items-center gap-2">
-            {task.status === 'incoming' && (
+					<div className="flex items-center gap-2">
+						{task.status === 'incoming' && (
 							<>
 								<button
 									onClick={onReject}
+									disabled={busy}
 									className={`px-4 py-2 rounded-md ${
-										darkMode
-											? 'bg-red-500/20 text-red-300 hover:bg-red-500/30'
-											: 'bg-red-50 text-red-600 hover:bg-red-100'
-									}`}
+										darkMode ? 'bg-red-500/20 text-red-300 hover:bg-red-500/30' : 'bg-red-50 text-red-600 hover:bg-red-100'
+									} ${busy ? 'opacity-50 cursor-not-allowed' : ''}`}
 								>
 									Отклонить
 								</button>
 								<button
 									onClick={onAccept}
-									disabled={!userId} // можно напрямую без canAcceptIncoming
+									disabled={!userId || busy}
 									className={`px-4 py-2 rounded-md ${
-										darkMode
-											? 'bg-blue-500 hover:bg-blue-600 text-white'
-											: 'bg-blue-600 hover:bg-blue-700 text-white'
-									} ${!userId ? 'opacity-50 cursor-not-allowed' : ''}`}
+										darkMode ? 'bg-blue-500 hover:bg-blue-600 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white'
+									} ${(!userId || busy) ? 'opacity-50 cursor-not-allowed' : ''}`}
 								>
 									Принять
 								</button>
 							</>
 						)}
 
-            {task.status === 'active' && task.assigned_to === userId && (
+						{task.status === 'active' && task.assigned_to === userId && (
 							<button
 								onClick={() => { if (!hasIncomplete) onComplete(); }}
-								disabled={isCompletedScope || hasIncomplete}
-								title={
-									hasIncomplete
-										? 'Завершить нельзя: есть невыполненные пункты чек-листа'
-										: undefined
-								}
+								disabled={isCompletedScope || hasIncomplete || busy}
+								title={hasIncomplete ? 'Завершить нельзя: есть невыполненные пункты чек-листа' : undefined}
 								className={`px-4 py-2 rounded-md ${
 									darkMode ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-green-600 hover:bg-green-700 text-white'
-								} ${isCompletedScope || hasIncomplete ? 'opacity-50 cursor-not-allowed' : ''}`}
+								} ${(isCompletedScope || hasIncomplete || busy) ? 'opacity-50 cursor-not-allowed' : ''}`}
 							>
 								Завершить
 							</button>
 						)}
-          </div>
-        </footer>
+					</div>
+				</footer>
       </div>
     </div>
   );
