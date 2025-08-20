@@ -25,6 +25,7 @@ export const TeamsInfo: React.FC<TeamsInfoProps> = ({ member }) => {
           </span>
         </h2>
         
+        {/* Верхние карточки */}
         <div className="grid md:grid-cols-2 gap-8 mb-12">
           {teams.map((team, index) => (
             <div key={index} className="relative group">
@@ -33,9 +34,7 @@ export const TeamsInfo: React.FC<TeamsInfoProps> = ({ member }) => {
                 <div className="flex items-center justify-between mb-4">
                   <h3 className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{team.name}</h3>
                   <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                    team.status === 'Active' 
-                      ? 'bg-green-500/20 text-green-500' 
-                      : 'bg-gray-500/20 text-gray-500'
+                    team.status === 'Active' ? 'bg-green-500/20 text-green-500' : 'bg-gray-500/20 text-gray-500'
                   }`}>
                     {team.status}
                   </span>
@@ -46,15 +45,16 @@ export const TeamsInfo: React.FC<TeamsInfoProps> = ({ member }) => {
           ))}
         </div>
 
-        <div className="grid md:grid-cols-2 gap-8">
-          <div className="relative group">
+        {/* Нижние карточки */}
+        <div className="grid md:grid-cols-2 gap-8 items-start">
+          {/* Официальная информация */}
+          <div className="relative group flex flex-col h-full">
             <div className={`absolute inset-0 bg-gradient-to-br ${isDark ? 'from-blue-500/20 to-purple-500/20' : 'from-blue-500/20 to-purple-500/20'} rounded-2xl blur-xl opacity-50 group-hover:opacity-75 transition-opacity duration-500`}></div>
-            <div className={`relative backdrop-blur-xl rounded-2xl p-8 border ${isDark ? 'bg-gray-800/10 border-gray-700' : 'bg-white/10 border-white/20'}`}>
+            <div className={`relative backdrop-blur-xl rounded-2xl p-8 border ${isDark ? 'bg-gray-800/10 border-gray-700' : 'bg-white/10 border-white/20'} flex-1 flex flex-col`}>
               <h3 className={`text-2xl font-bold mb-6 ${isDark ? 'text-white' : 'text-gray-900'} flex items-center`}>
-                <span className="mr-3">📋</span>
-                Официальная информация
+                <span className="mr-3">📋</span>Официальная информация
               </h3>
-              <div className="space-y-4">
+              <div className="space-y-4 flex-1">
                 <div className="flex items-center">
                   <span className={`w-32 ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Должность:</span>
                   <span className={`font-medium ${isDark ? 'text-white' : 'text-gray-900'}`}>{member.position}</span>
@@ -79,12 +79,12 @@ export const TeamsInfo: React.FC<TeamsInfoProps> = ({ member }) => {
             </div>
           </div>
 
-          <div className="relative group">
-            <div className={`absolute inset-13 bg-gradient-to-br ${isDark ? 'from-purple-500/20 to-pink-500/20' : 'from-purple-500/20 to-pink-500/20'} rounded-2xl blur-lg opacity-30 group-hover:opacity-50 transition-opacity duration-500`}></div>
-            <div className={`relative backdrop-blur-xl rounded-2xl p-8 border ${isDark ? 'bg-gray-800/10 border-gray-700' : 'bg-white/10 border-white/20'}`}>
+          {/* Обо мне */}
+          <div className="relative group flex flex-col h-full">
+            <div className={`absolute inset-0 bg-gradient-to-br ${isDark ? 'from-purple-500/20 to-pink-500/20' : 'from-purple-500/20 to-pink-500/20'} rounded-2xl blur-xl opacity-50 group-hover:opacity-75 transition-opacity duration-500`}></div>
+            <div className={`relative backdrop-blur-xl rounded-2xl p-8 border ${isDark ? 'bg-gray-800/10 border-gray-700' : 'bg-white/10 border-white/20'} flex-1`}>
               <h3 className={`text-2xl font-bold mb-6 ${isDark ? 'text-white' : 'text-gray-900'} flex items-center`}>
-                <span className="mr-3">👤</span>
-                Обо мне
+                <span className="mr-3">👤</span>Обо мне
               </h3>
               <p className={`leading-relaxed ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
                 {member.description}

@@ -25,9 +25,6 @@ const defaultUser: TeamMember = {
       { name: "Node.js/NestJS", level: 85 },
       { name: "Database Design", level: 80 },
       { name: "DevOps", level: 75 },
-      { name: "DevOps", level: 75 },
-      { name: "DevOps", level: 75 },
-      { name: "DevOps", level: 75 },
     ],
     experience: [
       {
@@ -65,6 +62,9 @@ const defaultUser: TeamMember = {
       { year: 2021, title: 'Middle Dev', description: 'Full-stack', achievements: ['Microservices', 'Team lead'] },
       { year: 2022, title: 'Senior Dev', description: 'Architecture', achievements: ['System design', 'Mentor'] },
       { year: 2023, title: 'Lead Dev', description: 'Strategic', achievements: ['10+ projects', '15 devs'] },
+      { year: 2024, title: 'Tech Lead', description: 'Company-wide', achievements: ['Board', 'Innovation'] },
+      { year: 2024, title: 'Tech Lead', description: 'Company-wide', achievements: ['Board', 'Innovation'] },
+      { year: 2024, title: 'Tech Lead', description: 'Company-wide', achievements: ['Board', 'Innovation'] },
       { year: 2024, title: 'Tech Lead', description: 'Company-wide', achievements: ['Board', 'Innovation'] },
     ],
     contact: [
