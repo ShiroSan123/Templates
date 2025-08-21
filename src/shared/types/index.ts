@@ -198,10 +198,10 @@ export interface TasksContextType {
 	updateTaskDescription: (taskId: string, description: string) => Promise<void>; 
   assignTask: (taskId: string, userId: string) => Promise<void>; // ✅
   isLoading: boolean; // Add this line
-	addAttachments: (taskId: string, files: File[]) => Promise<void>;
+	addAttachments: (taskId: string, files: File[]) => Promise<TaskAttachment[]>; // ← было Promise<void>
   deleteAttachment: (taskId: string, path: string) => Promise<void>;
   getAttachmentUrl: (path: string) => Promise<string>;
-  listFilesForTask: (taskId: string) => Promise<any[]>;
+  listFilesForTask?: (taskId: string) => Promise<any[]>;
 }
 
 // shared/types.ts

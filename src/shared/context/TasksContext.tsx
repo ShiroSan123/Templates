@@ -4,6 +4,7 @@ import { FullTask, TaskStatus, TasksContextType } from '../types';
 import { uploadTaskFiles, listTaskFiles, createSignedUrl, removeTaskFile } from '@/pages/Tasks/utils/storage';
 import { TaskAttachment } from '../types';
 
+
 const TasksContext = createContext<TasksContextType | undefined>(undefined);
 
 export const TasksProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -109,44 +110,47 @@ export const TasksProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   };
 
-	// Storage
-
 	const addAttachments = async (taskId: string, files: File[]): Promise<TaskAttachment[]> => {
 		const uploaded = await uploadTaskFiles(taskId, files);
 		const toAppend: TaskAttachment[] = uploaded.map(u => ({
-			name: u.name, path: u.path, size: u.size, mime: u.mime,
+			name: u.name,
+			path: u.path,
+			size: u.size,
+			mime: u.mime,
 			uploaded_at: new Date().toISOString(),
 		}));
+
 		const current = tasks.find(t => t.id === taskId)?.attachments ?? [];
 		const next = [...current, ...toAppend];
-
-		const { data, error } = await supabase.from('tasks')
-			.update({ attachments: next }).eq('id', taskId).select();
-		if (error) throw error;
-		if (data) startTransition(() =>
-			setTasks(prev => prev.map(t => (t.id === taskId ? data[0] : t)))
-		);
-		return toAppend; // <— важно
-	};
-
-	const deleteAttachment = async (taskId: string, path: string) => {
-		await removeTaskFile(path);
-		// синхроним БД
-		const task = tasks.find(t => t.id === taskId);
-		if (!task) return;
-		const next = (task.attachments || []).filter(a => a.path !== path);
 
 		const { data, error } = await supabase
 			.from('tasks')
 			.update({ attachments: next })
 			.eq('id', taskId)
 			.select();
+
+		if (error) throw error;
+		if (data) startTransition(() => setTasks(prev => prev.map(t => (t.id === taskId ? data[0] : t))));
+		return toAppend; // <— важно для оптимистичного UI
+	};
+
+	const deleteAttachment = async (taskId: string, path: string) => {
+		await removeTaskFile(path);
+		const task = tasks.find(t => t.id === taskId);
+		if (!task) return;
+		const next = (task.attachments ?? []).filter(a => a.path !== path);
+
+		const { data, error } = await supabase
+			.from('tasks')
+			.update({ attachments: next })
+			.eq('id', taskId)
+			.select();
+
 		if (error) throw error;
 		if (data) startTransition(() => setTasks(prev => prev.map(t => (t.id === taskId ? data[0] : t))));
 	};
 
-	const getAttachmentUrl = async (path: string) => {
-		// private-bucket → выдаём подписанный URL
+	const getAttachmentUrl = async (path: string): Promise<string> => {
 		return await createSignedUrl(path);
 	};
 
@@ -164,10 +168,10 @@ export const TasksProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       deleteTask,
       assignTask,
       isLoading,
-			addAttachments,
-			deleteAttachment,
+			addAttachments,  
+			deleteAttachment, 
 			getAttachmentUrl,
-			listFilesForTask
+			listFilesForTask,
     }}>
       {children}
     </TasksContext.Provider>
