@@ -112,7 +112,7 @@ export const WorkloadChart: React.FC<WorkloadChartProps> = ({ tasks, users }) =>
           color: darkMode ? '#9ca3af' : '#6b7280', // Цвет меток оси Y
         },
         grid: {
-          color: darkMode ? '#4b5563' : '#e5e7eb', // Цвет сетки оси Y
+          color: darkMode ? '#4b5563' : '#e5e7eb',
         }
       },
       x: { 
