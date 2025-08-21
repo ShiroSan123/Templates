@@ -74,8 +74,8 @@ const AboutUsTeaser: React.FC = () => {
             ))}
           </div>
 
-          <Button asChild size="lg" className="mt-8">
-            <Link to="/about-us">Узнать больше</Link>
+          <Button asChild size="lg" className={`mt-8 ${dark ? 'bg-blue-600 hover:bg-blue-700' : ''}`}>
+            <Link to="/about-us" className='text-white'>Узнать больше</Link>
           </Button>
         </motion.div>
       </div>

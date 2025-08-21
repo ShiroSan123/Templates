@@ -52,7 +52,7 @@ const Hero: React.FC = () => {
           className="mt-10 flex flex-wrap justify-center gap-4"
         >
           <Button asChild size="lg" className={`flex items-center gap-2 ${dark ? 'bg-blue-600 hover:bg-blue-700' : ''}`}>
-            <Link to="/about-us">
+            <Link to="/about-us" className='text-white'>
               Узнать о нас <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
