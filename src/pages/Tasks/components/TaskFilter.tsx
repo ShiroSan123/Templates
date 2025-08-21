@@ -14,7 +14,6 @@ interface FiltersState {
   author: 'all' | string;
   onlyMine: boolean;
 }
-
 type FiltersAction =
   | { type: 'SET_SEARCH';    payload: string }
   | { type: 'SET_PRIORITY';  payload: Priority | 'all' }
