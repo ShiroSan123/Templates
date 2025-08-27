@@ -16,6 +16,7 @@ interface Project {
   status: string;
 }
 
+
 const projects: Project[] = [
   { id: 1, title: 'E-commerce', description: 'Full-stack marketplace.', image: 'https://via.placeholder.com/400x225/E5E7EB/374151?text=E-commerce', tags: ['Next.js', 'Stripe'], stats: { users: '50K+', uptime: '99.9%', commits: 1200 }, links: { demo: '#', github: '#' }, status: 'Completed' },
   { id: 2, title: 'Real-time Chat', description: 'Web-socket chat.', image: 'https://via.placeholder.com/400x225/E5E7EB/374151?text=Chat', tags: ['React', 'Socket.io'], stats: { users: '12K+', uptime: '99.7%', commits: 850 }, links: { demo: '#', github: '#' }, status: 'Completed' },

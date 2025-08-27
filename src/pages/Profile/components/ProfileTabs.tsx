@@ -36,7 +36,7 @@ export const ProfileTabs: React.FC<ProfileTabsProps> = ({
       case 'skills':
         return <FloatingSkills member={member} />;
       case 'projects':
-        return <ProjectCards member={member} />;
+        return <ProjectCards />;
       case 'achievements':
         return <Achievements member={member} />;
       case 'info':
