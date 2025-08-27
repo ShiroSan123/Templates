@@ -200,6 +200,12 @@ body {
   --accent-hover: var(--neutral-teal);
 }
 
+/* Выключаем стандартные псевдо-стрелки */
+.slick-prev:before,
+.slick-next:before {
+  content: '' !important;
+}
+
 /* Легкое свечение при наведении */
 .subtle-glow {
   @apply transition-all duration-300;

@@ -59,21 +59,36 @@ export interface RoadmapItem {
   achievements: string[];
 }
 
+// src/data/teamData.ts
 export interface TeamMember {
   id: string;
-  skills: Skill[];
-  experience: Experience[];
-  education: Education[];
   name: string;
   position: string;
-  role?: 'cto' | 'lead' | 'dev';
-  isActive?: boolean;
+  description: string;
   image: string;
   profilePath: string;
-  description: string;
-  socialLinks: SocialLinks;
-  roadmap?: RoadmapItem[];
-  contact?: Contact[]; // добавить для дополнительных контактов
+  socialLinks: {
+    telegram?: string;
+    email?: string;
+    github?: string;
+    instagram?: string;
+    phone?: string;
+  };
+  skills: { name: string; level: number }[];
+  experience: Array<{ id: number; position: string; company: string; period: string; description: string }>;
+  education: Array<{ id: number; degree: string; institution: string; period: string }>;
+  roadmap: Array<{ year: number; title: string; description: string; achievements: string[] }>;
+  contact: Array<{ id: string; type: string; value: string; label: string }>;
+  projects?: Array<{
+    id: number;
+    title: string;
+    description: string;
+    image: string;
+    tags: string[];
+    stats: { users: string; uptime: string; commits: number };
+    links: { demo?: string; github?: string };
+    status: string;
+  }>;
 }
 
 export const teamMembers: TeamMember[] = [

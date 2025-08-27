@@ -1,6 +1,6 @@
 // src/components/ProfilePage/profile/ProfileTabs.tsx
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React from 'react';
+import { motion } from 'framer-motion';
 import { TeamMember } from '@/data/teamData';
 import { useAppContext } from '@/app/AppContext';
 import { FloatingSkills } from './tabs/FloatingSkills';
@@ -29,30 +29,53 @@ export const ProfileTabs: React.FC<ProfileTabsProps> = ({
   const { settings } = useAppContext();
   const isDark = settings.darkMode;
 
-  const handleTabChange = (tabId: string) => {
-    setActiveTab(tabId);
+
+  // === содержание вкладок без мигания ===
+  const renderContent = () => {
+    switch (activeTab) {
+      case 'skills':
+        return <FloatingSkills member={member} />;
+      case 'projects':
+        return <ProjectCards />;
+      case 'achievements':
+        return <Achievements member={member} />;
+      case 'info':
+        return <DetailedInfo member={member} />;
+      default:
+        return null;
+    }
   };
 
   return (
     <section className="py-20 px-4">
       <div className="max-w-7xl mx-auto">
-        {/* кнопки-вкладки */}
+        {/* кнопки-табы */}
         <div className="flex justify-center mb-12">
           <div
-            className={`rounded-2xl p-2 backdrop-blur-xl ${
-              isDark ? 'bg-gray-800/10 border-gray-700' : 'bg-white/10 border-white/20'
-            } border flex space-x-2`}
+            className={`
+              rounded-2xl p-2 backdrop-blur-xl flex space-x-2
+              ${isDark
+                ? 'bg-gray-800/10 border border-gray-700/50'
+                : 'bg-white/60 border border-gray-300/50 shadow-sm'
+              }
+            `}
           >
-            {tabs.map((tab, idx) => (
+            {tabs.map((tab, i) => (
               <motion.button
                 key={tab.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: idx * 0.1, type: 'spring', stiffness: 200 }}
-                onClick={() => handleTabChange(tab.id)}
+                custom={i}
+                initial="hidden"
+                animate="visible"
+                  transition={{
+                  delay: i * 0.08,
+                  type: 'spring',
+                  stiffness: 220,
+                  damping: 25,
+                }}
+                onClick={() => setActiveTab(tab.id)}
                 className={`
-                  relative px-6 py-3 rounded-xl text-sm font-medium
-                  transition-colors duration-200 ease-out
+                  relative px-5 py-2.5 rounded-lg text-sm font-medium
+                  transition-colors duration-200
                   ${activeTab === tab.id
                     ? 'text-white'
                     : isDark
@@ -61,16 +84,16 @@ export const ProfileTabs: React.FC<ProfileTabsProps> = ({
                   }
                 `}
               >
-                {/* плавающий индикатор */}
+                {/* подсветка-индикатор */}
                 {activeTab === tab.id && (
                   <motion.div
                     layoutId="active-pill"
-                    className="absolute inset-0 rounded-xl bg-gradient-to-r from-blue-500 to-purple-500"
-                    transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                    className="absolute inset-0 rounded-lg bg-gradient-to-r from-blue-500 to-purple-500"
+                    transition={{ type: 'spring', stiffness: 280, damping: 30 }}
                   />
                 )}
                 <span className="relative z-10 flex items-center">
-                  <span className="mr-2">{tab.icon}</span>
+                  <span className="mr-1.5">{tab.icon}</span>
                   {tab.label}
                 </span>
               </motion.button>
@@ -78,21 +101,16 @@ export const ProfileTabs: React.FC<ProfileTabsProps> = ({
           </div>
         </div>
 
-        {/* контент с fade-in */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -24 }}
-            transition={{ duration: 0.3, ease: 'easeInOut' }}
-          >
-            {activeTab === 'skills' && <FloatingSkills member={member} />}
-            {activeTab === 'projects' && <ProjectCards member={member} />}
-            {activeTab === 'achievements' && <Achievements member={member} />}
-            {activeTab === 'info' && <DetailedInfo member={member} />}
-          </motion.div>
-        </AnimatePresence>
+        {/* контент без мигания */}
+        <motion.div
+          key={activeTab} // оставляем только для перехода анимации
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -12 }}
+          transition={{ duration: 0.25, ease: 'easeInOut' }}
+        >
+          {renderContent()}
+        </motion.div>
       </div>
     </section>
   );

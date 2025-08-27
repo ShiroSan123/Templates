@@ -15,16 +15,15 @@ interface DetailedInfoProps {
 type ModalType = 'experience' | 'education' | 'contact';
 
 export const DetailedInfo: React.FC<DetailedInfoProps> = ({ member }) => {
-  const { isEditMode } = useEditMode();
-  
-  const [editedMember, setEditedMember] = useState<TeamMember>(member);
+  const { isEditMode, editedMember, setEditedMember } = useEditMode();
+
   const [modalOpen, setModalOpen] = useState(false);
-  const [modalType, setModalType] = useState<ModalType>('contact');
+  const [modalType, setModalType] = useState<ModalType>('experience');
   const [editingData, setEditingData] = useState<any>(null);
 
-  const openModal = (type: 'experience' | 'education' | 'contact', data: any = null) => {
+  const openModal = (type: ModalType, data?: any) => {
     setModalType(type);
-    setEditingData(data);
+    setEditingData(data || null);
     setModalOpen(true);
   };
 
@@ -34,64 +33,71 @@ export const DetailedInfo: React.FC<DetailedInfoProps> = ({ member }) => {
   };
 
   const handleSave = (type: ModalType, data: any) => {
-    setEditedMember(prev => {
-      const updated = { ...prev };
-      
+    const newItem = { ...data, id: data.id ?? Date.now() };
+    const updated: TeamMember = { ...(editedMember || member) };
+
+    if (type === 'experience') {
       if (data.id) {
-        // Редактирование существующего
-        if (type === 'experience') {
-          updated.experience = updated.experience.map(item => 
-            item.id === data.id ? data : item
-          );
-        } else if (type === 'education') {
-          updated.education = updated.education.map(item => 
-            item.id === data.id ? data : item
-          );
-        } else if (type === 'contact') {
-          updated.contact = (updated.contact || []).map(item => 
-            item.id === data.id ? data : item
-          );
-        }
+        updated.experience = updated.experience.map(it =>
+          it.id === data.id ? newItem : it
+        );
       } else {
-        // Добавление нового
-        if (type === 'experience') {
-          updated.experience = [...updated.experience, { ...data, id: Date.now() }];
-        } else if (type === 'education') {
-          updated.education = [...updated.education, { ...data, id: Date.now() }];
-        } else if (type === 'contact') {
-          updated.contact = [...(updated.contact || []), { ...data, id: Date.now().toString() }];
-        }
+        updated.experience = [...updated.experience, newItem];
       }
-      
-      return updated;
-    });
+    } else if (type === 'education') {
+      if (data.id) {
+        updated.education = updated.education.map(it =>
+          it.id === data.id ? newItem : it
+        );
+      } else {
+        updated.education = [...updated.education, newItem];
+      }
+    } else if (type === 'contact') {
+      if (data.id) {
+        updated.contact = (updated.contact || []).map(it =>
+          it.id === data.id ? newItem : it
+        );
+      } else {
+        updated.contact = [...(updated.contact || []), newItem];
+      }
+    }
+    
+    setEditedMember(updated);
   };
 
   const handleDelete = (type: ModalType, id: string | number) => {
-    setEditedMember(prev => {
-      const updated = { ...prev };
-      if (type === 'experience') {
-        updated.experience = updated.experience.filter(item => item.id !== id);
-      } else if (type === 'education') {
-        updated.education = updated.education.filter(item => item.id !== id);
-      } else if (type === 'contact') {
-        updated.contact = (updated.contact || []).filter(item => item.id !== id);
-      }
-      return updated;
-    });
+    const updated: TeamMember = { ...(editedMember || member) };
+    
+    if (type === 'experience') {
+      updated.experience = updated.experience.filter(it => it.id !== id);
+    } else if (type === 'education') {
+      updated.education = updated.education.filter(it => it.id !== id);
+    } else if (type === 'contact') {
+      updated.contact = (updated.contact || []).filter(it => it.id !== id);
+    }
+    
+    setEditedMember(updated);
   };
+
+  // Используем editedMember из контекста, fallback на member
+  const displayMember = editedMember || member;
 
   return (
     <div className="max-w-6xl mx-auto py-8 px-4">
       <div className="space-y-16">
-        <Section title="Опыт работы" onAdd={() => openModal('experience')} isEditMode={isEditMode}>
+        {/* Опыт работы */}
+        <Section
+          title="Опыт работы"
+          onAdd={() => openModal('experience')}
+          isEditMode={isEditMode}
+        >
           <div className="space-y-6">
-            {editedMember.experience.map((exp, index) => (
+            {displayMember.experience.map((exp, index) => (
               <ExperienceCard
                 key={exp.id}
                 exp={exp}
                 index={index}
-                onSave={(updatedExp) => handleSave('experience', updatedExp)}
+                onSave={(updated) => handleSave('experience', updated)}
                 onDelete={() => handleDelete('experience', exp.id)}
                 isEditMode={isEditMode}
               />
@@ -99,13 +105,18 @@ export const DetailedInfo: React.FC<DetailedInfoProps> = ({ member }) => {
           </div>
         </Section>
 
-        <Section title="Образование" onAdd={() => openModal('education')} isEditMode={isEditMode}>
+        {/* Образование */}
+        <Section
+          title="Образование"
+          onAdd={() => openModal('education')}
+          isEditMode={isEditMode}
+        >
           <div className="grid gap-6">
-            {editedMember.education.map((edu, index) => (
+            {displayMember.education.map((edu, index) => (
               <EducationCard
                 key={edu.id}
                 edu={edu}
-                onSave={(updatedEdu) => handleSave('education', updatedEdu)}
+                onSave={(updated) => handleSave('education', updated)}
                 onDelete={() => handleDelete('education', edu.id)}
                 isEditMode={isEditMode}
               />
@@ -113,9 +124,10 @@ export const DetailedInfo: React.FC<DetailedInfoProps> = ({ member }) => {
           </div>
         </Section>
 
+        {/* Контакты */}
         <Section title="Контакты и ссылки" isEditMode={isEditMode}>
           <div className="flex flex-wrap gap-4">
-            {(editedMember.contact || []).map((contact) => (
+            {(displayMember.contact || []).map((contact) => (
               <ContactCard
                 key={contact.id}
                 contact={contact}
@@ -128,6 +140,7 @@ export const DetailedInfo: React.FC<DetailedInfoProps> = ({ member }) => {
         </Section>
       </div>
 
+      {/* Модальное окно */}
       <EditModal
         isOpen={modalOpen}
         onClose={closeModal}

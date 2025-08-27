@@ -17,26 +17,27 @@ interface ProfilePageProps {
 }
 
 export const ProfilePage: React.FC<ProfilePageProps> = ({ member }) => {
-  const [activeTab, setActiveTab] = useState('skills');
   const { settings } = useAppContext();
   const isDark = settings.darkMode;
 
+  // Добавляем состояние для активной вкладки
+  const [activeTab, setActiveTab] = useState<string>('skills');
+
   return (
     <EditModeProvider>
-      <div className={`min-h-screen transition-colors duration-500 ease-in-out relative ${
-        isDark
-          ? 'bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900'
-          : 'bg-gradient-to-b from-gray-50 via-white to-gray-100'
-      }`}>
+      <div className={`min-h-screen transition-colors duration-500 ease-in-out relative ${isDark ? 'bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900' : 'bg-gradient-to-b from-gray-50 via-white to-gray-100'}`}>
         <EditModeToggle />
         <SaveCancelButtons />
         
-        <HeroSection member={member} />
-        <TeamsInfo member={member} />
-        <LanguageRadar member={member} />
-        <ProfileTabs activeTab={activeTab} setActiveTab={setActiveTab} member={member} />
-        <UserRoadmap member={member} />
-        <PostRoadmap />
+        <div id="profile-content" className="p-4">
+          <HeroSection member={member} />
+          <TeamsInfo member={member} />
+          <LanguageRadar member={member} />
+          {/* Передаём все требуемые пропсы */}
+          <ProfileTabs activeTab={activeTab} setActiveTab={setActiveTab} member={member} />
+          <UserRoadmap member={member} />
+          <PostRoadmap />
+        </div>
       </div>
     </EditModeProvider>
   );
