@@ -146,7 +146,7 @@ export const ExperienceCard: React.FC<ExperienceCardProps> = ({ exp, index, onSa
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+        initial={false}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
       className={`relative overflow-hidden rounded-2xl p-6 shadow-lg transition-all duration-300 border cursor-pointer ${

@@ -17,7 +17,7 @@ interface EditModalProps {
 export const EditModal: React.FC<EditModalProps> = ({ isOpen, onClose, onSave, data, type }) => {
   const { settings } = useAppContext();
   const isDark = settings.darkMode;
-  const [formData, setFormData] = useState(data);
+  const [formData, setFormData] = useState(data || {});
 
   // Обновляем formData когда data меняется
   useEffect(() => {
@@ -43,8 +43,8 @@ export const EditModal: React.FC<EditModalProps> = ({ isOpen, onClose, onSave, d
       : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
   } focus:outline-none focus:ring-2 focus:ring-blue-500`;
 
-  const renderDateRangePicker = () => {
-    const [startDate, endDate] = formData.period ? formData.period.split(' - ') : ['', ''];
+const renderDateRangePicker = () => {
+  const [startDate, endDate] = (formData?.period || '').split(' - ');
     
     return (
       <div className="space-y-2">
@@ -112,7 +112,7 @@ export const EditModal: React.FC<EditModalProps> = ({ isOpen, onClose, onSave, d
                   <input
                     type="text"
                     placeholder="Должность"
-                    value={formData.position || ''}
+                    value={formData?.position || ''}
                     onChange={(e) => setFormData({...formData, position: e.target.value})}
                     className={inputClass}
                     required
@@ -120,7 +120,7 @@ export const EditModal: React.FC<EditModalProps> = ({ isOpen, onClose, onSave, d
                   <input
                     type="text"
                     placeholder="Компания"
-                    value={formData.company || ''}
+                    value={formData?.company || ''}
                     onChange={(e) => setFormData({...formData, company: e.target.value})}
                     className={inputClass}
                     required
@@ -128,7 +128,7 @@ export const EditModal: React.FC<EditModalProps> = ({ isOpen, onClose, onSave, d
                   {renderDateRangePicker()}
                   <textarea
                     placeholder="Описание"
-                    value={formData.description || ''}
+                    value={formData?.description || ''}
                     onChange={(e) => setFormData({...formData, description: e.target.value})}
                     className={`${inputClass} min-h-[80px] resize-none`}
                     rows={3}
@@ -141,7 +141,7 @@ export const EditModal: React.FC<EditModalProps> = ({ isOpen, onClose, onSave, d
                   <input
                     type="text"
                     placeholder="Степень"
-                    value={formData.degree || ''}
+                    value={formData?.degree || ''}
                     onChange={(e) => setFormData({...formData, degree: e.target.value})}
                     className={inputClass}
                     required
@@ -149,7 +149,7 @@ export const EditModal: React.FC<EditModalProps> = ({ isOpen, onClose, onSave, d
                   <input
                     type="text"
                     placeholder="Учебное заведение"
-                    value={formData.institution || ''}
+                    value={formData?.institution || ''}
                     onChange={(e) => setFormData({...formData, institution: e.target.value})}
                     className={inputClass}
                     required
@@ -161,7 +161,7 @@ export const EditModal: React.FC<EditModalProps> = ({ isOpen, onClose, onSave, d
               {type === 'contact' && (
                 <>
                   <select
-                    value={formData.type || 'email'}
+                    value={formData?.type || 'email'}
                     onChange={(e) => setFormData({...formData, type: e.target.value})}
                     className={`${inputClass} appearance-none cursor-pointer`}
                   >
@@ -175,7 +175,7 @@ export const EditModal: React.FC<EditModalProps> = ({ isOpen, onClose, onSave, d
                   <input
                     type="text"
                     placeholder="Значение"
-                    value={formData.value || ''}
+                    value={formData?.value || ''}
                     onChange={(e) => setFormData({...formData, value: e.target.value})}
                     className={inputClass}
                     required

@@ -17,7 +17,7 @@ type ModalType = 'experience' | 'education' | 'contact';
 export const DetailedInfo: React.FC<DetailedInfoProps> = ({ member }) => {
   const { isEditMode } = useEditMode();
   
-  const [editedMember, setEditedMember] = useState<TeamMember>(member);
+  const [editedMember, setEditedMember] = useState<TeamMember>(() => member);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalType, setModalType] = useState<ModalType>('contact');
   const [editingData, setEditingData] = useState<any>(null);

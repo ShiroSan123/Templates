@@ -135,7 +135,7 @@ export const EducationCard: React.FC<EducationCardProps> = ({ edu, onSave, onDel
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={false}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
       className={`relative rounded-2xl p-6 shadow-lg transition-all duration-300 cursor-pointer ${
