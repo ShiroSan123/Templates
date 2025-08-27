@@ -40,7 +40,8 @@ const MainLayout: React.FC<MainLayoutProps> = ({
 
   const handleUserIconClick = () => {
     if (user) {
-      navigate(`/profile/${user.id}`);
+      // На мобиле иконка открывает правую панель профиля
+      toggleProfile();
     } else {
       navigate('/login');
     }
@@ -58,7 +59,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
           settings.darkMode ? 'bg-gray-800' : 'bg-white'
         } shadow sticky top-0 z-20`}
       >
-        <button onClick={toggleSidebar}>
+        <button onClick={toggleSidebar} aria-label="Меню">
           <MinusIcon
             className={`h-6 w-6 ${
               settings.darkMode ? 'text-gray-300' : 'text-[--neutral-darkgray]'
@@ -74,7 +75,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({
           Lory.co
         </h1>
 
-        <button onClick={handleUserIconClick}>
+        <button onClick={handleUserIconClick} aria-label="Профиль">
           <UserIcon
             className={`h-6 w-6 ${
               settings.darkMode ? 'text-gray-300' : 'text-[--neutral-darkgray]'
@@ -128,6 +129,25 @@ const MainLayout: React.FC<MainLayoutProps> = ({
         />
         <div className="flex-1">{children}</div>
       </div>
+
+      {/* ---------- NEW: Right-edge Profile toggle (Desktop) ---------- */}
+      <button
+        type="button"
+        onClick={toggleProfile}
+        aria-label="Открыть панель профиля"
+        className={`
+          hidden md:flex items-center justify-center
+          fixed right-0 top-1/3 z-40
+          h-12 w-10 rounded-l-2xl shadow
+          transition-transform duration-200 hover:translate-x-[-2px]
+          ${settings.darkMode ? 'bg-gray-800 text-gray-100' : 'bg-white text-gray-700'}
+          border ${settings.darkMode ? 'border-gray-700' : 'border-gray-200'}
+        `}
+        style={{ transform: 'translateX(0)' }}
+      >
+        <UserIcon className="h-6 w-6" />
+      </button>
+      {/* -------------------------------------------------------------- */}
 
       {/* Profile Panel */}
       {isProfileVisible && !isSidebarVisible && (
